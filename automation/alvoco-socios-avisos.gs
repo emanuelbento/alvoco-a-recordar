@@ -82,7 +82,7 @@ function correrAvisos(sim) {
   const expirados = [];
   const todos = socios();
   todos.forEach(s => {
-    if (/Saiu|Sem efeito/.test(s.estado)) return;   // members without email still get their Estado updated; only the email is skipped
+    if (/Saiu|Sem efeito|Em memória/.test(s.estado)) return;   // members without email still get their Estado updated; only the email is skipped
     try {
       // 1. joia ticked: welcome
       if (s.joia && !s.confirmada) {
@@ -135,7 +135,7 @@ function correrAvisos(sim) {
   // From 1 April, once a year: the board gets the full list of quotas still unpaid, including members without email
   const chaveResumo = 'RESUMO_ATRASO_' + ano;
   if (ano >= QUOTA_DESDE && deHoras && hoje_.slice(5) > pad(QUOTA_LIMITE.mes) + '-' + pad(QUOTA_LIMITE.dia) && (sim || !P.getProperty(chaveResumo))) {
-    const faltam = todos.filter(s => s.joia && !/Saiu|Sem efeito/.test(s.estado) && !cobertoPelaJoia(s, ano) && !s.quota(ano));
+    const faltam = todos.filter(s => s.joia && !/Saiu|Sem efeito|Em memória/.test(s.estado) && !cobertoPelaJoia(s, ano) && !s.quota(ano));
     if (faltam.length) {
       relatorio.push('Direção: ' + faltam.length + ' quota(s) de ' + ano + ' por pagar');
       GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), 'Quotas de ' + ano + ' por pagar: ' + faltam.length,
