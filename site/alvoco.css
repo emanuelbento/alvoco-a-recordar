@@ -863,3 +863,12 @@ html :where(.rosto-next_items){}
 .home-trail_item[data-i="2"]{--i:2}
 .home-trail_item[data-i="3"]{--i:3}
 .home-trail_item[data-i="4"]{--i:4}
+/* Footer links: 44px touch target on phones without changing the layout */
+@media (max-width:767px){
+.footer_component .link-underline{position:relative}
+.footer_component .link-underline::after{content:"";position:absolute;inset:-12px -6px}
+html :where(.footer_title){font-size:12vw}
+}
+/* Documents: download link */
+.documents_status.is-download{background:var(--v);color:var(--w);text-decoration:none;transition:background .2s}
+.documents_status.is-download:hover,.documents_status.is-download:focus-visible{background:var(--v-dd)}
