@@ -70,7 +70,7 @@ footer{{margin-top:2.5mm;font-size:7.5pt;color:var(--mut);display:flex;justify-c
 {row(f('Morada', '1'))}
 {row(f('Código postal', '1'), f('Localidade', '2'), f('País', '1.2', 'se não for Portugal'))}
 
-<h2>Pagamento <i>joia de 10 € no ano em que entras, quota de 5 € em cada ano seguinte</i></h2>
+<h2>Pagamento <i>joia de 10 € no ano em que entras, quota de 10 € em cada ano seguinte</i></h2>
 <div class="opts">{box('MB WAY')}{box('Transferência bancária')}{box('Em mão, em Alvoco')}</div>
 <p class="pay">Os dados para pagar seguem por email ou são dados pela Direção. A inscrição fica ativa quando a joia é paga.</p>
 

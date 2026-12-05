@@ -20,7 +20,7 @@
  */
 
 const JOIA_DIAS = 30;
-const QUOTA = 5;
+const QUOTA = 10;
 const QUOTA_DESDE = 2027;                   // first year the automatic quota emails cover; earlier years are settled by hand
 const QUOTA_LIMITE = { mes: 3, dia: 31 };   // 31 March
 const QUOTA_AVISO = { mes: 3, dia: 15 };    // reminder from 15 March
