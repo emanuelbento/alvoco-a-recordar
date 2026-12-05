@@ -687,6 +687,8 @@ input,textarea,select{color-scheme:light}
 .dc-t span{font-size:14px;color:var(--t-2)}
 .dc-s{flex:none;padding:8px 12px;border-radius:999px;background:var(--p-2);font-size:12px;font-weight:600;color:var(--t-2);white-space:nowrap}
 .lock .dc-s{background:var(--v-dd);color:var(--w)}
+a.dc-s{background:var(--v);color:var(--w);text-decoration:none;transition:background .2s}
+a.dc-s:hover,a.dc-s:focus-visible{background:var(--v-dd)}
 .dc-n{margin-top:var(--s4)}
 @media (max-width:900px){.dc-h,.dc-l{grid-column:1/-1}}
 
