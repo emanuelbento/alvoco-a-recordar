@@ -1406,3 +1406,17 @@ html.prop .home-year_row.is-next .home-year_row-date{color:var(--v);font-weight:
 @media (hover:hover){html.prop .home-year_row-link:hover .home-year_row-title{color:var(--v)}}
 html.prop .home-year_row-link:focus-visible{outline:2px solid var(--v);outline-offset:4px}
 @media (max-width:767px){html.prop .home-year_row-link{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--s1)}html.prop .home-year_row-month{grid-column:1/-1}html.prop .home-year_row-title{grid-column:1}html.prop .home-year_row-date{grid-column:2}}
+/* ritmo: segunda passagem */
+html.prop .home-ascent_hud>div{display:grid;gap:var(--s1)}
+html.prop .home-ascent_hud small{margin:0}
+html.prop :has(+ .year-ring_component){margin-bottom:0}
+html.prop .agenda-next_title{margin:var(--s1) 0 0}
+html.prop .agenda-next_date{margin:var(--s1) 0 0}
+html.prop .walk-scene_progress .text-style-label{display:block}
+html.prop .walk-scene_bar{margin:var(--s2) 0 0}
+html.prop .section_walk-history .layout-grid{row-gap:0}
+html.prop .walk-history_text{margin-top:var(--s2)}
+html.prop .walk-history_title,html.prop .walk-history_picture{margin-top:var(--s6)}
+html.prop .walk-history_picture>:first-child{margin-top:0}
+html.prop .section_walk-history blockquote{margin-top:var(--s5)}
+html.prop .footer_ridge{margin-top:var(--s5)}

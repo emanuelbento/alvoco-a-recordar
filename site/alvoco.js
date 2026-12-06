@@ -408,9 +408,9 @@ function yearRuler(m){
   const left = Math.round((dateOf(evs[nx]) - now) / 864e5);
   const ul = document.createElement('ul'); ul.className = 'home-year_rows'; ul.setAttribute('role', 'list');
   ul.innerHTML = evs.map((e, k) => '<li class="home-year_row' + (k === nx ? ' is-next' : '') + '"><a class="home-year_row-link" href="' + e.href + '">'
-    + '<span class="home-year_row-month">' + MN[e.mo - 1] + '</span>'
+    + '<span class="home-year_row-month">' + (/\d/.test(e.date) ? MN[e.mo - 1] : e.date.toLowerCase()) + '</span>'
     + '<span class="home-year_row-title">' + e.title + '</span>'
-    + '<span class="home-year_row-date">' + (k === nx ? (left === 0 ? 'Hoje' : left === 1 ? 'Amanhã' : 'Daqui a ' + left + ' dias') : e.date) + '</span></a></li>').join('');
+    + '<span class="home-year_row-date">' + (k === nx ? (left === 0 ? 'Hoje' : left === 1 ? 'Amanhã' : 'Daqui a ' + left + ' dias') : (/\d/.test(e.date) ? e.date : '')) + '</span></a></li>').join('');
   list.after(ul); list.hidden = true;
   if (!RM) { gsap.set($$('.home-year_row', ul), { opacity: 0, y: 24 }); when(ul, () => gsap.to($$('.home-year_row', ul), { opacity: 1, y: 0, duration: .9, ease: 'out', stagger: .05, clearProps: 'all' }), 'top 85%'); }
 }
