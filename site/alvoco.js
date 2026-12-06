@@ -883,9 +883,7 @@ function propNav(){
   addEventListener('resize', () => pillTo());
   /* some ao descer, volta ao subir */
   let ly = scrollY;
-  /* fora do topo, o logótipo ganha a mesma cápsula escura do menu: sem fundo, ficava por cima dos títulos */
-  const away = () => nav.classList.toggle('is-away', scrollY > 24); away();
-  addEventListener('scroll', () => { away(); const y = scrollY, d = y - ly; ly = y; if (Math.abs(d) < 4) return;
+  addEventListener('scroll', () => { const y = scrollY, d = y - ly; ly = y; if (Math.abs(d) < 4) return;
     const hid = d > 0 && y > innerHeight * .6 && !document.body.classList.contains('lock'); if (hid && !nav.classList.contains('is-hidden')) pillTo(); nav.classList.toggle('is-hidden', hid); }, { passive: true });
 }
 function propPrep(m){
