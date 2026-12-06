@@ -1420,3 +1420,11 @@ html.prop .walk-history_title,html.prop .walk-history_picture{margin-top:var(--s
 html.prop .walk-history_picture>:first-child{margin-top:0}
 html.prop .section_walk-history blockquote{margin-top:var(--s5)}
 html.prop .footer_ridge{margin-top:var(--s5)}
+html.prop .contact-map_footer>div{display:grid;gap:var(--s1)}
+html.prop .contact-map_footer>div>*{margin:0}
+@media (max-width:767px){
+html.prop .section_page-header{min-height:0}
+html.prop .section_page-header>.text-style-label{margin-bottom:0}
+html.prop .section_page-header .heading-style-h1,html.prop .section_page-header .heading-style-h2{margin-top:var(--s6)}
+html.prop .walk-history_picture,html.prop .section_walk-history blockquote{margin-top:var(--s5)}
+}
