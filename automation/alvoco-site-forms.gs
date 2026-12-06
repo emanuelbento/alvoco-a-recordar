@@ -144,27 +144,27 @@ function boasVindas(proprio, numero, completo) {
   const formas = [];
   if (mbway) formas.push(['MB WAY', mbway]);
   if (iban) formas.push(['Transferência', iban + '<br>em nome da ' + NOME]);
-  formas.push(['Em mão', 'a qualquer pessoa da Direção, da próxima vez que estiveres em Alvoco']);
+  formas.push(['Em mão', 'a qualquer membro da Direção, em Alvoco']);
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const p = t => '<p style="margin:0 0 16px">' + t + '</p>';
   const linhas = formas.map(([k, v]) => '<tr><td style="padding:10px 16px 10px 0;vertical-align:top;font-weight:600;white-space:nowrap">' + k + '</td><td style="padding:10px 0;vertical-align:top">' + v + '</td></tr>').join('');
   const pagamento = livre ? p(esc(livre)) :
-    p('Falta só a joia: <b>10 €</b> no ano em que entras, e a partir daí <b>5 €</b> por ano. Escolhe a forma que te der mais jeito:') +
+    p('Para concluir a inscrição, falta a joia, de <b>10 €</b>, que inclui a quota do ano em que entras. Nos anos seguintes, a quota é de <b>5 €</b>. Podes pagar de uma destas formas:') +
     '<table role="presentation" class="linha" style="border-collapse:collapse;width:100%;margin:0 0 16px;border-top:1px solid #d6dccf">' + linhas.replace(/<tr>/g, '<tr style="border-bottom:1px solid #d6dccf">') + '</table>' +
-    p('Coloca o teu número de sócio, <b>' + String(numero).padStart(3, '0') + '</b>, na descrição, para sabermos a quem pertence.');
+    p('Na descrição do pagamento, indica por favor o número de sócio, <b>' + String(numero).padStart(3, '0') + '</b>.');
   const html = documentoEmail('<div class="fundo" style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
     '<div class="folha" style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' +
     cartao(completo, numero) +
     p('Olá, ' + esc(proprio) + '.') +
-    p('Recebemos o teu pedido. O teu número de sócio é o <b>' + numero + '</b>. É teu a partir de hoje e não muda.') +
+    p('Recebemos o teu pedido de inscrição. O teu número de sócio é o <b>' + String(numero).padStart(3, '0') + '</b>. É teu a partir de hoje e não muda.') +
     pagamento +
-    p('A joia paga-se até 30 dias depois do pedido. Quando chegar, confirmamos por email.') +
-    p('Obrigado por caminhares connosco, na serra e na vida da aldeia.') +
+    p('A joia paga-se até 30 dias depois do pedido. Quando a recebermos, confirmamos por email e enviamos o recibo.') +
+    p('Obrigado por caminhares connosco.') +
     '<p class="assin" style="margin:24px 0 0;font-size:14px;color:#4b5a50">' + NOME + '<br>Alvoco das Várzeas</p></div></div>');
-  const texto = 'Olá, ' + proprio + '.\n\nRecebemos o teu pedido. O teu número de sócio é o ' + numero + '. É teu a partir de hoje e não muda.\n\n' +
-    (livre || ('Falta só a joia: 10 € no ano em que entras, e a partir daí 5 € por ano.\n\n' + formas.map(([k, v]) => k + ': ' + v.replace('<br>', ', ')).join('\n') +
-    '\n\nColoca o teu número de sócio, ' + String(numero).padStart(3, '0') + ', na descrição, para sabermos a quem pertence.')) +
-    '\n\nA joia paga-se até 30 dias depois do pedido. Quando chegar, confirmamos por email.\n\nObrigado por caminhares connosco, na serra e na vida da aldeia.\n\n' + NOME + '\nAlvoco das Várzeas';
+  const texto = 'Olá, ' + proprio + '.\n\nRecebemos o teu pedido de inscrição. O teu número de sócio é o ' + String(numero).padStart(3, '0') + '. É teu a partir de hoje e não muda.\n\n' +
+    (livre || ('Para concluir a inscrição, falta a joia, de 10 €, que inclui a quota do ano em que entras. Nos anos seguintes, a quota é de 5 €. Podes pagar de uma destas formas:\n\n' + formas.map(([k, v]) => k + ': ' + v.replace('<br>', ', ')).join('\n') +
+    '\n\nNa descrição do pagamento, indica por favor o número de sócio, ' + String(numero).padStart(3, '0') + '.')) +
+    '\n\nA joia paga-se até 30 dias depois do pedido. Quando a recebermos, confirmamos por email e enviamos o recibo.\n\nObrigado por caminhares connosco.\n\n' + NOME + '\nAlvoco das Várzeas';
   return { assunto: 'O n.º ' + numero + ' do Alvôco a Recordar é teu', texto, html };
 }
 

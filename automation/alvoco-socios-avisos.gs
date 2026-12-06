@@ -24,6 +24,7 @@
 const JOIA_DIAS = 30;
 const QUOTA = 5;
 const QUOTA_DESDE = 2027;                   // first year of the automatic quota reminders
+const QUOTA_COBRAR_DESDE = 2026;            // reminders list every unpaid year from here (proposal to the AG: 2026 and 2027 by 31 March 2027)
 const QUOTA_PRIMEIRA = 2023;                // oldest "Quota <ano>" column: any year ticked from here on gets its receipt
 const QUOTA_LIMITE = { mes: 3, dia: 31 };   // 31 March
 const QUOTA_AVISO = { mes: 3, dia: 15 };    // reminder from 15 March
@@ -143,14 +144,15 @@ function correrAvisos(sim) {
       }
       // 4. reminders for this year's quota, from 2027, only for members whose joia does not cover it
       if (ano < QUOTA_DESDE || cobertoPelaJoia(s, ano) || s.quota(ano)) return;
+      const devidos = emFalta(s, ano);
       const etapa = etapaQuota(s.aviso, ano);
       if (!deHoras) return;
       const md = hoje_.slice(5), limite = pad(QUOTA_LIMITE.mes) + '-' + pad(QUOTA_LIMITE.dia), aviso = pad(QUOTA_AVISO.mes) + '-' + pad(QUOTA_AVISO.dia);
       if (md > limite && etapa !== 'atraso') {
-        enviar(s, emailQuota(s, ano, true));
+        enviar(s, emailQuota(s, devidos, true));
         atualizar(s.id, { 'Avisos de quota': rt(marcarQuota(s.aviso, ano, 'atraso')), 'Estado': { select: { name: 'Quota em atraso' } } });
       } else if (md >= aviso && md <= limite && !etapa) {
-        enviar(s, emailQuota(s, ano, false));
+        enviar(s, emailQuota(s, devidos, false));
         atualizar(s.id, { 'Avisos de quota': rt(marcarQuota(s.aviso, ano, 'aviso')) });
       }
     } catch (err) { console.error('Sócio ' + s.numero + ': ' + err); }
@@ -169,7 +171,7 @@ function correrAvisos(sim) {
       relatorio.push('Direção: ' + faltam.length + ' quota(s) de ' + ano + ' por pagar');
       GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), 'Quotas de ' + ano + ' por pagar: ' + faltam.length,
         'O prazo acabou a 31 de março. Estes sócios ainda não têm o visto na Quota ' + ano + '. Quem tem email já recebeu o aviso; os outros só a Direção pode contactar.\n\n' +
-        faltam.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.email ? '' : ' (sem email)' + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, ano) : ''))).join('\n'), { name: NOME });
+        faltam.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.email ? '' : ' (sem email)' + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, emFalta(s, ano)) : ''))).join('\n'), { name: NOME });
     }
     if (!sim) P.setProperty(chaveResumo, hoje_);
   }
@@ -194,28 +196,33 @@ function emailAtivo(s) {
   const prox = cobertoPelaJoia(s, anoAtual() + 1) ? anoAtual() + 2 : anoAtual() + 1;
   return molde(s, 'A tua inscrição no Alvôco a Recordar está ativa', [
     'Olá, ' + s.proprio + '.',
-    'Recebemos a joia. A partir de hoje és sócio do Alvôco a Recordar, com o número <b>' + n3(s.numero) + '</b>. O recibo segue em anexo.',
-    'Boas-vindas à família. Vais receber notícias da Caminhada Noturna, dos almoços e de tudo o que fizermos em Alvoco.',
-    'A próxima quota, de <b>' + QUOTA + ' €</b>, é a de ' + prox + ' e paga-se até 31 de março desse ano. Nós lembramos.'
+    'Recebemos a joia. A partir de hoje fazes parte do Alvôco a Recordar, com o número de sócio <b>' + n3(s.numero) + '</b>. O recibo segue em anexo.',
+    'Vamos dar-te notícias da Caminhada Noturna, dos encontros e das outras atividades da associação.',
+    'A próxima quota, de <b>' + QUOTA + ' €</b>, é a de ' + prox + ' e paga-se até 31 de março desse ano. Enviamos-te um lembrete antes do prazo.'
   ], false);
 }
 
 function emailJoia(s, ultimo) {
-  return molde(s, ultimo ? 'O teu pedido de sócio termina dentro de 5 dias' : 'Ainda falta a joia do Alvôco a Recordar', [
+  return molde(s, ultimo ? 'O teu pedido de inscrição termina dentro de 5 dias' : 'Falta a joia para concluir a tua inscrição', [
     'Olá, ' + s.proprio + '.',
-    ultimo ? 'O teu pedido de sócio fica sem efeito se a joia não chegar nos próximos 5 dias. Se já pagaste, ignora este email: às vezes demora uns dias a chegar até nós.'
-           : 'Recebemos o teu pedido de sócio há uma semana, mas ainda não chegou a joia. Se já pagaste, ignora este email.',
-    'A joia é de <b>10 €</b>. Escolhe a forma que te der mais jeito:'
-  ], true);
+    ultimo ? 'Se a joia, de <b>' + JOIA + ' €</b>, não chegar nos próximos 5 dias, o pedido de inscrição fica sem efeito.'
+           : 'Recebemos o teu pedido de inscrição há uma semana, mas a joia, de <b>' + JOIA + ' €</b>, ainda não chegou.',
+    'Podes pagar de uma destas formas:'
+  ], true, ['Se já pagaste, não precisas de fazer nada. Às vezes demora alguns dias a chegar até nós.']);
 }
 
-function emailQuota(s, ano, atraso) {
-  return molde(s, atraso ? 'A quota de ' + ano + ' ficou por pagar' : 'A quota de ' + ano + ' paga-se até 31 de março', [
-    'Olá, ' + s.proprio + '.',
-    atraso ? 'O prazo da quota de ' + ano + ' acabou a 31 de março e ainda não temos a tua. Enquanto estiver em atraso não podes votar na Assembleia Geral. Se já pagaste, ignora este email.'
-           : 'Está a chegar o fim do prazo da quota de ' + ano + ': <b>31 de março</b>. São <b>' + QUOTA + ' €</b> que pagam os seguros, as atividades e a memória que andamos a guardar.',
-    'Escolhe a forma que te der mais jeito:'
-  ], true);
+/** anos: every unpaid year, e.g. [2026, 2027]. */
+function emailQuota(s, anos, atraso) {
+  anos = [].concat(anos);
+  const varios = anos.length > 1, lista = listaAnos(anos), total = '<b>' + (QUOTA * anos.length) + ' €</b>';
+  const assunto = atraso ? (varios ? 'As tuas quotas de ' + lista + ' estão em atraso' : 'A tua quota de ' + lista + ' está em atraso')
+                         : (varios ? 'As tuas quotas de ' + lista + ' ainda não foram pagas' : 'A tua quota de ' + lista + ' ainda não foi paga');
+  const corpo = atraso
+    ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '.',
+       'Se houver alguma dificuldade, fala connosco. Preferimos saber.']
+    : ['Ainda não recebemos ' + (varios ? 'as tuas quotas de ' + lista + ', no total de ' : 'a tua quota de ' + lista + ', de ') + total + '. O prazo termina a <b>31 de março</b>.'];
+  return molde(s, assunto, ['Olá, ' + s.proprio + '.'].concat(corpo, ['Podes pagar de uma destas formas:']), true,
+    ['Se pagaste nos últimos dias, não precisas de fazer nada. O recibo chega por email assim que registarmos o pagamento.']);
 }
 
 function emailQuotaRecebida(s, ano) {
@@ -228,19 +235,21 @@ function emailQuotaRecebida(s, ano) {
 }
 
 /** Same look as the welcome email: card, paragraphs, optional payment table, signature. */
-function molde(s, assunto, paragrafos, comPagamento) {
+function molde(s, assunto, paragrafos, comPagamento, depois) {
+  depois = depois || [];
   const p = t => '<p style="margin:0 0 16px">' + t + '</p>';
   const formas = formasPagamento();
   const tabela = '<table role="presentation" class="linha" style="border-collapse:collapse;width:100%;margin:0 0 16px;border-top:1px solid #d6dccf">' +
     formas.map(([k, v]) => '<tr style="border-bottom:1px solid #d6dccf"><td style="padding:10px 16px 10px 0;vertical-align:top;font-weight:600;white-space:nowrap">' + k + '</td><td style="padding:10px 0;vertical-align:top">' + v + '</td></tr>').join('') + '</table>' +
-    p('Coloca o teu número de sócio, <b>' + n3(s.numero) + '</b>, na descrição, para sabermos a quem pertence.');
+    p('Na descrição do pagamento, indica por favor o número de sócio, <b>' + n3(s.numero) + '</b>.');
   const html = documentoEmail('<div class="fundo" style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
     '<div class="folha" style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' + cartao(s.nome, s.numero) +
-    paragrafos.map(p).join('') + (comPagamento ? tabela : '') +
+    paragrafos.map(p).join('') + (comPagamento ? tabela : '') + depois.map(p).join('') +
     '<p class="assin" style="margin:24px 0 0;font-size:14px;color:#4b5a50">' + NOME + '<br>Alvoco das Várzeas</p></div></div>');
   const semTags = t => t.replace(/<br>/g, ', ').replace(/<[^>]+>/g, '');
   const texto = paragrafos.map(semTags).join('\n\n') +
-    (comPagamento ? '\n\n' + formas.map(([k, v]) => k + ': ' + semTags(v)).join('\n') + '\n\nColoca o teu número de sócio, ' + n3(s.numero) + ', na descrição, para sabermos a quem pertence.' : '') +
+    (comPagamento ? '\n\n' + formas.map(([k, v]) => k + ': ' + semTags(v)).join('\n') + '\n\nNa descrição do pagamento, indica por favor o número de sócio, ' + n3(s.numero) + '.' : '') +
+    depois.map(t => '\n\n' + semTags(t)).join('') +
     '\n\n' + NOME + '\nAlvoco das Várzeas';
   return { assunto, texto, html };
 }
@@ -250,7 +259,7 @@ function formasPagamento() {
   const f = [];
   if (mbway) f.push(['MB WAY', mbway]);
   if (iban) f.push(['Transferência', iban + '<br>em nome da ' + NOME]);
-  f.push(['Em mão', 'a qualquer pessoa da Direção, da próxima vez que estiveres em Alvoco']);
+  f.push(['Em mão', 'a qualquer membro da Direção, em Alvoco']);
   return f;
 }
 
@@ -259,7 +268,7 @@ function formasPagamento() {
 function testarAvisos() {
   const s = { nome: 'Teste Site', proprio: 'Teste', numero: 45, admissao: hoje() };
   const para = Session.getActiveUser().getEmail(), ano = anoAtual();
-  [emailAtivo(s), emailJoia(s, false), emailJoia(s, true), emailQuota(s, ano, false), emailQuota(s, ano, true), emailQuotaRecebida(s, ano)]
+  [emailAtivo(s), emailJoia(s, false), emailJoia(s, true), emailQuota(s, [ano], false), emailQuota(s, [ano - 1, ano], true), emailQuotaRecebida(s, [ano - 1, ano])]
     .forEach(m => GmailApp.sendEmail(para, '[teste] ' + m.assunto, m.texto, { name: NOME, htmlBody: m.html }));
 }
 
@@ -301,13 +310,19 @@ function garantirColuna(nome) {
 /* ---------- small helpers ---------- */
 
 /** Free alternative to SMS: a WhatsApp link with the reminder already written. The board taps it and presses send. */
-function whatsapp(s, ano) {
+function whatsapp(s, anos) {
+  anos = [].concat(anos); const varios = anos.length > 1;
   let n = String(s.telemovel).replace(/[^\d+]/g, '').replace(/^00/, '+');
   if (!n.startsWith('+')) n = (n.length === 9 ? '351' : '') + n; else n = n.slice(1);
-  const msg = 'Olá, ' + s.proprio + '. Daqui fala o Alvôco a Recordar. A tua quota de ' + ano + ' (' + QUOTA + ' €) ainda está por pagar. ' +
-    'Podes pagar por MB WAY ou transferência, com o n.º de sócio ' + n3(s.numero) + ' na descrição. Obrigado!';
+  const msg = 'Olá, ' + s.proprio + '. Daqui fala o Alvôco a Recordar. ' +
+    (varios ? 'As tuas quotas de ' + listaAnos(anos) + ', no total de ' : 'A tua quota de ' + listaAnos(anos) + ', de ') + (QUOTA * anos.length) + ' €, ' +
+    (varios ? 'ainda não estão pagas. ' : 'ainda não está paga. ') +
+    'Podes pagar por MB WAY ou transferência, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado.';
   return 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg);
 }
+
+/** Unpaid years from QUOTA_COBRAR_DESDE to ano, leaving out the years the joia covers. */
+const emFalta = (s, ano) => { const a = []; for (let y = QUOTA_COBRAR_DESDE; y <= ano; y++) if (!s.quota(y) && !cobertoPelaJoia(s, y)) a.push(y); return a; };
 
 // "Avisos de quota" keeps one step per year, for example "2027:ok 2028:aviso"
 const etapaQuota = (txt, ano) => { const m = String(txt || '').match(new RegExp('(^|\\s)' + ano + ':(\\w+)')); return m ? m[2] : ''; };
