@@ -1208,3 +1208,21 @@ html.prop .menu_component.mm-on .menu_link.is-lit{color:var(--lamp)}
 @media (max-width:767px){html.prop .mm{width:100%;opacity:.5}html.prop .mm_cap{display:none}}
 html.prop .transition_cover{background:var(--v-n);color:var(--w)}
 html.prop .transition_cover.is-lamp{--r:-200px;background:radial-gradient(circle at var(--at),rgb(255 226 166/.7) var(--r),var(--v-n) calc(var(--r) + 190px));--at:50% 58%;-webkit-mask:radial-gradient(circle at var(--at),transparent var(--r),#000 calc(var(--r) + 140px));mask:radial-gradient(circle at var(--at),transparent var(--r),#000 calc(var(--r) + 140px))}
+
+/* ---------- proposta: em memória ---------- */
+html.prop .gx{position:relative;background:linear-gradient(180deg,#04080a,#0a1410 70%,#0f1c15);color:var(--w)}
+html.prop .gx_st{position:sticky;top:0;height:100svh;overflow:clip}
+html.prop .gx_cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+html.prop .gx_in{position:absolute;left:0;right:0;bottom:var(--s6)}
+html.prop .gx_eb{margin:0 0 var(--s3);font-size:16px;font-weight:600;color:var(--lamp)}
+html.prop .gx_name{margin:0;font:800 clamp(3.4rem,12vw,15rem)/.86 var(--exo);letter-spacing:-.06em}
+html.prop .gx_sub{margin:var(--s3) 0 0;font-size:clamp(18px,1.5vw,24px);color:rgb(246 248 243 / .8)}
+html.prop .gx_hint{margin:var(--s4) 0 0;font-size:16px;color:rgb(246 248 243 / .55)}
+html.prop .gx_b{position:absolute;left:0;right:0;bottom:12vh;display:flex;justify-content:center;text-align:center;visibility:hidden;opacity:0;will-change:transform,opacity}
+html.prop .gx_b p{margin:0;max-width:34ch;font-size:clamp(21px,1.75vw,30px);line-height:1.45;color:rgb(246 248 243 / .92);text-wrap:pretty;text-shadow:0 2px 24px rgb(4 8 10/.9)}
+html.prop .gx_q p{max-width:16ch;font:800 clamp(2.4rem,5.4vw,6.4rem)/.95 var(--exo);letter-spacing:-.045em;text-wrap:balance;color:var(--w)}
+html.prop .gx.is-rm .gx_st{position:relative;height:auto;padding-block:calc(var(--nav) + 30vh) var(--s6);display:grid;gap:var(--s5)}
+html.prop .gx.is-rm .gx_cv{height:100svh}
+html.prop .gx.is-rm .gx_in,html.prop .gx.is-rm .gx_b{position:relative;bottom:auto;transform:none!important}
+html.prop .gx.is-rm .gx_hint{display:none}
+@media (max-width:767px){html.prop .gx_name{font-size:17vw}html.prop .gx_b{bottom:14vh}html.prop .gx_b p{font-size:20px}html.prop .gx_q p{font-size:12vw}}

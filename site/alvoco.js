@@ -619,6 +619,64 @@ function propMenu(){
   addEventListener('resize', () => { if (D) { cont = null; if (open && build()) kick(); } });
 }
 
+/* ---------- proposta: em memória, uma viagem pelo céu até à estrela da Graça ---------- */
+function gracaProp(m){
+  const hero = $('.section_memory-hero', m), qs = $('.memory-quote_component', m); if (!hero || !qs) return;
+  const tx = (el, s) => ((el && $(s, el)) || {}).textContent || '';
+  const name = tx(hero, 'h1').trim(), sub = tx(hero, '.memory-hero_subtitle').trim(), quote = tx(qs, '.text-size-xlarge').trim();
+  const ps = $$('.text-rich-text p', qs).map(p => p.textContent.trim()).filter(Boolean);
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const s = document.createElement('section'); s.className = 'gx'; s.setAttribute('aria-label', 'Em memória de ' + name);
+  s.style.height = (ps.length + 3) * 100 + 'svh';
+  s.innerHTML = '<div class="gx_st"><canvas class="gx_cv" aria-hidden="true"></canvas>'
+    + '<div class="gx_in padding-global"><p class="gx_eb">Em memória</p><h1 class="gx_name">' + esc(name) + '</h1><p class="gx_sub">' + esc(sub) + '</p><p class="gx_hint">Desce a página devagar.</p></div>'
+    + '<div class="gx_b gx_q padding-global"><p>' + esc(quote) + '</p></div>'
+    + ps.map(p => '<div class="gx_b padding-global"><p>' + esc(p) + '</p></div>').join('')
+    + '</div>';
+  hero.before(s); hero.hidden = true; qs.closest('section').hidden = true;
+  const cv = $('.gx_cv', s), inn = $('.gx_in', s), bs = $$('.gx_b', s), ctx = cv.getContext('2d');
+  if (RM) { s.classList.add('is-rm'); s.style.height = 'auto'; }
+  /* o céu: estrelas em profundidade; a câmara avança na direção dela */
+  const NS = 1500, st = Array.from({ length: NS }, () => ({ x: (Math.random() * 2 - 1) * 3.2, y: (Math.random() * 2 - 1) * 2.2, z: .02 + Math.random() * 1.1, r: .4 + Math.random() * 1.1, ph: Math.random() * 6.3, sp: .4 + Math.random() * 1.2 }));
+  let W = 0, H = 0, dpr = 1, p = 0, pe = 0, raf = 0, vis = false, mx = 0, my = 0, tmx = 0, tmy = 0;
+  const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth * dpr; H = cv.clientHeight * dpr; cv.width = W; cv.height = H; };
+  const frame = () => {
+    const now = performance.now() / 1000; pe += (p - pe) * (RM ? 1 : .08); mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+    const cz = pe * .955, f = Math.min(W, H) * .42, cx = W / 2 - mx * 30 * dpr, cy = H * (W < H ? .34 : .38) - my * 20 * dpr;
+    ctx.clearRect(0, 0, W, H);
+    const dim = 1 - Math.min(1, Math.max(0, (pe - .55) / .4)) * .65;
+    ctx.fillStyle = '#f4f1e4';
+    for (const s_ of st) { const dz = s_.z - cz; if (dz <= .015) continue;
+      const k = f / dz, X = cx + s_.x * k - mx * 12 * dpr / dz * .05, Y = cy + s_.y * k;
+      if (X < -10 || X > W + 10 || Y < -10 || Y > H + 10) continue;
+      const tw = .55 + .45 * Math.sin(now * s_.sp + s_.ph), a = Math.min(1, .05 / dz + .12) * tw * dim * Math.min(1, dz * 6);
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(X, Y, Math.min(2.6, s_.r * (.5 + .05 / dz)) * dpr, 0, 6.283); ctx.fill(); }
+    /* a estrela dela */
+    const dz = 1.0 - cz, k = Math.min(60, .06 / dz), R = (3 + k * 2.2) * dpr, pul = 1 + Math.sin(now * 1.3) * .06;
+    ctx.globalAlpha = 1;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 9 * pul);
+    g.addColorStop(0, 'rgba(255,243,214,.95)'); g.addColorStop(.08, 'rgba(255,226,166,.55)'); g.addColorStop(.35, 'rgba(255,226,166,.12)'); g.addColorStop(1, 'rgba(255,226,166,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 9 * pul, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#fff8e8'; ctx.beginPath(); ctx.arc(cx, cy, R * .55, 0, 6.283); ctx.fill();
+    raf = vis && !RM ? requestAnimationFrame(frame) : 0;
+  };
+  const show = (el, a) => { el.style.opacity = a; el.style.visibility = a > .01 ? 'visible' : 'hidden'; };
+  const n = bs.length;
+  const upd = q => { p = q;
+    show(inn, 1 - Math.min(1, q / .06));
+    bs.forEach((b, i) => { const c = .14 + i * (.76 / Math.max(1, n - 1)), w = .5 / n, d = (q - c) / w;
+      show(b, Math.max(0, Math.min(1, 1.6 - Math.abs(d) * 1.6))); b.style.transform = 'translateY(' + (-d * 40).toFixed(1) + 'px)'; });
+    if (!raf && vis) raf = requestAnimationFrame(frame); };
+  size(); on(window, 'resize', () => { size(); if (!raf) frame(); });
+  if (FINE && !RM) on(window, 'pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; }, { passive: true });
+  const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(frame); }); io.observe(cv);
+  cleanups.push(() => { io.disconnect(); cancelAnimationFrame(raf); raf = 0; vis = false; });
+  if (RM) { bs.forEach(b => show(b, 1)); p = .5; frame(); return; }
+  ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: x => upd(x.progress), onRefresh: x => upd(x.progress) });
+  upd(0); frame();
+  gsap.set($$('.gx_in>*', s), { opacity: 0, y: 26 }); gate.then(() => gsap.to($$('.gx_in>*', s), { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .5 }));
+}
+
 /* ---------- redesenho (só com a proposta) ---------- */
 let pillTo = () => {};
 function propNav(){
@@ -1000,7 +1058,7 @@ function contactos(m){
     when(mp, () => gsap.timeline().to(outl, { drawSVG: '100%', duration: 2.2, ease: 'power2.inOut' }, .2).to($$('.contact-map_pin, .contact-map_name', mp), { opacity: 1, duration: .8 }, 1.3)
       .to(ls_, { drawSVG: '100%', duration: 1, stagger: .12, ease: 'power2.out' }, 1.6).to($$('.contact-map_city circle, .contact-map_city text', mp), { opacity: 1, duration: .6, stagger: .06 }, 2)); }
 }
-function graca(m){ stars($('.stars-canvas', m), 260, true); }
+function graca(m){ if (PROP) return gracaProp(m); stars($('.stars-canvas', m), 260, true); }
 
 /* ================= MOUNT ================= */
 let ro = null, rzT = 0, lastH = 0, bodyCls = '';
