@@ -584,8 +584,8 @@ function propMenu(){
     lit += (tgt - lit) * (RM ? 1 : .09); rev = RM ? 1 : Math.max(0, Math.min(1, (now - t0) / 1500));
     c.clearRect(0, 0, W, H);
     const o = xy(trk[0][0], trk[0][1]), R = Math.hypot(W, H) * (1 - Math.pow(1 - rev, 3));
-    c.save(); c.drawImage(cont, 0, 0); c.globalCompositeOperation = 'destination-in';
     if (R < 2) { raf = open ? requestAnimationFrame(draw) : 0; return; }
+    c.save(); c.drawImage(cont, 0, 0); c.globalCompositeOperation = 'destination-in';
     const g = c.createRadialGradient(o[0], o[1], 0, o[0], o[1], R + 1); g.addColorStop(0, '#000'); g.addColorStop(Math.max(0, 1 - 160 * dpr / (R + 1)), '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
     /* o caminho: apagado, e aceso até à lanterna escolhida */
