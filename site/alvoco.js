@@ -624,14 +624,14 @@ function gracaProp(m){
   const hero = $('.section_memory-hero', m), qs = $('.memory-quote_component', m); if (!hero || !qs) return;
   const tx = (el, s) => ((el && $(s, el)) || {}).textContent || '';
   const name = tx(hero, 'h1').trim(), sub = tx(hero, '.memory-hero_subtitle').trim(), quote = tx(qs, '.text-size-xlarge').trim();
-  const ps = $$('.text-rich-text p', qs).map(p => p.textContent.trim()).filter(Boolean);
+  const ps = $$('.text-rich-text p', qs).map(p => p.textContent.trim()).filter(Boolean), sig = ps.length > 1 && ps[ps.length - 1].length < 40 ? ps.pop() : '';
   const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const s = document.createElement('section'); s.className = 'gx'; s.setAttribute('aria-label', 'Em memória de ' + name);
   s.style.height = (ps.length + 3) * 100 + 'svh';
   s.innerHTML = '<div class="gx_st"><canvas class="gx_cv" aria-hidden="true"></canvas>'
     + '<div class="gx_in padding-global"><p class="gx_eb">Em memória</p><h1 class="gx_name">' + esc(name) + '</h1><p class="gx_sub">' + esc(sub) + '</p><p class="gx_hint">Desce a página devagar.</p></div>'
     + '<div class="gx_b gx_q padding-global"><p>' + esc(quote) + '</p></div>'
-    + ps.map(p => '<div class="gx_b padding-global"><p>' + esc(p) + '</p></div>').join('')
+    + ps.map((p, i) => '<div class="gx_b padding-global"><p>' + esc(p) + (sig && i === ps.length - 1 ? '<small>' + esc(sig) + '</small>' : '') + '</p></div>').join('')
     + '</div>';
   hero.before(s); hero.hidden = true; qs.closest('section').hidden = true;
   const cv = $('.gx_cv', s), inn = $('.gx_in', s), bs = $$('.gx_b', s), ctx = cv.getContext('2d');
@@ -649,10 +649,10 @@ function gracaProp(m){
     for (const s_ of st) { const dz = s_.z - cz; if (dz <= .015) continue;
       const k = f / dz, X = cx + s_.x * k - mx * 12 * dpr / dz * .05, Y = cy + s_.y * k;
       if (X < -10 || X > W + 10 || Y < -10 || Y > H + 10) continue;
-      const tw = .55 + .45 * Math.sin(now * s_.sp + s_.ph), a = Math.min(1, .05 / dz + .12) * tw * dim * Math.min(1, dz * 6);
-      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(X, Y, Math.min(2.6, s_.r * (.5 + .05 / dz)) * dpr, 0, 6.283); ctx.fill(); }
+      const tw = .55 + .45 * Math.sin(now * s_.sp + s_.ph), a = Math.min(1, .1 / dz + .3) * tw * dim * Math.min(1, dz * 8);
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(X, Y, Math.min(3.2, s_.r * (.6 + .08 / dz)) * dpr, 0, 6.283); ctx.fill(); }
     /* a estrela dela */
-    const dz = 1.0 - cz, k = Math.min(60, .06 / dz), R = (3 + k * 2.2) * dpr, pul = 1 + Math.sin(now * 1.3) * .06;
+    const dz = 1.0 - cz, R = Math.min(Math.min(W, H) * .085, (3 + .9 / (dz * dz)) * dpr), pul = 1 + Math.sin(now * 1.3) * .06;
     ctx.globalAlpha = 1;
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 9 * pul);
     g.addColorStop(0, 'rgba(255,243,214,.95)'); g.addColorStop(.08, 'rgba(255,226,166,.55)'); g.addColorStop(.35, 'rgba(255,226,166,.12)'); g.addColorStop(1, 'rgba(255,226,166,0)');

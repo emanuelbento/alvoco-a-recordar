@@ -1226,3 +1226,4 @@ html.prop .gx.is-rm .gx_cv{height:100svh}
 html.prop .gx.is-rm .gx_in,html.prop .gx.is-rm .gx_b{position:relative;bottom:auto;transform:none!important}
 html.prop .gx.is-rm .gx_hint{display:none}
 @media (max-width:767px){html.prop .gx_name{font-size:17vw}html.prop .gx_b{bottom:14vh}html.prop .gx_b p{font-size:20px}html.prop .gx_q p{font-size:12vw}}
+html.prop .gx_b small{display:block;margin-top:var(--s3);font-size:16px;font-weight:600;color:var(--lamp)}
