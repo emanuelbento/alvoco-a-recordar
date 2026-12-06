@@ -76,6 +76,19 @@ img {
   font-weight: 800;
   font-display: swap;
 }
+@font-face {
+  font-family: "Exo";
+  src: url(fonts/exo-semibold.woff2) format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Exo";
+  src: url(fonts/exo-extrabolditalic.woff2) format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
 :root {
   --v: var(--_base---green--500, #476949);
   --v-d: var(--_base---green--700, #2e4632);
