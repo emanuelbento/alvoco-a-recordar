@@ -1621,3 +1621,5 @@ html.prop .is-frame .rosto_header{padding-top:var(--s4)}
 html.prop .is-frame .rosto_title{font-size:clamp(2.6rem,13vw,4.4rem)}
 html.prop .rosto_aside{grid-column:1/-1}
 html.prop .rosto_body.is-read :is(.rosto_lede,.rosto_column,.rosto_quote,.rosto_credit){grid-column:1/-1}}
+html.prop .rosto_body.is-read .rosto_quote{margin-bottom:var(--s4)}
+html.prop .rosto-next_text>:not(.rosto-next_title){color:rgb(246 248 243 / .82)}
