@@ -730,11 +730,17 @@ function fxUncover(){ return new Promise(res => {
   const c = fx.el, t = $('.rosto_image-wrap') || $('main img'); fx = null;
   const end = () => { pt.classList.remove('on'); pb.classList.remove('is-fx'); gsap.set(pb, { yPercent: 101, autoAlpha: 1 }); gsap.set(pc, { autoAlpha: 1 }); c.remove(); start(); res(); };
   if (!t) { gsap.to(c, { autoAlpha: 0, duration: .3 }); gsap.to(pb, { autoAlpha: 0, duration: .5, onComplete: end }); openGate(); return; }
-  const r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+  /* só transform e clip-path: a moldura já tem o tamanho final e é encolhida até ao retrato de partida.
+     Animar left/top/width/height obrigava o browser a refazer o recorte da imagem a cada frame e, no telemóvel, a imagem tremia. */
+  const r = t.getBoundingClientRect(), cr = c.getBoundingClientRect(), rad = parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0, r0 = parseFloat(c.style.borderRadius) || rad;
+  const k = Math.max(cr.width / r.width, cr.height / r.height), ix = (r.width - cr.width / k) / 2, iy = (r.height - cr.height / k) / 2;
+  const tm = t.querySelector('img'); if (tm && tm.complete && tm.naturalWidth) { const ci = $('img', c); ci.src = tm.currentSrc || tm.src; }
+  gsap.set(c, { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: 0, scale: k, x: cr.left + cr.width / 2 - (r.left + r.width / 2), y: cr.top + cr.height / 2 - (r.top + r.height / 2), force3D: true,
+    clipPath: 'inset(' + iy + 'px ' + ix + 'px ' + iy + 'px ' + ix + 'px round ' + (r0 / k) + 'px)' });
   gsap.timeline({ onComplete: end })
-    .to(c, { left: r.left, top: r.top, width: r.width, height: r.height, scale: 1, borderRadius: cs.borderRadius, duration: 1, ease: 'io' }, 0)
-    .to(pb, { autoAlpha: 0, duration: .55, ease: 'power2.inOut' }, .45)
-    .add(openGate, .5);
+    .to(c, { x: 0, y: 0, scale: 1, clipPath: 'inset(0px 0px 0px 0px round ' + rad + 'px)', duration: .9, ease: 'io' }, 0)
+    .to(pb, { autoAlpha: 0, duration: .5, ease: 'power2.inOut' }, .4)
+    .add(openGate, .45);
 }); }
 function rostoProp(m){
   const h = $('.rosto_header', m), p = $('.rosto_portrait', m); if (!h || !p) return;
@@ -760,7 +766,8 @@ function rostoFrame(m, slug, n, idade, credit, ld){
   /* o texto de abertura lê-se calmo: entra inteiro, sem palavra a palavra */
   if (ld) ld.dataset.r = 'fade';
   const im = $('.rosto_image-wrap img', top);
-  if (!RM && im) { gsap.fromTo(im, { scale: 1.08 }, { scale: 1, duration: 1.8, ease: 'out' });
+  /* quem chega pelo retrato já teve a entrada (a moldura que cresce): sem zoom por cima, senão a imagem salta no fim */
+  if (!RM && im) { if (!(fx && fx.el)) gsap.fromTo(im, { scale: 1.08 }, { scale: 1, duration: 1.8, ease: 'out' });
     gsap.to(im, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: top, start: 'top top', end: 'bottom top', scrub: true } }); }
 }
 
