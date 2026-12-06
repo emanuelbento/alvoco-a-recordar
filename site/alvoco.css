@@ -1561,6 +1561,7 @@ html.prop .home-ascent_skip{color:var(--lamp);font-weight:600}
 html.prop .walk-scene_captions{top:calc(var(--nav) + var(--s2))}
 html.prop .walk-scene_captions>div{padding:var(--s3);margin-left:calc(var(--s3) * -1);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html.prop .walk-scene_hud{left:var(--gx);right:var(--gx);padding:var(--s2) var(--s3);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.prop :is(.walk-scene_captions,.walk-scene_hud){color:var(--w)!important}
 /* homenagem: a caixa do nome usa a largura que precisa */
 html.prop .home-memory_label{width:max-content;max-width:calc(74vw - 56px)}
 /* documentos: o botão vai para baixo do texto */

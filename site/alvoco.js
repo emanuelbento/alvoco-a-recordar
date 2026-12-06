@@ -1065,7 +1065,7 @@ function caminhada(m){
   tl.to(S, { t: 1, duration: 1 }, 0).fromTo(trail_, { drawSVG: '0%' }, { drawSVG: '100%', duration: .74 }, .02);
   /* cada caminhante pára no seu lugar da fila: chegam ao topo em fila, nunca uns por cima dos outros */
   { const L = trail_.getTotalLength(), ws = q('.walk-scene_walker'), n = ws.length;
-    ws.forEach((w, i) => { const o = { d: 0 }, dx = (i - (n - 1) / 2) * 7, t0 = .02 + i * .012;
+    ws.forEach((w, i) => { const o = { d: 0 }, dx = (i - (n - 1) / 2) * 7, t0 = .02 + i * .028;
       const put = () => { const pt = trail_.getPointAtLength(L * o.d), k = gsap.utils.clamp(0, 1, (o.d - .88) / .12), e = k * k * (3 - 2 * k); w.setAttribute('cx', (pt.x + dx * e).toFixed(2)); w.setAttribute('cy', pt.y.toFixed(2)); };
       put(); tl.set(w, { opacity: 1 }, t0).to(o, { d: 1, duration: .8 - t0, onUpdate: put }, t0); }); }
   tl.to(q('.walk-scene_sky .walk-scene_sky-1'), { opacity: 1, duration: .2 }, .3).to(q('.walk-scene_sky .walk-scene_sky-2'), { opacity: 1, duration: .22 }, .52).to(q('.walk-scene_sky .walk-scene_sky-3'), { opacity: 1, duration: .14 }, .84)
