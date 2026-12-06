@@ -1509,3 +1509,6 @@ html.prop .rosto_back-icon::before{content:"";position:absolute;left:50%;top:50%
 html.prop .rosto_back:hover .rosto_back-icon{background:var(--w);box-shadow:none;color:var(--v)}
 html.prop .rosto_back:hover .rosto_back-icon::before{transform:translateX(-3px) rotate(45deg)}
 html.prop .rosto_back:focus-visible{outline:2px solid var(--w);outline-offset:4px;border-radius:30px}
+/* A variável de títulos do Webflow ainda diz Exo: aponta-a para Mona Sans até o passo 3 a mudar no Webflow */
+html.prop{--_typography---font--heading:"Mona Sans","Arial Black",Arial,sans-serif}
+html.prop :is(.menu_link,.rosto_quote,.member-card_number,.member-card_number-value,.member-card_name){font-family:"Mona Sans","Arial Black",Arial,sans-serif}
