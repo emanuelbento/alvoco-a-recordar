@@ -1215,37 +1215,7 @@ html.prop .page-profile_caption{position:absolute;left:0;top:0;font-size:15px;fo
 @media (max-width:767px){html.prop .page-profile_caption{font-size:14px}}
 
 /* ---------- proposta: o ano em volta ---------- */
-html.prop .year-ring_component{position:relative;margin-top:var(--s5)}
-html.prop .year-ring_sticky{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--s5);padding-block:calc(var(--nav) + var(--s2)) var(--s3)}
-html.prop .year-ring_dial{position:relative;width:min(100%,78svh);aspect-ratio:1;justify-self:center}
-html.prop .year-ring_dial svg{width:100%;height:100%;overflow:visible}
-html.prop .year-ring_track{fill:none;stroke:rgb(233 236 228 / .16);stroke-width:2}
-html.prop .year-ring_progress{fill:none;stroke:var(--lamp);stroke-width:4;stroke-linecap:round;stroke-dasharray:0 1;filter:drop-shadow(0 0 8px rgb(255 226 166 / .6))}
-html.prop .year-ring_component line{stroke:rgb(233 236 228 / .3);stroke-width:2}
-html.prop .year-ring_component text{fill:rgb(233 236 228 / .6);font:600 26px var(--sans);text-anchor:middle;dominant-baseline:middle}
-html.prop .year-ring_component .year-ring_today{fill:var(--lamp);font-size:24px}
-html.prop .year-ring_event{fill:#0c1510;stroke:rgb(233 236 228 / .55);stroke-width:3;transition:fill .4s,stroke .4s,r .4s}
-html.prop .year-ring_event.on{fill:var(--lamp);stroke:var(--lamp)}
-html.prop .year-ring_event.is-cur{r:19px;filter:drop-shadow(0 0 14px rgb(255 226 166 / .9))}
-html.prop .year-ring_lamp{fill:#fff3d6;filter:drop-shadow(0 0 16px rgb(255 226 166 / .95))}
-html.prop .year-ring_center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-html.prop .year-ring_month{font:800 clamp(2rem,4.6vw,5.4rem)/1 var(--exo);letter-spacing:-.04em;color:rgb(233 236 228 / .9)}
-html.prop .year-ring_content{position:relative;min-height:50svh}
-html.prop .year-ring_item{position:absolute;left:0;right:0;top:50%;transform:translateY(-40%);opacity:0;visibility:hidden;transition:opacity .5s,transform .7s var(--out),visibility 0s .5s}
-html.prop .year-ring_item.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .5s,transform .7s var(--out),visibility 0s}
-html.prop .year-ring_item span{display:block;font-size:17px;font-weight:600;color:var(--lamp);margin-bottom:var(--s2)}
-html.prop .year-ring_item h3{margin:0 0 var(--s3);font:800 clamp(2.6rem,5vw,6rem)/.92 var(--exo);letter-spacing:-.045em}
-html.prop .year-ring_item p{margin:0 0 var(--s3);max-width:34ch;font-size:clamp(18px,1.4vw,22px);line-height:1.5;color:rgb(233 236 228 / .85)}
-html.prop .year-ring_component.is-rm .year-ring_sticky{position:relative;height:auto;grid-template-columns:1fr}
-html.prop .year-ring_component.is-rm .year-ring_item{position:relative;top:auto;transform:none;opacity:1;visibility:visible;margin-bottom:var(--s4)}
 @media (max-width:767px){
-html.prop .year-ring_sticky{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;gap:var(--s3)}
-html.prop .year-ring_dial{width:min(86vw,44svh)}
-html.prop .year-ring_content{min-height:0}
-html.prop .year-ring_item{top:0;transform:translateY(16px)}
-html.prop .year-ring_item.on{transform:none}
-html.prop .year-ring_item h3{font-size:12vw}
-html.prop .year-ring_item p{font-size:18px}
 }
 
 /* ---------- proposta: contagem até à Caminhada ---------- */
@@ -1381,7 +1351,6 @@ html.prop .form_chips{gap:var(--s1);margin-top:0}
 html.prop .form_chips span{height:var(--ctl-s)}
 html.prop .form_field input:not([type=radio]):not([type=checkbox]),html.prop .form_field select,html.prop .join_input{height:var(--ctl)}
 /* 4. blocos */
-html.prop .year-ring_component{margin-top:var(--s6)}
 html.prop .walk-history_title{margin:var(--s6) 0 0}
 html.prop .section_walk-history blockquote{margin:var(--s5) 0 0}
 html.prop .section_walk-history{padding-top:var(--sec)}
@@ -1403,7 +1372,6 @@ html.prop .home-year_row-link:focus-visible{outline:2px solid var(--v);outline-o
 /* ritmo: segunda passagem */
 html.prop .home-ascent_hud>div{display:grid;gap:var(--s1)}
 html.prop .home-ascent_hud small{margin:0}
-html.prop :has(+ .year-ring_component){margin-bottom:0}
 html.prop .agenda-next_title{margin:var(--s1) 0 0}
 html.prop .agenda-next_date{margin:var(--s1) 0 0}
 html.prop .walk-scene_progress .text-style-label{display:block}
@@ -1578,3 +1546,37 @@ html.prop .legal_table td[data-label]::before{content:attr(data-label);display:b
 }
 /* caminhada: a subida faz-se em menos scroll */
 html.prop .section_walk-scene{height:360svh}
+
+/* =========================================================
+   Calendário de parede (Sobre e Agenda): o ano numa página
+   ========================================================= */
+html.prop .cal_component{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--s4);row-gap:var(--s5);margin-top:var(--s6)}
+html.prop .cal_month{position:relative;display:flex;flex-direction:column;gap:var(--s3);min-height:clamp(200px,17vw,280px);padding-top:var(--s3)}
+html.prop .cal_month::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease) calc(var(--i) * 70ms)}
+html.prop .cal_month.is-empty::before{opacity:.28}
+html.prop .cal_month.is-next::before{height:3px;background:var(--lamp)}
+html.prop .cal_head{display:flex;justify-content:space-between;align-items:center;gap:var(--s2)}
+html.prop .cal_name{margin:0;font:800 var(--fs-h4)/var(--lh-h4) var(--exo);letter-spacing:var(--ls-h4)}
+html.prop .cal_month.is-empty .cal_name{opacity:.38}
+html.prop .cal_tag{padding:6px 12px;border-radius:999px;background:var(--lamp);color:var(--v-n);font-size:15px;font-weight:600;line-height:1;white-space:nowrap}
+html.prop .cal_now{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;opacity:.72;white-space:nowrap}
+html.prop .cal_now::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+html.prop .cal_event{display:grid;justify-items:start;gap:var(--s1)}
+html.prop .cal_event+.cal_event{padding-top:var(--s3);border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+html.prop .cal_day{font:800 var(--fs-h3)/.9 var(--exo);letter-spacing:var(--ls-h3);font-variant-numeric:tabular-nums}
+html.prop .cal_when{font-size:15px;font-weight:600;opacity:.72}
+html.prop .cal_title{margin:0;font:600 var(--fs-lead)/1.25 var(--sans);letter-spacing:-.01em}
+html.prop .cal_text{margin:0;font-size:var(--fs-small);line-height:var(--lh-small);opacity:.74;max-width:34ch}
+html.prop .cal_link{margin-top:var(--s1);font-size:var(--fs-small)}
+html.prop .cal_month>*{opacity:0;translate:0 12px;transition:opacity .9s var(--out) calc(var(--i) * 70ms + 200ms),translate .9s var(--out) calc(var(--i) * 70ms + 200ms)}
+html.prop .cal_component.is-in .cal_month::before{transform:none}
+html.prop .cal_component.is-in .cal_month>*{opacity:1;translate:none}
+html.prop .agenda_grid.is-cal .agenda_sticky{position:static}
+@media (max-width:991px){html.prop .cal_component{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){
+html.prop .cal_component{grid-template-columns:1fr;row-gap:0;margin-top:var(--s5)}
+html.prop .cal_month{min-height:0;padding-block:var(--s3) var(--s4)}
+html.prop .cal_month.is-empty{flex-direction:row;padding-block:var(--s2)}
+html.prop .cal_month.is-empty .cal_name{font-size:var(--fs-lead)}
+}
+@media (prefers-reduced-motion:reduce){html.prop .cal_month::before,html.prop .cal_month>*{transition:none}}

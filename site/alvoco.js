@@ -683,46 +683,34 @@ function profileHead(m){
 /* ---------- proposta: o ano em volta, como um relógio ---------- */
 const MESF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const mesDe = t => { t = t.toLowerCase(); const d = parseInt(t, 10); const i = MESF.findIndex(n => t.includes(n)); return i < 0 ? null : i + (d > 0 ? (d - 1) / 31 : .5); };
-function yearRing(host, items, opt = {}){
-  const n = items.length; if (n < 2) return null;
-  const s = document.createElement('div'); s.className = 'year-ring_component' + (opt.today != null ? ' is-today' : ''); s.style.height = (n * 70 + 60) + 'svh';
-  const R = 400, C = 500, pos = (mm, r = R) => { const a = mm / 12 * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; };
-  let svg = '<svg viewBox="0 0 1000 1000" aria-hidden="true"><circle class="year-ring_track" cx="500" cy="500" r="' + R + '"/><circle class="year-ring_progress" cx="500" cy="500" r="' + R + '" pathLength="1" transform="rotate(-90 500 500)"/>';
-  for (let i = 0; i < 12; i++) { const a = pos(i, R - 14), b = pos(i, R + 14), t = pos(i + .5, R + 58); svg += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/><text x="' + t[0] + '" y="' + t[1] + '">' + MESF[i].slice(0, 3) + '</text>'; }
-  items.forEach((it, i) => { const p = pos(it.m); svg += '<circle class="year-ring_event" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="13"/>'; });
-  if (opt.today != null) { const p = pos(opt.today, R - 70); svg += '<text class="year-ring_today" x="' + p[0] + '" y="' + p[1] + '">hoje</text>'; }
-  svg += '<circle class="year-ring_lamp" r="20" cx="500" cy="' + (C - R) + '"/></svg>';
-  s.innerHTML = '<div class="year-ring_sticky padding-global"><div class="year-ring_dial">' + svg + '<div class="year-ring_center"><b class="year-ring_month"></b></div></div><div class="year-ring_content">'
-    + items.map(it => '<article class="year-ring_item"><span>' + it.label + '</span><h3>' + it.title + '</h3>' + (it.text ? '<p>' + it.text + '</p>' : '') + (it.extra || '') + '</article>').join('') + '</div></div>';
-  host.appendChild(s);
-  const lit = $('.year-ring_progress', s), lamp = $('.year-ring_lamp', s), evs = $$('.year-ring_event', s), arts = $$('.year-ring_item', s), mes = $('.year-ring_month', s);
-  const m0 = opt.today != null ? opt.today : 0, ord = items.map((it, i) => ({ i, d: ((it.m - m0) % 12 + 12) % 12 })).sort((a, b) => a.d - b.d);
-  let cur = -1;
-  const upd = p => { const span = ord[ord.length - 1].d + .6, d = Math.min(span, p * span), mm = (m0 + d) % 12, q = pos(mm);
-    lamp.setAttribute('cx', q[0]); lamp.setAttribute('cy', q[1]);
-    lit.style.strokeDasharray = (d / 12) + ' 1'; lit.setAttribute('transform', 'rotate(' + (m0 / 12 * 360 - 90) + ' 500 500)');
-    mes.textContent = MESF[Math.floor(mm) % 12];
-    let k = 0; ord.forEach((o, j) => { if (o.d <= d + .05) k = j; evs[o.i].classList.toggle('on', o.d <= d + .05); });
-    const a = ord[k].i; if (a !== cur) { cur = a; arts.forEach((x, j) => x.classList.toggle('on', j === a)); evs.forEach((x, j) => x.classList.toggle('is-cur', j === a)); } };
-  if (RM) { s.classList.add('is-rm'); s.style.height = 'auto'; upd(1); arts.forEach(x => x.classList.add('on')); return s; }
-  ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: x => upd(x.progress), onRefresh: x => upd(x.progress) });
-  upd(0); return s;
+/* calendário de parede: o ano numa página, doze meses, como os que se penduram na cozinha.
+   Cada mês mostra os encontros que tem; o próximo encontro tem o rótulo "A seguir". */
+function calendario(items, opt = {}){
+  const now = new Date(), mesHoje = now.getMonth();
+  const el = document.createElement('div'); el.className = 'cal_component';
+  el.innerHTML = MESF.map((nome, i) => { const ev = items.filter(it => it.mes === i), nx = ev.some(it => it.nx);
+    return '<section class="cal_month' + (ev.length ? '' : ' is-empty') + (nx ? ' is-next' : '') + (i === mesHoje ? ' is-now' : '') + '" style="--i:' + i + '" aria-label="' + nome + '">'
+      + '<header class="cal_head"><h3 class="cal_name">' + nome[0].toUpperCase() + nome.slice(1) + '</h3>' + (nx ? '<span class="cal_tag">A seguir</span>' : i === mesHoje ? '<span class="cal_now">Este mês</span>' : '') + '</header>'
+      + ev.map(it => '<article class="cal_event">' + (it.dia ? '<b class="cal_day">' + it.dia + '</b>' : '<span class="cal_when">' + (it.quando || 'Dia a anunciar') + '</span>')
+        + '<h4 class="cal_title">' + it.title + '</h4>' + (it.text ? '<p class="cal_text">' + it.text + '</p>' : '') + (it.extra || '') + '</article>').join('')
+      + '</section>'; }).join('');
+  if (!RM) when(el, () => el.classList.add('is-in'), 'top 80%'); else el.classList.add('is-in');
+  return el;
 }
 function sobreProp(m){
   const list = $('.about-activities_list', m); if (!list) return;
-  const items = $$('.about-activities_item', list).map(a => { const lb = tx1(a, '.text-style-label'); return { m: mesDe(lb), label: lb, title: tx1(a, 'h3'), text: tx1(a, 'p') }; });
-  if (items.some(i => i.m == null)) { const fix = { 'Abril ou maio': 3.5 }; items.forEach(i => { if (i.m == null) i.m = fix[i.label] ?? null; }); }
-  const ok = items.filter(i => i.m != null); if (ok.length < 2) return;
-  list.hidden = true; yearRing(list.parentElement, ok);
+  const fix = { 'abril ou maio': 3 };
+  const items = $$('.about-activities_item', list).map(a => { const lb = tx1(a, '.text-style-label'), mm = mesDe(lb), d = parseInt(lb, 10);
+    return { mes: mm != null ? Math.floor(mm) : fix[lb.toLowerCase()], dia: d > 0 ? d : null, quando: / ou /.test(lb) ? lb : '', title: tx1(a, 'h3'), text: tx1(a, 'p') }; }).filter(i => i.mes != null);
+  if (items.length < 2) return;
+  list.hidden = true; list.after(calendario(items));
 }
 function agendaProp(m){
-  const host = $('.section_agenda', m); if (!host) return;
-  const now = new Date(), today = now.getMonth() + (now.getDate() - 1) / 31;
-  const items = $$('.agenda_item', m).map(i => { const mm = +i.dataset.mes - 1, d = +i.dataset.dia || 0; const nx = i.classList.contains('nx');
-    let left = ''; if (nx && d) { const n = Math.ceil((new Date(+i.dataset.y, mm, d) - now) / 864e5); left = n > 1 ? 'Faltam ' + n + ' dias' : n === 1 ? 'Falta 1 dia' : 'É hoje'; }
-    const a = $('.agenda_link', i);
-    return { m: mm + (d ? (d - 1) / 31 : .5), label: tx1(i, '.agenda_date-label') + (left ? '. ' + left + '.' : ''), title: tx1(i, 'h3'), text: tx1(i, 'p'), extra: a ? '<a class="link-underline" href="' + a.getAttribute('href') + '">' + a.textContent.trim() + '</a>' : '' }; });
-  const r = yearRing(host, items, { today }); if (r) host.insertBefore(r, host.firstChild);
+  const lw = $('.agenda_list-wrap', m); if (!lw) return;
+  const items = $$('.agenda_item', m).map(i => { const lb = tx1(i, '.agenda_date-label').replace(/ de \d{4}$/, ''), a = $('.agenda_link', i);
+    return { mes: +i.dataset.mes - 1, dia: +i.dataset.dia || null, quando: / ou /.test(lb) ? lb : '', nx: i.classList.contains('nx'), title: tx1(i, 'h3'), text: tx1(i, 'p'),
+      extra: a ? '<a class="text-style-link cal_link" href="' + a.getAttribute('href') + '">' + a.textContent.trim() + '</a>' : '' }; });
+  lw.hidden = true; lw.closest('.agenda_grid').classList.add('is-cal'); lw.after(calendario(items));
 }
 function caminhadaProp(m){
   const it = $('.section_walk-intro', m); if (!it) return;
