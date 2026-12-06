@@ -1623,3 +1623,5 @@ html.prop .rosto_aside{grid-column:1/-1}
 html.prop .rosto_body.is-read :is(.rosto_lede,.rosto_column,.rosto_quote,.rosto_credit){grid-column:1/-1}}
 html.prop .rosto_body.is-read .rosto_quote{margin-bottom:var(--s4)}
 html.prop .rosto-next_text>:not(.rosto-next_title){color:rgb(246 248 243 / .82)}
+html.prop .rosto_facts{grid-template-columns:max-content minmax(0,1fr);column-gap:var(--s3)}
+html.prop .rosto_facts>div{display:contents}

@@ -657,7 +657,7 @@ function rostoFrame(m, slug, n, idade, credit, ld){
   const top = $('.rosto-hero_component', m), h = $('.rosto_header', m), al = $('.rosto_header-alias', m), body = $('.rosto_body', m); if (!top || !h) return;
   top.classList.add('is-frame'); if (body) body.classList.add('is-read');
   const alcunha = (al && al.textContent.split(',')[0].trim()) || '', foto = credit.replace(/^Fotografia de\s+/i, '');
-  const rows = [[ 'Idade', idade ? idade + ', à data do retrato' : '' ], [ 'Conhecido por', alcunha ], [ 'Fotografia', foto ]].filter(r => r[1]);
+  const rows = [[ 'Idade', idade ? idade + ', à data do registo' : '' ], [ 'Conhecido por', alcunha ], [ 'Fotografia', foto ]].filter(r => r[1]);
   const side = document.createElement('div'); side.className = 'rosto_aside';
   side.innerHTML = (MEMORIA.includes(slug) ? '<p class="rosto_memory"><span class="rosto_memory-dot" aria-hidden="true"></span>Em memória</p>' : '') +
     '<dl class="rosto_facts">' + rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
