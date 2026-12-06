@@ -32,9 +32,9 @@ const css=`
 .yr_today::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px dashed var(--t-3)}
 .yr_today span{position:absolute;top:0;left:8px;font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--t-3);white-space:nowrap}
 .yr_today.is-r span{left:auto;right:8px}
-.yr_detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) minmax(0,4fr);gap:var(--gap);align-items:end;min-height:clamp(120px,11vw,190px)}
+.yr_detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) minmax(0,4fr);gap:var(--gap);align-items:end}
 .yr_date{font:800 clamp(15px,1.25vw,21px)/1.1 var(--exo);text-transform:uppercase;color:var(--v);align-self:start;padding-top:.6em}
-.yr_title{font:800 clamp(48px,7.4vw,136px)/.86 var(--exo);text-transform:uppercase;letter-spacing:-.03em;margin:0;overflow:hidden;padding-bottom:.04em}
+.yr_title{font:800 clamp(40px,5.4vw,100px)/.94 var(--exo);text-transform:uppercase;letter-spacing:-.025em;margin:0;overflow:hidden;padding:.1em 0 .14em;min-height:calc(2*.94em + .24em);display:flex;align-items:flex-end}
 .yr_title span{display:block}
 .yr_side{display:grid;gap:18px;justify-items:start}
 .yr_desc{font-size:16px;line-height:1.5;color:var(--t-2);margin:0;max-width:40ch}
@@ -45,6 +45,7 @@ const css=`
  .yr_ruler{width:260vw}
  .yr_detail{grid-template-columns:1fr;gap:14px;align-items:start}
  .yr_date{padding-top:0}
+ .yr_title{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){.yr *{transition:none!important}}
 `;
