@@ -586,7 +586,7 @@ function heroNew(m){
   gsap.set(words, { yPercent: 112 }); gsap.set(pills, { width: 0 }); gsap.set($$('img', t), { scale: 1.5 });
   gate.then(() => gsap.timeline({ delay: .1 })
     .to(words, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .08 })
-    .to(pills, { width: '1.6em', duration: 1.3, ease: 'expo.inOut', stagger: .1 }, .25)
+    .to(pills, { width: () => innerWidth < 768 ? '1.3em' : '1.6em', duration: 1.3, ease: 'expo.inOut', stagger: .1 }, .25)
     .to($$('img', t), { scale: 1, duration: 1.6, ease: 'expo.out', stagger: .1 }, .35));
   /* ao descer, a ponte sai do título e passa a ser o fundo do ecrã */
   let p = -1;
