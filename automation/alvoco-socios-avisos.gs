@@ -9,7 +9,9 @@
  *   2. Joia not ticked, request 7 and 25 days old -> reminder; at 31 days the board gets a list
  *   3. Quota of the year not ticked: from 15 March a reminder, from 1 April a last notice
  *      (and Estado = Quota em atraso)
- *   4. Quota of the year ticked -> "Quota recebida" (and Estado back to Ativo if it was in arrears)
+ *   4. Any "Quota <ano>" ticked (past years, this year or paid ahead) -> "Quota recebida" with one receipt
+ *      for all the years ticked together (and Estado back to Ativo if it was in arrears).
+ *      Starts only after ativarRecibosQuota() has run once.
  *
  * Each email is sent once: Notion keeps track in three columns that prepararAvisos() creates
  * ("Confirmação enviada", "Lembretes de joia", "Avisos de quota").
@@ -21,7 +23,8 @@
 
 const JOIA_DIAS = 30;
 const QUOTA = 5;
-const QUOTA_DESDE = 2027;                   // first year the automatic quota emails cover; earlier years are settled by hand
+const QUOTA_DESDE = 2027;                   // first year of the automatic quota reminders
+const QUOTA_PRIMEIRA = 2023;                // oldest "Quota <ano>" column: any year ticked from here on gets its receipt
 const QUOTA_LIMITE = { mes: 3, dia: 31 };   // 31 March
 const QUOTA_AVISO = { mes: 3, dia: 15 };    // reminder from 15 March
 const HORAS = [9, 20];                      // reminders only between 09:00 and 20:59; confirmations at any hour
@@ -39,16 +42,35 @@ function prepararAvisos() {
     const upd = {};
     if (s.joia && !s.confirmada) upd['Confirmação enviada'] = { checkbox: true };
     let marca = s.aviso;
-    for (let y = QUOTA_DESDE; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(marca, y) !== 'ok') marca = marcarQuota(marca, y, 'ok');
+    for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(marca, y) !== 'ok') marca = marcarQuota(marca, y, 'ok');
     if (marca !== s.aviso) upd['Avisos de quota'] = rt(marca);
     if (Object.keys(upd).length) { atualizar(s.id, upd); n++; }
   });
+  P.setProperty('QUOTAS_MARCADAS', '1');
 
   instalarAcionador();
   console.log('Pronto. Registos marcados como já tratados: ' + n + '.');
 }
 
 /** Stops the automatic emails (for example while the real member list is being imported). prepararAvisos turns them back on. */
+/** Run ONCE, right after pasting this version, so that ticking any year in Notion sends a receipt.
+ *  Marks every quota already ticked as done (no emails), so nobody gets receipts for old payments.
+ *  Until it runs, the 5 minute job does not send quota receipts. */
+function ativarRecibosQuota() {
+  if (P.getProperty('QUOTAS_MARCADAS')) { console.log('Já estava ativo. Nada foi feito.'); return; }
+  const trinco = LockService.getScriptLock(); trinco.waitLock(30000);
+  try {
+    const ano = anoAtual(); let n = 0;
+    socios().forEach(s => {
+      let marca = s.aviso;
+      for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(marca, y) !== 'ok') marca = marcarQuota(marca, y, 'ok');
+      if (marca !== s.aviso) { notion('pages/' + s.id, { properties: { 'Avisos de quota': rt(marca) } }, 'patch'); n++; }
+    });
+    P.setProperty('QUOTAS_MARCADAS', '1');
+    console.log('Pronto. Sócios com quotas antigas marcadas como tratadas: ' + n + '. A partir de agora, cada visto numa Quota envia o recibo.');
+  } finally { trinco.releaseLock(); }
+}
+
 function pausarAvisos() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'avisos').forEach(t => ScriptApp.deleteTrigger(t));
   console.log('Avisos em pausa. Nenhum email automático sai até correres prepararAvisos.');
@@ -102,19 +124,24 @@ function correrAvisos(sim) {
         if (dias >= 7 && s.lembretes < 1) { enviar(s, emailJoia(s, false)); atualizar(s.id, { 'Lembretes de joia': { number: 1 } }); return; }
         return;
       }
-      // 3 and 4. yearly quota, only for members whose joia does not cover this year
-      if (!s.joia || ano < QUOTA_DESDE || cobertoPelaJoia(s, ano)) return;
-      const etapa = etapaQuota(s.aviso, ano);
-      if (s.quota(ano)) {
-        if (etapa !== 'ok') {
-          const r = recibo(s, 'quota', ano, !!sim);
-          enviar(s, Object.assign(emailQuotaRecebida(s, ano), { anexo: r.pdf }));   // every quota ticked gets its receipt, like the joia
-          const upd = { 'Avisos de quota': rt(marcarQuota(s.aviso, ano, 'ok')), 'Recibos': rt(guardarRecibo(s, r)) };
-          if (s.estado === 'Quota em atraso') upd['Estado'] = { select: { name: 'Ativo' } };
+      if (!s.joia) return;
+      // 3. quotas ticked in Notion, any year (past, current or paid ahead): one receipt for all the years ticked and not yet receipted
+      if (P.getProperty('QUOTAS_MARCADAS')) {
+        const novas = [];
+        for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(s.aviso, y) !== 'ok' && !cobertoPelaJoia(s, y)) novas.push(y);
+        if (novas.length) {
+          const r = recibo(s, 'quota', novas, !!sim);
+          enviar(s, Object.assign(emailQuotaRecebida(s, novas), { anexo: r.pdf }));
+          let marca = s.aviso; novas.forEach(y => { marca = marcarQuota(marca, y, 'ok'); });
+          const upd = { 'Avisos de quota': rt(marca), 'Recibos': rt(guardarRecibo(s, r)) };
+          if (s.estado === 'Quota em atraso' && novas.indexOf(ano) >= 0) upd['Estado'] = { select: { name: 'Ativo' } };
           atualizar(s.id, upd);
+          return;
         }
-        return;
       }
+      // 4. reminders for this year's quota, from 2027, only for members whose joia does not cover it
+      if (ano < QUOTA_DESDE || cobertoPelaJoia(s, ano) || s.quota(ano)) return;
+      const etapa = etapaQuota(s.aviso, ano);
       if (!deHoras) return;
       const md = hoje_.slice(5), limite = pad(QUOTA_LIMITE.mes) + '-' + pad(QUOTA_LIMITE.dia), aviso = pad(QUOTA_AVISO.mes) + '-' + pad(QUOTA_AVISO.dia);
       if (md > limite && etapa !== 'atraso') {
