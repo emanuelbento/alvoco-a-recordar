@@ -2793,20 +2793,20 @@ html:is(.prop, .wf-design-mode) .home-ascent_beat {
   opacity: 0;
   will-change: transform, opacity;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_beat span {
+html:is(.prop, .wf-design-mode) .home-ascent_kicker {
   display: block;
   font-size: 16px;
   font-weight: 600;
   color: var(--lamp);
   margin-bottom: 12px;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_beat h2 {
+html:is(.prop, .wf-design-mode) .home-ascent_beat-title {
   margin: 0 0 14px;
   font: 800 clamp(34px, 4.4vw, 80px)/0.92 var(--exo);
   letter-spacing: -0.05em;
   text-shadow: 0 2px 30px rgb(0 0 0/0.55);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_beat p {
+html:is(.prop, .wf-design-mode) .home-ascent_beat-text {
   margin: 0;
   font-size: clamp(18px, 1.3vw, 21px);
   line-height: 1.5;
@@ -2865,21 +2865,28 @@ html:is(.prop, .wf-design-mode) .home-ascent_hud {
   pointer-events: none;
   transition: opacity 0.4s;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud div {
+html:is(.prop, .wf-design-mode) .home-ascent_hud-item {
   display: grid;
-  gap: 6px;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  row-gap: 6px;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud small {
+html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
+  grid-column: 1 / -1;
+}
+html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
   font-size: 14px;
   color: rgb(246 248 243 / 0.6);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud b {
+html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance) {
   font: 800 clamp(28px, 3vw, 52px)/0.9 var(--exo);
   letter-spacing: -0.03em;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud b i {
+html:is(.prop, .wf-design-mode) .home-ascent_hud-unit {
+  font-family: var(--exo);
+  font-weight: 800;
+  line-height: 0.9;
   font-style: normal;
-  font-size: 0.45em;
   margin-left: 0.15em;
   color: rgb(246 248 243 / 0.6);
 }
@@ -2916,16 +2923,16 @@ html:is(.prop, .wf-design-mode) .section_home-ascent.is-rm .home-ascent_hud {
   html:is(.prop, .wf-design-mode) .home-ascent_hint {
     font-size: 17px;
   }
-  html:is(.prop, .wf-design-mode) .home-ascent_beat h2 {
+  html:is(.prop, .wf-design-mode) .home-ascent_beat-title {
     font-size: 34px;
   }
-  html:is(.prop, .wf-design-mode) .home-ascent_beat p {
+  html:is(.prop, .wf-design-mode) .home-ascent_beat-text {
     font-size: 17px;
   }
-  html:is(.prop, .wf-design-mode) .home-ascent_hud b {
+  html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance) {
     font-size: 26px;
   }
-  html:is(.prop, .wf-design-mode) .home-ascent_hud small {
+  html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
     font-size: 13px;
   }
   html:is(.prop, .wf-design-mode) .home-ascent_end-title {
@@ -3337,11 +3344,6 @@ html:is(.prop, .wf-design-mode) .chapter_image .image-wrapper {
     aspect-ratio: 4/3;
   }
 }
-html:is(.prop, .wf-design-mode) .is-index .home-rostos_row,
-html:is(.prop, .wf-design-mode) .is-index .home-rostos_list,
-html:is(.prop, .wf-design-mode) .is-index .w-dyn-list {
-  display: none;
-}
 html:is(.prop, .wf-design-mode) .home-index_list {
   list-style: none;
   margin: var(--s6) 0 0;
@@ -3466,7 +3468,7 @@ html:is(.prop, .wf-design-mode) .fk_role {
   line-height: var(--lh-body);
   letter-spacing: var(--ls-body);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_beat p,
+html:is(.prop, .wf-design-mode) .home-ascent_beat-text,
 html:is(.prop, .wf-design-mode) .home-ascent_end-text,
 html:is(.prop, .wf-design-mode) .home-ascent_hint,
 html:is(.prop, .wf-design-mode) .memory-sky_beat p,
@@ -3482,13 +3484,13 @@ html:is(.prop, .wf-design-mode)
 html:is(.prop, .wf-design-mode) .memory-sky_beat.is-quote p,
 html:is(.prop, .wf-design-mode) .walk-timer_list b,
 html:is(.prop, .wf-design-mode) .chapter_component h3,
-html:is(.prop, .wf-design-mode) .home-ascent_hud b,
+html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance),
 html:is(.prop, .wf-design-mode) .fk_name {
   font-size: var(--fs-h3);
   line-height: var(--lh-h3);
   letter-spacing: var(--ls-h3);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_beat h2,
+html:is(.prop, .wf-design-mode) .home-ascent_beat-title,
 html:is(.prop, .wf-design-mode) .home-index_name,
 html:is(.prop, .wf-design-mode) .fk_count {
   font-size: var(--fs-h2);
@@ -3512,7 +3514,7 @@ html:is(.prop, .wf-design-mode) .memory-sky_name {
 }
 html:is(.prop, .wf-design-mode) .section_page-header > .text-style-label,
 html:is(.prop, .wf-design-mode) .home-ascent_eyebrow,
-html:is(.prop, .wf-design-mode) .home-ascent_hud small,
+html:is(.prop, .wf-design-mode) .home-ascent_hud-label,
 html:is(.prop, .wf-design-mode) .memory-sky_hint,
 html:is(.prop, .wf-design-mode) .memory-sky_eyebrow,
 html:is(.prop, .wf-design-mode) .memory-sky_beat small,
@@ -3559,7 +3561,7 @@ html:is(.prop, .wf-design-mode) .home-ascent_end-title,
 html:is(.prop, .wf-design-mode) .memory-sky_name,
 html:is(.prop, .wf-design-mode) .home-ascent_title,
 html:is(.prop, .wf-design-mode) .rosto-hero_component .rosto_title,
-html:is(.prop, .wf-design-mode) .home-ascent_beat h2,
+html:is(.prop, .wf-design-mode) .home-ascent_beat-title,
 html:is(.prop, .wf-design-mode) .home-index_name,
 html:is(.prop, .wf-design-mode) .walk-timer_list b,
 html:is(.prop, .wf-design-mode) .fk_count,
@@ -3567,18 +3569,18 @@ html:is(.prop, .wf-design-mode)
   .rostos-library_shelf.is-list
   .rostos-library_name,
 html:is(.prop, .wf-design-mode) .chapter_component h3,
-html:is(.prop, .wf-design-mode) .home-ascent_hud b,
+html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance),
 html:is(.prop, .wf-design-mode) .fk_name {
   font-family: var(--exo);
   font-weight: 800;
   text-wrap: balance;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud b,
+html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance),
 html:is(.prop, .wf-design-mode) .walk-timer_list b,
 html:is(.prop, .wf-design-mode) .fk_count {
   font-variant-numeric: tabular-nums;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud b i {
+html:is(.prop, .wf-design-mode) .home-ascent_hud-unit {
   font-size: var(--fs-small);
   letter-spacing: 0;
 }
@@ -3648,18 +3650,18 @@ html:is(.prop, .wf-design-mode) .section_page-header .page-header_meta {
   padding-top: var(--s3);
 }
 html:is(.prop, .wf-design-mode) .walk-intro_facts dd,
-html:is(.prop, .wf-design-mode) .home-ascent_hud b {
+html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance) {
   margin-top: var(--s1);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud small,
+html:is(.prop, .wf-design-mode) .home-ascent_hud-label,
 html:is(.prop, .wf-design-mode) .walk-timer_list small {
   display: block;
   margin: 0;
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud small {
+html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
   margin-bottom: var(--s1);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud b {
+html:is(.prop, .wf-design-mode) .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance) {
   margin-top: 0;
 }
 html:is(.prop, .wf-design-mode) .walk-timer_list div {
@@ -3790,7 +3792,7 @@ html:is(.prop, .wf-design-mode) .home-ascent_hud > div {
   display: grid;
   gap: var(--s1);
 }
-html:is(.prop, .wf-design-mode) .home-ascent_hud small {
+html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
   margin: 0;
 }
 html:is(.prop, .wf-design-mode) .walk-scene_progress .text-style-label {
@@ -4117,9 +4119,6 @@ html:is(.prop, .wf-design-mode) .rosto-hero_component .rosto_header {
     margin-top: var(--s3);
   }
 }
-html:is(.prop, .wf-design-mode) .is-index .home-rostos_nav {
-  display: none;
-}
 html:is(.prop, .wf-design-mode) .rosto-hero_component > .rosto_header-meta {
   align-items: center;
 }
@@ -4338,7 +4337,7 @@ html:is(.prop, .wf-design-mode)
   z-index: 2;
 }
 html:is(.prop, .wf-design-mode)
-  :is(.home-ascent_title, .home-ascent_hint, .home-ascent_hud b) {
+  :is(.home-ascent_title, .home-ascent_hint, .home-ascent_hud :is(.home-ascent_hud-time, .home-ascent_hud-altitude, .home-ascent_hud-distance)) {
   text-shadow: 0 2px 24px rgb(3 7 10 / 0.7);
 }
 @media (max-width: 767px) {

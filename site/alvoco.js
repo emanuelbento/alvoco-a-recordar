@@ -1661,16 +1661,6 @@
       });
     });
   }
-  function nextTag(m) {
-    const its = $$(".home-year_item", m);
-    if (!its.length) return;
-    const mo = new Date().getMonth();
-    const nx = its.find((i) => +i.dataset.mes - 1 > mo) || its[0];
-    $(".home-year_title-wrap", nx).insertAdjacentHTML(
-      "beforeend",
-      '<span class="tag is-now">A seguir</span>',
-    );
-  }
 
   /* ================= DIREÇÃO ATUAL =================
    Régua de meses (home e agenda) e a subida real ao Colcurinho.
@@ -1684,38 +1674,18 @@
     return dm ? +dm[1] : / ou /.test(txt) ? DIM[m - 1] : 15;
   };
   function yearRuler(m) {
-    /* o ano como lista: mês, encontro, data. O próximo fica aceso, com os dias que faltam. */
-    const sec = $(".section_home-year", m),
-      list = sec && $(".home-year_list", sec);
-    if (!list) return nextTag(m);
-    const MN = [
-      "janeiro",
-      "fevereiro",
-      "março",
-      "abril",
-      "maio",
-      "junho",
-      "julho",
-      "agosto",
-      "setembro",
-      "outubro",
-      "novembro",
-      "dezembro",
-    ];
+    /* o ano como lista: mês, encontro, data. O próximo fica aceso, com os dias que faltam.
+       As linhas são a lista do CMS; aqui só se ordenam e se escrevem o mês e a data */
+    const list = $(".home-year_rows", m);
+    if (!list) return;
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    const evs = $$(".home-year_item", list)
-      .map((i) => {
-        const date = $(".home-year_date", i).textContent.trim(),
-          mo = +i.dataset.mes,
-          d = evDay(mo, date);
-        return {
-          mo,
-          d,
-          date,
-          title: $(".home-year_title", i).textContent.trim(),
-          href: ($("a", i) && $("a", i).getAttribute("href")) || "/agenda",
-        };
+    const evs = $$(".home-year_row", list)
+      .map((r) => {
+        const mEl = $(".home-year_row-month", r),
+          date = mEl.textContent.trim(),
+          mo = +r.dataset.mes;
+        return { r, mEl, dEl: $(".home-year_row-date", r), mo, d: evDay(mo, date), date };
       })
       .sort((a, b) => a.mo - b.mo || a.d - b.d);
     if (!evs.length) return;
@@ -1729,44 +1699,21 @@
       if (dateOf(e) < dateOf(evs[nx])) nx = k;
     });
     const left = Math.round((dateOf(evs[nx]) - now) / 864e5);
-    const ul = document.createElement("ul");
-    ul.className = "home-year_rows";
-    ul.setAttribute("role", "list");
-    ul.innerHTML = evs
-      .map(
-        (e, k) =>
-          '<li class="home-year_row' +
-          (k === nx ? " is-next" : "") +
-          '"><a class="home-year_row-link" href="' +
-          e.href +
-          '">' +
-          '<span class="home-year_row-month">' +
-          (/\d/.test(e.date) ? MN[e.mo - 1] : e.date.toLowerCase()) +
-          "</span>" +
-          '<span class="home-year_row-title">' +
-          e.title +
-          "</span>" +
-          '<span class="home-year_row-date">' +
-          (k === nx
-            ? left === 0
-              ? "Hoje"
-              : left === 1
-                ? "Amanhã"
-                : "Daqui a " + left + " dias"
-            : /\d/.test(e.date)
-              ? e.date
-              : "") +
-          "</span></a></li>",
-      )
-      .join("");
-    list.after(ul);
-    list.hidden = true;
+    evs.forEach((e, k) => {
+      const dia = /\d/.test(e.date);
+      list.appendChild(e.r);
+      e.r.classList.toggle("is-next", k === nx);
+      e.mEl.textContent = dia ? MESF[e.mo - 1] : e.date.toLowerCase();
+      e.dEl.textContent =
+        k === nx ? (left === 0 ? "Hoje" : left === 1 ? "Amanhã" : "Daqui a " + left + " dias") : dia ? e.date : "";
+    });
     if (!RM) {
-      gsap.set($$(".home-year_row", ul), { autoAlpha: 0, y: 24 });
+      const rows = evs.map((e) => e.r);
+      gsap.set(rows, { autoAlpha: 0, y: 24 });
       when(
-        ul,
+        list,
         () =>
-          gsap.to($$(".home-year_row", ul), {
+          gsap.to(rows, {
             autoAlpha: 1,
             y: 0,
             duration: 0.9,
@@ -1778,333 +1725,7 @@
       );
     }
   }
-  const SUBIDA = [
-    [0.0, 293],
-    [0.0068, 302],
-    [0.0139, 307],
-    [0.0214, 312],
-    [0.0289, 315],
-    [0.0361, 317],
-    [0.0447, 322],
-    [0.0517, 328],
-    [0.0594, 335],
-    [0.0604, 339],
-    [0.0636, 338],
-    [0.0699, 339],
-    [0.0763, 345],
-    [0.0821, 358],
-    [0.09, 374],
-    [0.0971, 388],
-    [0.1048, 398],
-    [0.1109, 404],
-    [0.1176, 408],
-    [0.1257, 412],
-    [0.1269, 414],
-    [0.1282, 414],
-    [0.1293, 414],
-    [0.1297, 415],
-    [0.1304, 417],
-    [0.1319, 422],
-    [0.1382, 428],
-    [0.1462, 435],
-    [0.1528, 442],
-    [0.1593, 450],
-    [0.1673, 459],
-    [0.1755, 467],
-    [0.1833, 475],
-    [0.19, 482],
-    [0.1964, 489],
-    [0.2042, 496],
-    [0.2115, 503],
-    [0.2183, 510],
-    [0.2261, 517],
-    [0.2325, 525],
-    [0.2402, 533],
-    [0.2469, 542],
-    [0.2537, 550],
-    [0.2616, 557],
-    [0.2683, 565],
-    [0.275, 573],
-    [0.2834, 583],
-    [0.2906, 594],
-    [0.2989, 603],
-    [0.3058, 612],
-    [0.3129, 618],
-    [0.3206, 622],
-    [0.3252, 623],
-    [0.3256, 623],
-    [0.3258, 623],
-    [0.3261, 623],
-    [0.3268, 623],
-    [0.3272, 623],
-    [0.3277, 624],
-    [0.3283, 624],
-    [0.329, 624],
-    [0.3296, 624],
-    [0.33, 624],
-    [0.3305, 624],
-    [0.3325, 625],
-    [0.3393, 629],
-    [0.3463, 636],
-    [0.3549, 646],
-    [0.3622, 658],
-    [0.3692, 669],
-    [0.3778, 678],
-    [0.3852, 684],
-    [0.3935, 690],
-    [0.401, 698],
-    [0.4078, 706],
-    [0.413, 713],
-    [0.4206, 719],
-    [0.4275, 726],
-    [0.435, 735],
-    [0.4417, 744],
-    [0.4493, 754],
-    [0.4558, 763],
-    [0.4632, 772],
-    [0.4712, 781],
-    [0.4758, 786],
-    [0.4762, 790],
-    [0.4765, 791],
-    [0.4768, 791],
-    [0.4784, 790],
-    [0.4787, 790],
-    [0.4841, 790],
-    [0.4935, 790],
-    [0.5024, 792],
-    [0.5103, 796],
-    [0.5191, 801],
-    [0.5267, 807],
-    [0.5352, 814],
-    [0.5424, 821],
-    [0.5497, 828],
-    [0.558, 835],
-    [0.5651, 842],
-    [0.5725, 850],
-    [0.5812, 855],
-    [0.5845, 859],
-    [0.5863, 861],
-    [0.5869, 863],
-    [0.5873, 864],
-    [0.588, 865],
-    [0.5887, 865],
-    [0.5892, 866],
-    [0.5895, 867],
-    [0.5897, 868],
-    [0.5946, 869],
-    [0.603, 869],
-    [0.6115, 869],
-    [0.6214, 868],
-    [0.6296, 870],
-    [0.6378, 871],
-    [0.6475, 873],
-    [0.6558, 875],
-    [0.6654, 876],
-    [0.6738, 877],
-    [0.6819, 878],
-    [0.69, 882],
-    [0.6945, 891],
-    [0.7009, 904],
-    [0.7078, 919],
-    [0.7143, 930],
-    [0.7227, 937],
-    [0.7247, 941],
-    [0.7248, 942],
-    [0.725, 942],
-    [0.7258, 943],
-    [0.7262, 944],
-    [0.7292, 946],
-    [0.7366, 949],
-    [0.7445, 953],
-    [0.7519, 957],
-    [0.7595, 961],
-    [0.7674, 965],
-    [0.7741, 968],
-    [0.7811, 972],
-    [0.7899, 978],
-    [0.7974, 984],
-    [0.8066, 990],
-    [0.8136, 997],
-    [0.8206, 1003],
-    [0.8283, 1008],
-    [0.8354, 1011],
-    [0.8418, 1015],
-    [0.8499, 1018],
-    [0.8567, 1022],
-    [0.8648, 1026],
-    [0.8731, 1030],
-    [0.8807, 1033],
-    [0.8885, 1037],
-    [0.895, 1040],
-    [0.9008, 1042],
-    [0.9039, 1044],
-    [0.9043, 1044],
-    [0.9045, 1044],
-    [0.9046, 1044],
-    [0.905, 1044],
-    [0.9054, 1044],
-    [0.9065, 1044],
-    [0.907, 1044],
-    [0.9075, 1047],
-    [0.9101, 1052],
-    [0.9149, 1061],
-    [0.9199, 1071],
-    [0.924, 1080],
-    [0.9292, 1089],
-    [0.9338, 1097],
-    [0.9387, 1104],
-    [0.9445, 1113],
-    [0.949, 1120],
-    [0.9527, 1130],
-    [0.9565, 1139],
-    [0.9607, 1149],
-    [0.9636, 1161],
-    [0.9677, 1172],
-    [0.9712, 1184],
-    [0.9753, 1196],
-    [0.979, 1206],
-    [0.9849, 1217],
-    [0.9898, 1225],
-    [0.991, 1230],
-    [0.9912, 1233],
-    [0.9913, 1233],
-    [0.9914, 1234],
-    [0.9921, 1234],
-    [0.9937, 1235],
-    [0.9948, 1236],
-    [0.9955, 1236],
-    [0.9961, 1236],
-    [0.9981, 1236],
-    [0.9986, 1236],
-    [0.9992, 1236],
-    [0.9994, 1236],
-    [0.9998, 1236],
-    [1.0, 1236],
-    [1, 1236],
-  ];
-  function subida(sec, stg, track, svg, base, prog, lamp, beats, end) {
-    const E0 = SUBIDA[0][1],
-      E1 = SUBIDA[SUBIDA.length - 1][1],
-      KM = 11.8;
-    const eAt = (f) => {
-      const i = SUBIDA.findIndex((p) => p[0] >= f);
-      if (i <= 0) return E0;
-      const a = SUBIDA[i - 1],
-        b = SUBIDA[i];
-      return a[1] + (b[1] - a[1]) * ((f - a[0]) / (b[0] - a[0] || 1));
-    };
-    const hud = document.createElement("div");
-    hud.className = "sb_hud";
-    hud.setAttribute("aria-hidden", "true");
-    hud.innerHTML =
-      '<div><small>Altitude</small><b class="sb_alt">' +
-      E0 +
-      '<i>m</i></b></div><div><small>Percorrido</small><b class="sb_km">0,0<i>km</i></b></div>';
-    stg.appendChild(hud);
-    const NS = "http://www.w3.org/2000/svg",
-      defs = document.createElementNS(NS, "defs"),
-      ground = document.createElementNS(NS, "path");
-    defs.innerHTML =
-      '<linearGradient id="sbG" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6f8f3" stop-opacity="0"/><stop offset="1" stop-color="#f6f8f3" stop-opacity=".045"/></linearGradient>';
-    ground.setAttribute("class", "sb_ground");
-    ground.setAttribute("fill", "url(#sbG)");
-    svg.prepend(ground);
-    svg.prepend(defs);
-    const m0 = document.createElement("div"),
-      m1 = document.createElement("div");
-    m0.className = "sb_mark";
-    m1.className = "sb_mark is-top";
-    m0.innerHTML = "<strong>A ponte</strong>" + E0 + " m · 02h30";
-    m1.innerHTML = "<strong>Colcurinho</strong>" + E1 + " m · 06h38";
-    track.append(m0, m1);
-    const altEl = $(".sb_alt", hud),
-      kmEl = $(".sb_km", hud);
-    let dist = 0,
-      xs = [],
-      X0 = 0,
-      X1 = 0,
-      H = 0;
-    const yOf = (e) => H * (0.66 - ((e - E0) / (E1 - E0)) * 0.38);
-    const build = () => {
-      const W = track.offsetWidth,
-        vw = stg.offsetWidth;
-      H = stg.offsetHeight;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      svg.setAttribute("width", W);
-      svg.setAttribute("height", H);
-      X0 = vw * 0.5;
-      X1 = W - vw * 0.18;
-      const P = SUBIDA.map((p) => [X0 + p[0] * (X1 - X0), yOf(p[1])]);
-      const d =
-        "M" +
-        P.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") +
-        " L" +
-        W +
-        " " +
-        P[P.length - 1][1].toFixed(1);
-      base.setAttribute("d", d);
-      prog.setAttribute("d", d);
-      const g = $("#sbG", svg);
-      g.setAttribute("x1", X0);
-      g.setAttribute("x2", X0 + vw * 0.25);
-      g.setAttribute("y1", 0);
-      g.setAttribute("y2", 0);
-      ground.setAttribute("d", d + ` L${W} ${H} L${X0} ${H} Z`);
-      beats.forEach((b) => {
-        b.classList.remove("is-up");
-        b.classList.add("is-down");
-      });
-      xs = beats.map((b) => {
-        const x = b.offsetLeft,
-          f = Math.min(1, Math.max(0, (x - X0) / (X1 - X0)));
-        b.style.setProperty("--y", yOf(eAt(f)) + "px");
-        return x;
-      });
-      end.style.setProperty(
-        "--ye",
-        yOf(eAt(Math.min(1, (end.offsetLeft + 70 - X0) / (X1 - X0)))) + 84 + "px",
-      );
-      Object.assign(m0.style, { left: X0 + "px", top: yOf(E0) + "px" });
-      Object.assign(m1.style, { left: X1 + "px", top: yOf(E1) + "px" });
-      dist = Math.max(0, W - vw);
-      sec.style.height = H + dist + "px";
-    };
-    build();
-    const tl = gsap
-      .timeline({ defaults: { ease: "none", duration: 1 } })
-      .to(track, { x: () => -dist }, 0)
-      .fromTo(prog, { drawSVG: "0%" }, { drawSVG: "100%" }, 0)
-      .to(lamp, { motionPath: { path: prog, align: prog, alignOrigin: [0.5, 0.5] } }, 0);
-    tl.eventCallback("onUpdate", () => {
-      const lx = gsap.getProperty(lamp, "x");
-      beats.forEach((b, i) => b.classList.toggle("on", lx >= xs[i] - 10));
-      const f = Math.min(1, Math.max(0, (lx - X0) / (X1 - X0)));
-      altEl.firstChild.nodeValue = Math.round(eAt(f));
-      kmEl.firstChild.nodeValue = (f * KM).toFixed(1).replace(".", ",");
-    });
-    ScrollTrigger.create({
-      trigger: sec,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: 0.5,
-      animation: tl,
-      invalidateOnRefresh: true,
-      onRefreshInit: build,
-    });
-    return () => {
-      sec.style.height = "";
-      hud.remove();
-      m0.remove();
-      m1.remove();
-      ground.remove();
-      defs.remove();
-      beats.forEach((b) => {
-        b.classList.remove("on");
-        b.style.removeProperty("--y");
-      });
-      gsap.set([track, lamp], { clearProps: "all" });
-    };
-  }
+
 
   /* ---------- proposta: passagem entre páginas, a lanterna abre a página nova ---------- */
   let ptX = 0.5,
@@ -3184,44 +2805,21 @@
 
   /* ---------- proposta: início, os rostos como um índice de nomes ---------- */
   function rostosIndex(m) {
-    const sec = $(".section_home-rostos", m),
-      row = sec && $(".home-rostos_row", sec);
-    if (!row) return;
-    const src = $$(".home-rostos_card", row).map((a) => ({
-      href: a.getAttribute("href"),
-      img: ($("img", a) || {}).src,
-      n: $(".home-rostos_name", a).textContent.trim(),
-      r: $(".home-rostos_role", a).textContent.trim(),
-      pt: a.dataset.pt,
-    }));
-    if (src.length < 2) return;
-    const esc = (t) =>
-      (t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    const ul = document.createElement("ul");
-    ul.className = "home-index_list padding-global";
-    ul.setAttribute("role", "list");
-    ul.innerHTML = src
-      .map(
-        (s) =>
-          '<li class="home-index_item"><a class="home-index_link" href="' +
-          esc(s.href) +
-          '" data-pt="' +
-          esc(s.pt) +
-          '" data-img="' +
-          esc(s.img) +
-          '">' +
-          '<span class="home-index_thumb"><img src="' +
-          esc(s.img) +
-          '" alt="" loading="lazy"></span><span class="home-index_name">' +
-          esc(s.n) +
-          '</span><span class="home-index_role">' +
-          esc(s.r) +
-          "</span></a></li>",
-      )
-      .join("");
-    const host = row.closest(".home-rostos_list, .w-dyn-list") || row;
-    host.after(ul);
-    sec.classList.add("is-index");
+    /* a lista do CMS já é o índice: aqui só se liga cada nome ao seu rosto */
+    const ul = $(".home-index_list", m);
+    if (!ul) return;
+    $$(".home-index_link", ul).forEach((a) => {
+      const n = $(".home-index_name", a).textContent.trim(),
+        re = $(".home-index_role", a),
+        im = $("img", a);
+      a.dataset.pt = first(n);
+      if (a.dataset.slug) a.setAttribute("href", "/rosto/" + a.dataset.slug);
+      if (im) a.dataset.img = im.currentSrc || im.src;
+      if (!re.textContent.trim()) {
+        re.classList.remove("w-dyn-bind-empty");
+        re.textContent = "Alvoco das Várzeas";
+      }
+    });
     follower(ul);
     if (!RM) {
       const its = $$(".home-index_item", ul);
@@ -3392,9 +2990,7 @@
       window.THREE
         ? Promise.resolve()
         : loadScript("https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js")
-    )
-      .then(() => (window.AlvHero ? null : loadScript(BASE + "hero3d.js")))
-      .catch(() => {
+    ).catch(() => {
         threeP = null;
       }));
 
@@ -3412,52 +3008,8 @@
         throw e;
       }));
   function ascentHome(m) {
-    const hero = $(".section_home-hero", m),
-      ts = $(".section_home-trail", m);
-    if (!hero) return null;
-    const tx = (el, s) => ((el && $(s, el)) || {}).textContent || "";
-    const beats = ts
-      ? $$(".home-trail_item", ts).map((b) => ({
-          k: tx(b, ".home-trail_kicker"),
-          h: tx(b, ".home-trail_heading"),
-          p: tx(b, ".home-trail_paragraph"),
-        }))
-      : [];
-    const title =
-        tx(hero, ".home-hero_title")
-          .trim()
-          .replace(/([,.;])(?=\S)/g, "$1 ") || "Continuamos cá, juntos.",
-      text = tx(hero, ".home-hero_text");
-    const s = document.createElement("section");
-    s.className = "section_home-ascent";
-    s.dataset.tema = "claro";
-    s.setAttribute("aria-label", "A subida ao Colcurinho");
-    s.innerHTML =
-      '<div class="home-ascent_sticky"><div class="home-ascent_sky"><i class="home-ascent_dawn"></i><i class="home-ascent_sun"></i></div><canvas class="home-ascent_canvas" aria-hidden="true"></canvas>' +
-      '<div class="home-ascent_intro padding-global"><p class="home-ascent_eyebrow">Associação cultural de Alvoco das Várzeas, Serra do Açor</p><h1 class="home-ascent_title">São 02h30.<br>Sobe connosco<br>ao Colcurinho.</h1><p class="home-ascent_hint">Desce a página e sobes a serra. <a href="#" class="home-ascent_skip">Saltar a subida</a></p></div>' +
-      beats
-        .map(
-          (b) =>
-            '<div class="home-ascent_beat padding-global"><span>' +
-            b.k +
-            "</span><h2>" +
-            b.h +
-            "</h2><p>" +
-            b.p +
-            "</p></div>",
-        )
-        .join("") +
-      '<div class="home-ascent_end padding-global"><p class="home-ascent_end-eyebrow">06h38. Colcurinho, 1236 m.</p><h2 class="home-ascent_end-title">' +
-      title +
-      '</h2><p class="home-ascent_end-text">' +
-      text +
-      '</p><div class="home-ascent_end-buttons"><a class="button is-light" href="/sobre">Conhecer a associação</a><a class="button is-outline" href="/caminhada">A Caminhada</a></div></div>' +
-      '<div class="home-ascent_hud padding-global"><div><small>Hora</small><b class="home-ascent_hud-time">02h30</b></div><div><small>Altitude</small><b class="home-ascent_hud-altitude">293<i>m</i></b></div><div><small>Percorrido</small><b class="home-ascent_hud-distance">0,0<i>km</i></b></div></div></div>';
-    hero.before(s);
-    [hero, $(".section_picture", m), ts, $(".section_home-night", m)].forEach((x) => {
-      if (x) x.hidden = true;
-    });
-    dots(s);
+    const s = $(".section_home-ascent", m);
+    if (!s) return null;
     const cv = $(".home-ascent_canvas", s),
       inn = $(".home-ascent_intro", s),
       bs = $$(".home-ascent_beat", s),
@@ -3466,8 +3018,8 @@
       sun = $(".home-ascent_sun", s),
       hud = $(".home-ascent_hud", s);
     const hT = $(".home-ascent_hud-time", s),
-      hE = $(".home-ascent_hud-altitude", s).firstChild,
-      hK = $(".home-ascent_hud-distance", s).firstChild;
+      hE = $(".home-ascent_hud-altitude", s),
+      hK = $(".home-ascent_hud-distance", s);
     let api = null,
       dead = false,
       last = -1;
@@ -3483,8 +3035,8 @@
       const t = Math.min(1, Math.max(0, (p - 0.05) / 0.83));
       const d = api ? api.set(t) : { km: 0, ele: 293 };
       hT.textContent = fmt(150 + t * 248);
-      hE.nodeValue = Math.round(d.ele);
-      hK.nodeValue = d.km.toFixed(1).replace(".", ",");
+      hE.textContent = Math.round(d.ele);
+      hK.textContent = d.km.toFixed(1).replace(".", ",");
       show(inn, 1 - Math.min(1, p / 0.05));
       bs.forEach((b, i) => {
         const c = 0.1 + i * (0.68 / Math.max(1, bs.length - 1)),
@@ -3552,39 +3104,6 @@
       .catch(() => {});
   }
 
-  function hero(m) {
-    const h = $(".section_home-hero", m),
-      cv = $(".home-hero_canvas", h);
-    let api = null,
-      dead = false;
-    const ready = three().then(() => {
-      if (dead || !window.AlvHero) return;
-      api = AlvHero(cv, {
-        root: h,
-        reduced: RM,
-        tags: { top: $("[data-tag=top]", h), base: $("[data-tag=base]", h) },
-      });
-      if (api) h.classList.add("is-webgl");
-    });
-    cleanups.push(() => {
-      dead = true;
-      api && api.destroy();
-    });
-    if (!RM)
-      ScrollTrigger.create({
-        trigger: h,
-        start: "top top",
-        end: "bottom top",
-        onUpdate: (s) => api && api.scroll(s.progress),
-      });
-    gate.then(() =>
-      ready.then(() => {
-        h.classList.add("in");
-        api && api.intro();
-      }),
-    );
-    return ready;
-  }
   function loader(ready) {
     {
       const mk = $("#alv-mark"),
@@ -3656,243 +3175,6 @@
         start();
       }, 5.05);
   }
-  function trail(m) {
-    const sec = $(".section_home-trail", m);
-    if (!sec) return;
-    const stg = $(".home-trail_sticky", sec),
-      track = $(".home-trail_track", sec),
-      svg = $(".home-trail_svg", sec),
-      base = $(".home-trail_path-base", sec),
-      prog = $(".home-trail_path-light", sec),
-      lamp = $(".home-trail_lamp", sec),
-      beats = $$(".home-trail_item", sec),
-      end = $(".home-trail_end", sec),
-      v = $(".home-trail_line", sec),
-      lw = $(".home-trail_list-wrap", sec);
-    if (RM) {
-      beats.forEach((b) => b.classList.add("on"));
-      v.style.setProperty("--p", 1);
-      return;
-    }
-    const mm = gsap.matchMedia();
-    cleanups.push(() => mm.revert());
-    mm.add("(min-width: 900px)", () => {
-      return subida(sec, stg, track, svg, base, prog, lamp, beats, end);
-      let dist = 0,
-        xs = [];
-      const build = () => {
-        const W = track.offsetWidth,
-          H = stg.offsetHeight,
-          vw = stg.offsetWidth;
-        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-        svg.setAttribute("width", W);
-        svg.setAttribute("height", H);
-        const pts = [
-          [0, H * 0.9],
-          [vw * 0.46, H * 0.84],
-        ];
-        xs = beats.map((b, i) => {
-          const x = b.offsetLeft,
-            y = H * ((i % 2 ? 0.62 : 0.46) - i * 0.012);
-          b.style.setProperty("--y", y + "px");
-          pts.push([x, y]);
-          return x;
-        });
-        const ex = end.offsetLeft + 70,
-          ey = H * 0.31;
-        end.style.setProperty("--ye", ey + 36 + "px");
-        pts.push([ex, ey], [W, H * 0.2]);
-        const d = smooth(pts);
-        base.setAttribute("d", d);
-        prog.setAttribute("d", d);
-        dist = Math.max(0, W - vw);
-        sec.style.height = H + dist + "px";
-      };
-      build();
-      const tl = gsap
-        .timeline({ defaults: { ease: "none", duration: 1 } })
-        .to(track, { x: () => -dist }, 0)
-        .fromTo(prog, { drawSVG: "0%" }, { drawSVG: "100%" }, 0)
-        .to(lamp, { motionPath: { path: prog, align: prog, alignOrigin: [0.5, 0.5] } }, 0);
-      ScrollTrigger.create({
-        trigger: sec,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 0.5,
-        animation: tl,
-        invalidateOnRefresh: true,
-        onRefreshInit: build,
-        onUpdate: () => {
-          const lx = gsap.getProperty(lamp, "x");
-          beats.forEach((b, i) => b.classList.toggle("on", lx >= xs[i] - 10));
-        },
-      });
-      return () => {
-        sec.style.height = "";
-        beats.forEach((b) => {
-          b.classList.remove("on");
-          b.style.removeProperty("--y");
-        });
-        gsap.set([track, lamp], { clearProps: "all" });
-      };
-    });
-    mm.add("(max-width: 899px)", () => {
-      ScrollTrigger.create({
-        trigger: lw,
-        start: "top 70%",
-        end: "bottom 60%",
-        scrub: 0.4,
-        onUpdate: (self) => {
-          v.style.setProperty("--p", self.progress.toFixed(4));
-          const y = lw.getBoundingClientRect().top + 10 + self.progress * (lw.offsetHeight - 20);
-          beats.forEach((b) =>
-            b.classList.toggle("on", $(".home-trail_dot", b).getBoundingClientRect().top <= y + 6),
-          );
-        },
-      });
-      return () => {
-        beats.forEach((b) => b.classList.remove("on"));
-        v.style.removeProperty("--p");
-      };
-    });
-  }
-  function night(m) {
-    const nt = $(".section_home-night", m);
-    if (!nt) return;
-    stars($(".stars-canvas", nt), 170);
-    if (RM) return;
-    const clock = $(".home-night_clock", nt),
-      mm = { v: 120 };
-    const fmt = () => {
-      clock.textContent =
-        String(Math.floor(mm.v / 60)).padStart(2, "0") + ":" + String(Math.floor(mm.v % 60)).padStart(2, "0");
-    };
-    ScrollTrigger.create({
-      trigger: nt,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: 0.5,
-      animation: gsap
-        .timeline({ defaults: { ease: "none" } })
-        .to(mm, { v: 360, duration: 0.93, onUpdate: fmt }, 0)
-        .to($(".home-night_text .is-first", nt), { autoAlpha: 0, y: -14, duration: 0.1 }, 0.4)
-        .fromTo(
-          $(".home-night_text .is-second", nt),
-          { autoAlpha: 0, y: 14 },
-          { autoAlpha: 1, y: 0, duration: 0.1 },
-          0.5,
-        )
-        .to($(".home-night_dawn", nt), { autoAlpha: 1, duration: 0.5 }, 0.48)
-        .to($(".stars-canvas", nt), { autoAlpha: 0, duration: 0.35 }, 0.5)
-        .to($(".home-night_ridge .is-far", nt), { attr: { fill: "#3e4b3d" }, duration: 0.45 }, 0.5)
-        .to(
-          $$(".home-night_ridge .is-near, .home-night_ridge .is-chapel", nt),
-          { attr: { fill: "#1b271d" }, duration: 0.45 },
-          0.5,
-        ),
-    });
-  }
-  function strip(m) {
-    const row = $(".home-rostos_row", m);
-    if (!row) return;
-    $$(".home-rostos_card", row).forEach((c) => {
-      const ne = $(".home-rostos_name", c),
-        re = $(".home-rostos_role", c),
-        n = ne.textContent.trim(),
-        age = c.dataset.idade;
-      c.dataset.pt = first(n);
-      if (c.dataset.slug) c.setAttribute("href", "/rosto/" + c.dataset.slug);
-      c.draggable = false;
-      const im = $("img", c);
-      if (im) im.draggable = false;
-      re.classList.remove("w-dyn-bind-empty");
-      re.textContent = age || "Alvoco das Várzeas";
-    });
-    if (!$(".home-rostos_card", row)) return;
-    let down = false,
-      sx = 0,
-      sl = 0,
-      moved = 0,
-      vx = 0,
-      lx = 0,
-      lt = 0;
-    on(row, "pointerdown", (e) => {
-      if (e.pointerType !== "mouse" || e.button) return;
-      down = true;
-      sx = lx = e.clientX;
-      sl = row.scrollLeft;
-      moved = 0;
-      vx = 0;
-      lt = performance.now();
-      gsap.killTweensOf(row);
-    });
-    on(window, "pointermove", (e) => {
-      if (!down) return;
-      const dx = e.clientX - sx;
-      moved = Math.max(moved, Math.abs(dx));
-      if (moved > 5) row.classList.add("drag");
-      row.scrollLeft = sl - dx;
-      const n = performance.now();
-      vx = (e.clientX - lx) / Math.max(1, n - lt);
-      lx = e.clientX;
-      lt = n;
-    });
-    on(window, "pointerup", () => {
-      if (!down) return;
-      down = false;
-      if (!row.classList.contains("drag")) return;
-      gsap.to(row, {
-        scrollLeft: row.scrollLeft - vx * 340,
-        duration: 0.9,
-        ease: "out",
-        onComplete: () => row.classList.remove("drag"),
-      });
-    });
-    on(
-      row,
-      "click",
-      (e) => {
-        if (moved > 5) {
-          e.preventDefault();
-          e.stopPropagation();
-          moved = 0;
-        }
-      },
-      true,
-    );
-    const bs = $$(".home-rostos_arrow", m),
-      upd = () => {
-        bs[0].disabled = row.scrollLeft < 8;
-        bs[1].disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
-      };
-    bs.forEach((b) =>
-      on(b, "click", () => {
-        const w = $(".home-rostos_card", row).offsetWidth + parseFloat(getComputedStyle(row).columnGap || 0);
-        gsap.to(row, {
-          scrollLeft: row.scrollLeft + w * +b.dataset.d,
-          duration: 0.9,
-          ease: "io",
-          onStart: () => row.classList.add("drag"),
-          onComplete: () => row.classList.remove("drag"),
-        });
-      }),
-    );
-    on(row, "scroll", upd, { passive: true });
-    upd();
-    if (!RM) {
-      gsap.set($$(".home-rostos_card", row), { autoAlpha: 0, x: 60 });
-      when(row, () =>
-        gsap.to($$(".home-rostos_card", row), {
-          autoAlpha: 1,
-          x: 0,
-          duration: 1.1,
-          stagger: 0.07,
-          ease: "out",
-          clearProps: "transform",
-        }),
-      );
-    }
-  }
   function memory(m) {
     const s = $(".section_home-memory", m);
     if (!s) return;
@@ -3924,9 +3206,6 @@
   }
   function home(m, firstLoad) {
     const ready = ascentHome(m);
-    trail(m);
-    night(m);
-    strip(m);
     memory(m);
     yearRuler(m);
     rostosIndex(m);
