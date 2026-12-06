@@ -786,7 +786,7 @@ function caminhadaProp(m){
   const it = $('.section_walk-intro', m); if (!it) return;
   const y = (it.textContent.match(/15 de agosto de (\d{4})/) || [])[1]; if (!y) return;
   const t = new Date(+y, 7, 15, 1, 30), box = document.createElement('div'); box.className = 'cd';
-  box.innerHTML = '<p class="cd_l">Faltam para a próxima madrugada no Colcurinho</p><div class="cd_n"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div>';
+  box.innerHTML = '<p class="cd_l">Faltam para 15 de agosto de 2027, data provável, ainda por confirmar</p><div class="cd_n"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div>';
   it.appendChild(box);
   const bs = $$('b', box), tick = () => { let s = Math.max(0, Math.floor((t - new Date()) / 1000)); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
     v.forEach((x, i) => { const tt = i ? String(x).padStart(2, '0') : String(x); if (bs[i].textContent !== tt) bs[i].textContent = tt; }); };
