@@ -25,7 +25,7 @@ m0.innerHTML='<strong>A ponte</strong>293 m · '+T0;m1.innerHTML='<strong>Colcur
 const altEl=$('.sb_alt',hud),kmEl=$('.sb_km',hud);
 const eAt=f=>{let i=PROF.findIndex(p=>p[0]>=f);if(i<=0)return PROF[0][1];const a=PROF[i-1],b=PROF[i];return a[1]+(b[1]-a[1])*((f-a[0])/((b[0]-a[0])||1))};
 let dist=0,xs=[],X0=0,X1=0,W=0,H=0;
-const yOf=e=>H*(.9-(e-293)/(1236-293)*.66);
+const yOf=e=>H*(.64-(e-293)/(1236-293)*.42);
 function build(){
  W=track.offsetWidth;H=stg.offsetHeight;const vw=stg.offsetWidth;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
@@ -34,6 +34,7 @@ function build(){
  const d='M0 '+yOf(293).toFixed(1)+' L'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+' L'+W+' '+P[P.length-1][1].toFixed(1);
  base.setAttribute('d',d);prog.setAttribute('d',d);
  ground.setAttribute('d',d+' L'+W+' '+H+' L0 '+H+' Z');
+ beats.forEach(b=>{b.classList.remove('is-up');b.classList.add('is-down')});
  xs=beats.map(b=>{const x=b.offsetLeft,f=Math.min(1,Math.max(0,(x-X0)/(X1-X0)));b.style.setProperty('--y',yOf(eAt(f))+'px');return x});
  end.style.setProperty('--ye',(yOf(eAt(Math.min(1,(end.offsetLeft+70-X0)/(X1-X0))))+36)+'px');
  m0.style.left=X0+'px';m0.style.top=yOf(293)+'px';m1.style.left=X1+'px';m1.style.top=yOf(1236)+'px';
