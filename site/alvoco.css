@@ -1280,62 +1280,6 @@ html :where(.walk-history_caption) {
 .agenda-header_meta .text-size-large {
   grid-column: 1 / span 5;
 }
-.agenda_line i {
-  position: absolute;
-  inset: 0;
-  background: var(--lamp);
-  transform-origin: top;
-  transform: scaleY(var(--p, 0));
-}
-.agenda_line b {
-  position: absolute;
-  left: -5.25px;
-  top: calc(var(--p, 0) * 100%);
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  border-radius: 50%;
-  background: #fff1cf;
-  box-shadow:
-    0 0 16px 5px rgb(255 226 166 / 0.5),
-    0 0 70px 30px rgb(255 226 166 / 0.09);
-}
-.agenda_item:last-child {
-  padding-bottom: 0;
-}
-.agenda_item.on .agenda_dot {
-  background: var(--lamp);
-  box-shadow: 0 0 0 7px rgb(255 226 166 / 0.14);
-}
-.agenda_item.on .agenda_text,
-html:not(.js) .agenda_text {
-  opacity: 1;
-  transform: none;
-}
-.agenda_date em {
-  font-style: normal;
-  color: rgb(246 248 243 / 0.56);
-}
-.agenda_item.nx .agenda_date::before {
-  content: "A seguir";
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--lamp);
-  color: var(--v-n);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-}
-.agenda_item h3 {
-  margin: 0 0 14px;
-  font: 800 clamp(30px, 4.3vw, 74px)/0.92 var(--exo);
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-}
-.agenda_item .text-style-link {
-  display: inline-block;
-  margin-top: 14px;
-}
 html :where(.walk-countdown_component) {
   grid-column: 7 / span 6;
   display: flex;
@@ -1928,15 +1872,6 @@ html.wf-design-mode :is(i, b, s, span, em, button, canvas).wf-empty {
   box-shadow: none;
   outline-style: none !important;
 }
-.agenda_item:not([data-dia]) .agenda_date::after,
-.agenda_item[data-dia=""] .agenda_date::after {
-  content: "Data a anunciar";
-  color: rgb(246 248 243 / 0.56);
-}
-.agenda_link[data-pagina=""],
-.agenda_link:not([data-pagina]) {
-  display: none;
-}
 .rosto-next_item:not(:first-child) {
   display: none;
 }
@@ -2412,9 +2347,6 @@ html:is(.prop, .wf-design-mode) .section_walk-info dl > div {
 html:is(.prop, .wf-design-mode) .section_walk-info dt {
   font-size: 15px;
 }
-html:is(.prop, .wf-design-mode) .agenda_item h3 {
-  letter-spacing: -0.045em;
-}
 html:is(.prop, .wf-design-mode) .memory-quote_component .text-size-xlarge {
   letter-spacing: -0.035em;
 }
@@ -2439,7 +2371,6 @@ html:is(.prop, .wf-design-mode) .chapter_component p {
 html:is(.prop, .wf-design-mode) .rosto_caption,
 html:is(.prop, .wf-design-mode) .walk-intro_facts dt,
 html:is(.prop, .wf-design-mode) .about-board_list dt,
-html:is(.prop, .wf-design-mode) .agenda_date em,
 html:is(.prop, .wf-design-mode) .tag {
   font-size: 15px;
 }
@@ -3548,7 +3479,6 @@ html:is(.prop, .wf-design-mode) .rosto_credit,
 html:is(.prop, .wf-design-mode) .sb_hud small,
 html:is(.prop, .wf-design-mode) .sb_mark,
 html:is(.prop, .wf-design-mode) .documents_title span,
-html:is(.prop, .wf-design-mode) .agenda_item.nx .agenda_date::before,
 html:is(.prop, .wf-design-mode) .walk-intro_facts dt,
 html:is(.prop, .wf-design-mode) .walk-scene_km small,
 html:is(.prop, .wf-design-mode) .section_walk-info dt,
@@ -3721,12 +3651,6 @@ html:is(.prop, .wf-design-mode) .contact-map_footer .text-style-label {
 html:is(.prop, .wf-design-mode) .form_field > label,
 html:is(.prop, .wf-design-mode) .form_field > legend {
   margin: 0 0 var(--s1);
-}
-html:is(.prop, .wf-design-mode) .agenda_text h3 {
-  margin: 0;
-}
-html:is(.prop, .wf-design-mode) .agenda_text .text-style-link {
-  margin-top: var(--s2);
 }
 html:is(.prop, .wf-design-mode) .legal_body section > * {
   margin-top: 0;
@@ -4491,7 +4415,8 @@ html:is(.prop, .wf-design-mode) .cal_month::before {
   transform-origin: left;
   transition: transform 1.1s var(--ease) calc(var(--i) * 70ms);
 }
-html:is(.prop, .wf-design-mode) .cal_month.is-empty::before {
+html:is(.prop, .wf-design-mode)
+  .cal_month:is(.is-empty, :not(:has(.cal_event)))::before {
   opacity: 0.28;
 }
 html:is(.prop, .wf-design-mode) .cal_month.is-next::before {
@@ -4509,7 +4434,9 @@ html:is(.prop, .wf-design-mode) .cal_name {
   font: 800 var(--fs-h4)/var(--lh-h4) var(--exo);
   letter-spacing: var(--ls-h4);
 }
-html:is(.prop, .wf-design-mode) .cal_month.is-empty .cal_name {
+html:is(.prop, .wf-design-mode)
+  .cal_month:is(.is-empty, :not(:has(.cal_event)))
+  .cal_name {
   opacity: 0.38;
 }
 html:is(.prop, .wf-design-mode) .cal_tag {
@@ -4573,6 +4500,18 @@ html:is(.prop, .wf-design-mode) .cal_link {
   margin-top: var(--s1);
   font-size: var(--fs-small);
 }
+/* na Agenda cada mês é uma lista do CMS: os encontros vivem dentro de .cal_items */
+html:is(.prop, .wf-design-mode) .cal_items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+html:is(.prop, .wf-design-mode) .cal_empty {
+  display: none;
+}
+html:is(.prop, .wf-design-mode) .cal_day:not(.w-dyn-bind-empty) + .cal_when {
+  display: none;
+}
 html:is(.prop, .wf-design-mode) .cal_month > * {
   opacity: 0;
   translate: 0 12px;
@@ -4605,11 +4544,14 @@ html:is(.prop, .wf-design-mode) .agenda_grid.is-cal .agenda_sticky {
     min-height: 0;
     padding-block: var(--s3) var(--s4);
   }
-  html:is(.prop, .wf-design-mode) .cal_month.is-empty {
+  html:is(.prop, .wf-design-mode)
+    .cal_month:is(.is-empty, :not(:has(.cal_event))) {
     flex-direction: row;
     padding-block: var(--s2);
   }
-  html:is(.prop, .wf-design-mode) .cal_month.is-empty .cal_name {
+  html:is(.prop, .wf-design-mode)
+    .cal_month:is(.is-empty, :not(:has(.cal_event)))
+    .cal_name {
     font-size: var(--fs-lead);
   }
 }
@@ -5183,7 +5125,6 @@ html.is-cursor * {
 html:is(.prop, .wf-design-mode) .rosto-next_title {
   letter-spacing: var(--ls-display);
 }
-html:is(.prop, .wf-design-mode) .agenda_item h3,
 html:is(.prop, .wf-design-mode) .chapter_component .chapter_quote,
 html:is(.prop, .wf-design-mode) .rosto_quote,
 html:is(.prop, .wf-design-mode) .memory-quote_component .text-size-xlarge,

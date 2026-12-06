@@ -2620,64 +2620,6 @@
     "novembro",
     "dezembro",
   ];
-  const mesDe = (t) => {
-    t = t.toLowerCase();
-    const d = parseInt(t, 10);
-    const i = MESF.findIndex((n) => t.includes(n));
-    return i < 0 ? null : i + (d > 0 ? (d - 1) / 31 : 0.5);
-  };
-  /* calendário de parede: o ano numa página, doze meses, como os que se penduram na cozinha.
-   Cada mês mostra os encontros que tem; o próximo encontro tem o rótulo "A seguir". */
-  function calendario(items, opt = {}) {
-    const now = new Date(),
-      mesHoje = now.getMonth();
-    const el = document.createElement("div");
-    el.className = "cal_component";
-    el.innerHTML = MESF.map((nome, i) => {
-      const ev = items.filter((it) => it.mes === i),
-        nx = ev.some((it) => it.nx);
-      return (
-        '<section class="cal_month' +
-        (ev.length ? "" : " is-empty") +
-        (nx ? " is-next" : "") +
-        (i === mesHoje ? " is-now" : "") +
-        '" style="--i:' +
-        i +
-        '" aria-label="' +
-        nome +
-        '">' +
-        '<header class="cal_head"><h3 class="cal_name">' +
-        nome[0].toUpperCase() +
-        nome.slice(1) +
-        "</h3>" +
-        (nx
-          ? '<span class="cal_tag">A seguir</span>'
-          : i === mesHoje
-            ? '<span class="cal_now">Este mês</span>'
-            : "") +
-        "</header>" +
-        ev
-          .map(
-            (it) =>
-              '<article class="cal_event">' +
-              (it.dia
-                ? '<b class="cal_day">' + it.dia + "</b>"
-                : '<span class="cal_when">' + (it.quando || "Dia a anunciar") + "</span>") +
-              '<h4 class="cal_title">' +
-              it.title +
-              "</h4>" +
-              (it.text ? '<p class="cal_text">' + it.text + "</p>" : "") +
-              (it.extra || "") +
-              "</article>",
-          )
-          .join("") +
-        "</section>"
-      );
-    }).join("");
-    if (!RM) when(el, () => el.classList.add("is-in"), "top 80%");
-    else el.classList.add("is-in");
-    return el;
-  }
   /* calendário nativo: o mês de hoje e o próximo encontro acendem-se aqui */
   function calMark(cal) {
     const mes = new Date().getMonth();
@@ -2697,32 +2639,6 @@
   function sobreProp(m) {
     const cal = $(".cal_component", m);
     if (cal) calMark(cal);
-  }
-  function agendaProp(m) {
-    const lw = $(".agenda_list-wrap", m);
-    if (!lw) return;
-    const items = $$(".agenda_item", m).map((i) => {
-      const lb = tx1(i, ".agenda_date-label").replace(/ de \d{4}$/, ""),
-        a = $(".agenda_link", i);
-      return {
-        mes: +i.dataset.mes - 1,
-        dia: +i.dataset.dia || null,
-        quando: / ou /.test(lb) ? lb : "",
-        nx: i.classList.contains("nx"),
-        title: tx1(i, "h3"),
-        text: tx1(i, "p"),
-        extra: a
-          ? '<a class="text-style-link cal_link" href="' +
-            a.getAttribute("href") +
-            '">' +
-            a.textContent.trim() +
-            "</a>"
-          : "",
-      };
-    });
-    lw.hidden = true;
-    lw.closest(".agenda_grid").classList.add("is-cal");
-    lw.after(calendario(items));
   }
   function caminhadaProp(m) {
     const it = $(".section_walk-intro", m);
@@ -3710,62 +3626,39 @@
       });
     on(window, "resize", () => placeSun(sunP.p));
   }
+  /* agenda: o calendário vem do CMS, um mês por lista. Aqui só se acende o próximo encontro. */
   function agenda(m) {
-    const ls = $(".agenda_list", m),
-      lw = $(".agenda_list-wrap", m),
-      v = $(".agenda_line", m),
-      now = new Date(),
+    const cal = $(".cal_component", m);
+    if (!cal) return;
+    const now = new Date(),
       mo = now.getMonth(),
+      hoje = now.getDate(),
       yr = now.getFullYear();
-    // only what is still to come: this year's remaining dates first, then next year's
-    const mth = (i) => +i.dataset.mes - 1,
-      all = $$(".agenda_item", m),
-      ord = [...all.filter((i) => mth(i) > mo), ...all.filter((i) => mth(i) <= mo)];
-    ord.forEach((i) => {
-      const y = mth(i) > mo ? yr : yr + 1,
-        sp = $(".agenda_date-label", i),
-        a = $(".agenda_link", i);
-      i.dataset.y = y;
-      sp.textContent = sp.textContent.replace(/ de \d{4}$/, "") + " de " + y;
-      ls.appendChild(i);
-      if (a) a.dataset.pagina ? a.setAttribute("href", a.dataset.pagina) : a.remove();
+    const evs = $$(".cal_event", cal).map((e) => {
+      const mes = +e.dataset.mes - 1,
+        dia = +e.dataset.dia || 0,
+        when = $(".cal_when", e),
+        rot = (when?.dataset.rotulo || "").replace(/ de \d{4}$/, ""),
+        a = $(".cal_link", e);
+      if (when && / ou /.test(rot)) when.textContent = rot;
+      if (a && (a.classList.contains("w-dyn-bind-empty") || !a.textContent.trim())) a.remove();
+      // ainda este ano se o mês não passou; sem dia certo, o mês corrente ainda conta
+      const y = mes > mo || (mes === mo && (!dia || dia >= hoje)) ? yr : yr + 1;
+      return { e, mes, dia, rot, y, k: y * 400 + mes * 32 + (dia || 16) };
     });
-    const nx = ord[0];
-    nx.classList.add("nx");
+    if (!evs.length) return calMark(cal);
+    const nx = evs.reduce((a, b) => (b.k < a.k ? b : a));
+    nx.e.closest(".cal_month")?.classList.add("is-next");
     let left = "Data a anunciar";
-    if (nx.dataset.dia) {
-      const d = Math.ceil((new Date(+nx.dataset.y, mth(nx), +nx.dataset.dia) - now) / 864e5);
+    if (nx.dia) {
+      const d = Math.ceil((new Date(nx.y, nx.mes, nx.dia) - now) / 864e5);
       left = d > 1 ? "Faltam " + d + " dias" : d === 1 ? "Falta 1 dia" : "É hoje";
     }
-    $(".agenda-next_title", m).textContent = $("h3", nx).textContent;
-    $(".agenda-next_date", m).textContent = $(".agenda_date-label", nx).textContent + ". " + left + ".";
-    const lit = (p) => {
-      const h = lw.offsetHeight;
-      ord.forEach((i, k) => i.classList.toggle("on", !k || i.offsetTop + 14 <= p * h));
-    };
-    const sync = () => {};
-    if (RM) {
-      v.style.setProperty("--p", 1);
-      lit(2);
-      return;
-    }
-    const o = { p: 0 };
-    lit(0);
-    gsap.to(o, {
-      p: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: lw,
-        start: "top 58%",
-        end: "bottom 58%",
-        scrub: 0.5,
-      },
-      onUpdate: () => {
-        v.style.setProperty("--p", o.p.toFixed(4));
-        lit(o.p);
-        sync();
-      },
-    });
+    const t = $(".agenda-next_title", m),
+      dt = $(".agenda-next_date", m);
+    if (t) t.textContent = tx1(nx.e, ".cal_title");
+    if (dt) dt.textContent = nx.rot + " de " + nx.y + ". " + left + ".";
+    calMark(cal);
   }
   function contactos(m) {
     const map = {
@@ -3929,7 +3822,7 @@
       propAfter(m);
       legalSpy(m);
       filme(m);
-      ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
+      ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
       reveal(m);
       navInit(m.dataset.tema || "");
       footer();
