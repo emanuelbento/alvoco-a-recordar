@@ -907,7 +907,7 @@ html.prop footer .link-underline{display:inline-block;padding-block:10px}
    Sistema: Exo em caixa de frase, apertada e grande. Corpo maior.
    Cabeçalhos de página em campo verde. A fotografia abre como
    uma janela. Navegação numa cápsula. O rodapé revela-se por baixo. */
-html.prop{--rad:clamp(14px,1.4vw,22px);--nav:76px}
+html.prop{--rad:var(--_layout---radius,clamp(14px,1.4vw,22px));--nav:76px}
 html.prop body{font-size:clamp(17px,1.16vw,20px);line-height:1.55}
 html.prop main *,html.prop .footer_component *,html.prop .transition_component *,html.prop .menu_component *,html.prop .drawer_component *{text-transform:none!important}
 html.prop .heading-style-h1,html.prop .heading-style-h2,html.prop .heading-style-h3{letter-spacing:-.045em;text-wrap:balance}
@@ -1259,15 +1259,16 @@ html.prop .home-index_role{font-size:var(--fs-small);color:var(--t-2);text-align
    recebem um papel nesta camada, que vem por último.
    ========================================================= */
 :root{
---s0:4px;--s7:clamp(80px,8vw,136px);
---fs-display:clamp(56px,1rem + 11vw,248px);--lh-display:.84;--ls-display:-.055em;
---fs-h1:clamp(48px,1rem + 7.4vw,160px);--lh-h1:.88;--ls-h1:-.05em;
---fs-h2:clamp(36px,1rem + 4.2vw,104px);--lh-h2:.92;--ls-h2:-.04em;
---fs-h3:clamp(28px,1rem + 1.8vw,56px);--lh-h3:.98;--ls-h3:-.03em;
---fs-h4:clamp(22px,1rem + .7vw,32px);--lh-h4:1.08;--ls-h4:-.02em;
---fs-lead:clamp(19px,1rem + .36vw,24px);--lh-lead:1.4;--ls-lead:-.01em;
---fs-body:clamp(17px,1rem + .12vw,19px);--lh-body:1.6;--ls-body:0em;
---fs-small:15px;--lh-small:1.45;--ls-small:0em;
+/* a fonte destes valores são as variáveis do Webflow (Typography, Sizes, Layout); aqui ficam só como recurso */
+--s0:var(--_sizes---space--0,4px);--s7:var(--_sizes---space--7,clamp(80px,8vw,136px));
+--fs-display:var(--_typography---size--display,clamp(56px,1rem + 11vw,248px));--lh-display:var(--_typography---leading--display,.84);--ls-display:var(--_typography---tracking--display,-.03em);
+--fs-h1:var(--_typography---size--h1,clamp(48px,1rem + 7.4vw,160px));--lh-h1:var(--_typography---leading--h1,.88);--ls-h1:var(--_typography---tracking--h1,-.025em);
+--fs-h2:var(--_typography---size--h2,clamp(36px,1rem + 4.2vw,104px));--lh-h2:var(--_typography---leading--h2,.92);--ls-h2:var(--_typography---tracking--h2,-.02em);
+--fs-h3:var(--_typography---size--h3,clamp(28px,1rem + 1.8vw,56px));--lh-h3:var(--_typography---leading--h3,.98);--ls-h3:var(--_typography---tracking--h3,-.015em);
+--fs-h4:var(--_typography---size--h4,clamp(22px,1rem + .7vw,32px));--lh-h4:var(--_typography---leading--h4,1.08);--ls-h4:var(--_typography---tracking--h4,-.01em);
+--fs-lead:var(--_typography---size--lead,clamp(19px,1rem + .36vw,24px));--lh-lead:var(--_typography---leading--lead,1.4);--ls-lead:var(--_typography---tracking--lead,-.005em);
+--fs-body:var(--_typography---size--body,clamp(17px,1rem + .12vw,19px));--lh-body:var(--_typography---leading--body,1.6);--ls-body:0em;
+--fs-small:var(--_typography---size--small,15px);--lh-small:var(--_typography---leading--small,1.45);--ls-small:0em;
 }
 html.prop body{font-size:var(--fs-body);line-height:var(--lh-body)}
 html.prop main,html.prop .text-rich-text,html.prop .memory-details_right p,html.prop .chapter_component p,html.prop .agenda_description,html.prop .about-activities_item p,html.prop .footer_list,html.prop .fk_role{font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--ls-body)}
@@ -1697,7 +1698,6 @@ html.is-cursor,html.is-cursor *{cursor:none!important}
    Escala nova, ainda mais apertada quanto maior, mas com as letras a respirar.
    Os títulos que tinham valor próprio passam a usar a escala.
    ========================================================= */
-:root{--ls-display:-.03em;--ls-h1:-.025em;--ls-h2:-.02em;--ls-h3:-.015em;--ls-h4:-.01em;--ls-lead:-.005em}
 html.prop .footer_title,html.prop .rosto-next_title,html.prop .transition_name,html.prop .chapter_year{letter-spacing:var(--ls-display)}
 html.prop .agenda-next_title,html.prop .agenda_item h3,html.prop .chapter_component .chapter_quote,html.prop .rosto_quote,html.prop .memory-quote_component .text-size-xlarge,html.prop .is-rail .about-years_year{letter-spacing:var(--ls-h2)}
 html.prop .home-memory_name,html.prop .cookie_title{letter-spacing:var(--ls-h4)}
