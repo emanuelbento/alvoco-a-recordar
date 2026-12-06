@@ -129,7 +129,9 @@ function correrAvisos(sim) {
       if (P.getProperty('QUOTAS_MARCADAS')) {
         const novas = [];
         for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(s.aviso, y) !== 'ok' && !cobertoPelaJoia(s, y)) novas.push(y);
-        if (novas.length) {
+        // wait until the page has been still for 3 minutes, so several years ticked one after the other go in one receipt
+        const parado = sim || !s.editado || (Date.now() - new Date(s.editado).getTime()) >= 3 * 60 * 1000;
+        if (novas.length && parado) {
           const r = recibo(s, 'quota', novas, !!sim);
           enviar(s, Object.assign(emailQuotaRecebida(s, novas), { anexo: r.pdf }));
           let marca = s.aviso; novas.forEach(y => { marca = marcarQuota(marca, y, 'ok'); });
@@ -270,7 +272,7 @@ function socios() {
     r.results.forEach(pg => {
       const pr = pg.properties, nome = texto(pr['Nome completo']);
       out.push({
-        id: pg.id, numero: pr[COL_NUMERO].number, nome, proprio: nome.split(' ')[0],
+        id: pg.id, numero: pr[COL_NUMERO].number, nome, proprio: nome.split(' ')[0], editado: pg.last_edited_time || '',
         email: clean(pr['Email'] && pr['Email'].email).toLowerCase(),
         estado: pr['Estado'] && pr['Estado'].select ? pr['Estado'].select.name : '',
         joia: !!(pr['Joia'] && pr['Joia'].checkbox),
