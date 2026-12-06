@@ -385,17 +385,21 @@ function dropzone(scope){
 /* ---------- cookies: três escolhas com o mesmo peso. Hoje o site só usa o essencial, por isso nenhuma bloqueia nada.
    A escolha fica em window.ALV_CONSENT: se um dia entrar estatística, só corre com 'aceitar'. ---------- */
 const CK = 'alv-cookies';
+/* consentimento: "aceitar" deixa carregar conteúdos de fora (vídeo da Bunny); "recusar" e "essenciais" não. O site em si não usa cookies de estatística nem de publicidade */
+let setConsent = v => { window.ALV_CONSENT = v; };
+const externos = () => window.ALV_CONSENT === 'aceitar';
 function cookieBar(){
   const saved = (() => { try { return JSON.parse(ls.get(CK) || 'null'); } catch(e){ return null; } })();
   window.ALV_CONSENT = saved ? saved.v : null;
   const bar = document.createElement('div'); bar.className = 'cookie_component'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-modal', 'false'); bar.setAttribute('aria-labelledby', 'cookie-title'); bar.hidden = true;
   bar.innerHTML = '<p class="cookie_title" id="cookie-title">Cookies neste site</p>' +
-    '<p class="cookie_text">Guardamos só o que o site precisa para funcionar, como um pedido de sócio a meio. Não há publicidade nem estatística. <a class="cookie_link" href="/cookies">Saber mais</a></p>' +
+    '<p class="cookie_text">Guardamos só o que o site precisa para funcionar, como um pedido de sócio a meio. Vídeos de fora só carregam se aceitares. Não há publicidade nem estatística. <a class="cookie_link" href="/cookies">Saber mais</a></p>' +
     '<div class="cookie_actions"><button type="button" data-ck="recusar">Recusar</button><button type="button" data-ck="essenciais">Só essenciais</button><button type="button" data-ck="aceitar">Aceitar</button></div>';
   document.body.appendChild(bar);
   const show = () => { bar.hidden = false; if (!RM) gsap.fromTo(bar, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, ease: 'out' }); };
   const hide = () => { if (RM) { bar.hidden = true; return; } gsap.to(bar, { y: 16, autoAlpha: 0, duration: .4, ease: 'power2.in', onComplete: () => { bar.hidden = true; } }); };
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; window.ALV_CONSENT = b.dataset.ck; ls.set(CK, JSON.stringify({ v: b.dataset.ck, d: new Date().toISOString().slice(0, 10) })); hide(); });
+  setConsent = v => { window.ALV_CONSENT = v; ls.set(CK, JSON.stringify({ v, d: new Date().toISOString().slice(0, 10) })); document.dispatchEvent(new CustomEvent('alv:consent', { detail: v })); };
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; setConsent(b.dataset.ck); hide(); });
   /* "Mudar a escolha de cookies": qualquer ligação para #cookies-escolha volta a abrir o aviso */
   document.addEventListener('click', e => { const a = e.target.closest('a[href$="#cookies-escolha"], [data-cookies-open]'); if (!a) return; e.preventDefault(); e.stopPropagation(); show(); $('button', bar).focus({ preventScroll: true }); }, true);
   if (!saved) setTimeout(show, 10000);
@@ -1134,14 +1138,22 @@ function filme(m){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'video_play'; b.setAttribute('aria-label', 'Ver o vídeo: ' + t + (d ? ', ' + d : ''));
     b.innerHTML = '<span class="video_play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 6.5v11l9-5.5z"/></svg></span><span class="video_play-text" aria-hidden="true">Ver o vídeo' + (d ? '<span class="video_play-time">' + d + '</span>' : '') + '</span>';
     fig.classList.add('is-video'); fig.append(b);
-    b.addEventListener('click', () => {
+    const play = () => {
       const f = document.createElement('iframe');
       f.src = 'https://player.mediadelivery.net/embed/' + v[1] + '/' + v[2] + '?autoplay=true&preload=true&rememberSettings=false';
       f.title = t; f.className = 'video_frame'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
       const h0 = fig.offsetHeight; fig.classList.add('is-playing'); const h1 = fig.offsetHeight; b.remove(); fig.append(f); f.focus();
       if (RM || Math.abs(h1 - h0) < 2) return ScrollTrigger.refresh();
       gsap.fromTo(fig, { height: h0 }, { height: h1, duration: .9, ease: 'io', onComplete: () => { gsap.set(fig, { clearProps: 'height' }); ScrollTrigger.refresh(); } });
-    });
+    };
+    /* sem "Aceitar" no aviso de cookies, o leitor da Bunny não carrega: pede-se primeiro, aqui mesmo */
+    const ask = () => {
+      const q = document.createElement('div'); q.className = 'video_consent'; q.setAttribute('role', 'group'); q.setAttribute('aria-label', 'Ver o vídeo');
+      q.innerHTML = '<p>Este vídeo vem da Bunny, um serviço de fora do site. Para o ver, aceitas os conteúdos externos.</p><div class="video_consent-actions"><button type="button" class="video_consent-yes">Aceitar e ver</button><a href="/cookies">Saber mais</a></div>';
+      b.replaceWith(q); const y = $('.video_consent-yes', q); y.focus();
+      y.addEventListener('click', () => { setConsent('aceitar'); q.remove(); play(); });
+    };
+    b.addEventListener('click', () => externos() ? play() : ask());
   });
 }
 function caminhada(m){
