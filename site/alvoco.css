@@ -1625,3 +1625,5 @@ html.prop .rosto_body.is-read .rosto_quote{margin-bottom:var(--s4)}
 html.prop .rosto-next_text>:not(.rosto-next_title){color:rgb(246 248 243 / .82)}
 html.prop .rosto_facts{grid-template-columns:max-content minmax(0,1fr);column-gap:var(--s3)}
 html.prop .rosto_facts>div{display:contents}
+/* menu claro sobre fotografia: vidro escuro, para ler sobre céu ou parede branca */
+html.prop .nav_component[data-tema=claro] .nav_links{background:rgb(12 21 16 / .42);box-shadow:inset 0 0 0 1px rgb(246 248 243 / .12)}
