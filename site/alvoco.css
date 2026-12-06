@@ -1242,4 +1242,4 @@ html.prop .rx .rosto_header{display:flex;flex-direction:column;justify-content:f
 html.prop .rx .rosto_header-meta{position:absolute;top:calc(var(--nav) + var(--s2));left:0;right:0;padding-inline:inherit}
 html.prop .rx .rosto_header{position:relative}
 html.prop .rx .rosto_title{font-size:clamp(3rem,7.4vw,10rem)}
-@media (max-width:991px){html.prop .rx{grid-template-columns:1fr}html.prop .rx .rosto_portrait{position:relative;height:auto;padding:calc(var(--nav) + var(--s2)) var(--gx) 0}html.prop .rx .rosto_image-wrap{aspect-ratio:4/5;flex:none}html.prop .rx .rosto_header{min-height:0;padding-top:var(--s5)}html.prop .rx .rosto_header-meta{position:static;margin-bottom:var(--s4)}html.prop .rx .rosto_title{font-size:15vw}}
+@media (max-width:991px){html.prop .rx{grid-template-columns:1fr}html.prop .rx .rosto_portrait{position:relative;height:auto;padding:calc(var(--nav) + var(--s2)) var(--gx) 0}html.prop .rx .rosto_image-wrap{aspect-ratio:4/5;flex:none}html.prop .rx .rosto_header{min-height:0;padding-top:var(--s5)}html.prop .rx .rosto_header-meta{position:static;margin-bottom:var(--s4);padding-inline:0}html.prop .rx .rosto_title{font-size:15vw}}
