@@ -1219,8 +1219,8 @@ html.prop .gx_name{margin:0;font:800 clamp(3.4rem,12vw,15rem)/.86 var(--exo);let
 html.prop .gx_sub{margin:var(--s3) 0 0;font-size:clamp(18px,1.5vw,24px);color:rgb(246 248 243 / .8)}
 html.prop .gx_hint{margin:var(--s4) 0 0;font-size:16px;color:rgb(246 248 243 / .55)}
 html.prop .gx_b{position:absolute;left:0;right:0;bottom:12vh;display:flex;justify-content:center;text-align:center;visibility:hidden;opacity:0;will-change:transform,opacity}
-html.prop .gx_b p{margin:0;max-width:34ch;font-size:clamp(21px,1.75vw,30px);line-height:1.45;color:rgb(246 248 243 / .92);text-wrap:pretty;text-shadow:0 2px 24px rgb(4 8 10/.9)}
-html.prop .gx_q p{max-width:16ch;font:800 clamp(2.4rem,5.4vw,6.4rem)/.95 var(--exo);letter-spacing:-.045em;text-wrap:balance;color:var(--w)}
+html.prop .gx_b p{margin:0;max-width:38ch;font-size:var(--fs-lead);line-height:var(--lh-lead);color:rgb(246 248 243 / .92);text-wrap:pretty;text-shadow:0 2px 24px rgb(4 8 10/.9)}
+html.prop .gx_q p{max-width:18ch;font:800 var(--fs-h3)/var(--lh-h3) var(--exo);letter-spacing:var(--ls-h3);text-wrap:balance;color:var(--w)}
 html.prop .gx.is-rm .gx_st{position:relative;height:auto;padding-block:calc(var(--nav) + 30vh) var(--s6);display:grid;gap:var(--s5)}
 html.prop .gx.is-rm .gx_cv{height:100svh}
 html.prop .gx.is-rm .gx_in,html.prop .gx.is-rm .gx_b{position:relative;bottom:auto;transform:none!important}
@@ -1301,3 +1301,55 @@ html.prop .cd_n small{font-size:15px;opacity:.7}
 @media (min-width:992px){html.prop .section_walk-intro{position:relative}html.prop .cd{position:absolute;right:var(--gx);top:calc(var(--nav) + var(--s6));margin:0;text-align:right}html.prop .cd_n{justify-content:flex-end;gap:clamp(16px,2vw,36px)}html.prop .cd_n b{font-size:clamp(2.6rem,4.6vw,5.6rem)}}
 html.prop .cd,html.prop .cd_n b{color:var(--w)}
 @media (min-width:992px){html.prop .cd_n div{justify-items:end}html.prop .cd_l{max-width:none}}
+
+/* =========================================================
+   DESIGN SYSTEM DA PROPOSTA: tokens
+   Espaço: base 4 px, escala fixa até 32 px, fluida acima.
+   Tipo: Exo ExtraBold para títulos, Instrument Sans para texto.
+   Cada tamanho tem o seu leading e o seu tracking: quanto maior,
+   mais apertado. Nada abaixo de 15 px.
+   ========================================================= */
+:root{
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+--sp-7:clamp(40px,3.6vw,56px);--sp-8:clamp(56px,5.4vw,88px);--sp-9:clamp(80px,8vw,136px);--sp-10:clamp(112px,11vw,184px);
+--r-1:8px;--r-2:12px;--r-3:20px;
+--fs-small:15px;--lh-small:1.45;
+--fs-body:clamp(17px,.95rem + .2vw,19px);--lh-body:1.6;
+--fs-lead:clamp(19px,1rem + .45vw,24px);--lh-lead:1.45;--ls-lead:-.005em;
+--fs-h4:clamp(22px,1.1rem + .7vw,30px);--lh-h4:1.05;--ls-h4:-.02em;
+--fs-h3:clamp(28px,1.2rem + 1.7vw,52px);--lh-h3:.98;--ls-h3:-.03em;
+--fs-h2:clamp(40px,1.4rem + 4.2vw,104px);--lh-h2:.92;--ls-h2:-.04em;
+--fs-h1:clamp(56px,1.8rem + 8vw,184px);--lh-h1:.88;--ls-h1:-.05em;
+--fs-display:clamp(64px,2rem + 11vw,248px);--lh-display:.84;--ls-display:-.06em;
+}
+
+/* ---------- proposta: correções de rigor ---------- */
+/* rostos: a lista é uma lista */
+html.prop .rostos-library_bar{position:relative;top:auto;z-index:auto;padding-block:var(--sp-5);border-bottom:1px solid var(--ln)}
+html.prop .rostos-library_shelf.is-list{grid-template-columns:minmax(0,1fr);gap:0;border-top:0;margin-top:0}
+html.prop .rostos-library_shelf.is-list>*{margin-top:0!important}
+html.prop .rostos-library_shelf.is-list .rostos-library_card{display:grid;grid-template-columns:clamp(72px,7vw,112px) minmax(0,1fr);gap:var(--sp-6);align-items:center;padding-block:var(--sp-4);border-bottom:1px solid var(--ln)}
+html.prop .rostos-library_shelf.is-list .rostos-library_meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--sp-2) var(--sp-6);margin:0}
+html.prop .rostos-library_shelf.is-list .rostos-library_name{font-size:var(--fs-h3);line-height:var(--lh-h3);letter-spacing:var(--ls-h3)}
+html.prop .rostos-library_shelf.is-list .rostos-library_alias{font-size:var(--fs-small);text-align:right}
+@media (max-width:767px){html.prop .rostos-library_shelf.is-list .rostos-library_meta{grid-template-columns:minmax(0,1fr)}html.prop .rostos-library_shelf.is-list .rostos-library_alias{text-align:left}}
+/* caminhada: contagem sem tocar no título */
+html.prop .cd_l{margin:var(--sp-4) 0 0;font-size:var(--fs-small);font-weight:500;color:rgb(246 248 243 / .7)}
+@media (min-width:992px){html.prop .cd{max-width:min(36vw,560px)}html.prop .cd_n b{font-size:clamp(2.4rem,3.8vw,4.6rem)}}
+/* sobre: capítulos seguidos, texto fixo ao lado da imagem */
+html.prop .chapter_component{position:relative;min-height:0;display:block;border-radius:0;box-shadow:none;overflow:visible}
+html.prop .chapter_inner{align-items:start;padding-block:var(--sec);transform:none!important;opacity:1!important}
+html.prop .chapter_text{position:sticky;top:calc(var(--nav) + var(--sp-7))}
+html.prop .chapter_image .image-wrapper{aspect-ratio:4/5}
+html.prop .chapter_year{display:block;overflow:clip}
+@media (max-width:991px){html.prop .chapter_text{position:relative;top:auto}html.prop .chapter_image .image-wrapper{max-height:none;aspect-ratio:4/3}}
+/* início: índice de rostos */
+html.prop .is-index .home-rostos_row,html.prop .is-index .home-rostos_list,html.prop .is-index .w-dyn-list{display:none}
+html.prop .home-index_list{list-style:none;margin:var(--sp-8) 0 0;padding-block:0;border-top:1px solid var(--ln)}
+html.prop .home-index_item{border-bottom:1px solid var(--ln)}
+html.prop .home-index_link{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--sp-6);padding-block:var(--sp-5);color:inherit;text-decoration:none}
+html.prop .home-index_thumb{display:none}
+html.prop .home-index_name{font:800 var(--fs-h2)/var(--lh-h2) var(--exo);letter-spacing:var(--ls-h2);transition:color .35s var(--out),transform .6s var(--out)}
+html.prop .home-index_role{font-size:var(--fs-small);color:var(--t-2);text-align:right}
+@media (hover:hover){html.prop .home-index_list:hover .home-index_name{color:var(--t-3)}html.prop .home-index_link:hover .home-index_name{color:var(--v);transform:translateX(var(--sp-4))}}
+@media (max-width:767px){html.prop .home-index_link{grid-template-columns:64px minmax(0,1fr);align-items:center;gap:var(--sp-4)}html.prop .home-index_thumb{display:block;width:64px;aspect-ratio:1;border-radius:var(--r-2);overflow:hidden}html.prop .home-index_thumb img{width:100%;height:100%;object-fit:cover}html.prop .home-index_role{grid-column:2;text-align:left;margin-top:calc(var(--sp-2) * -1)}html.prop .home-index_name{font-size:var(--fs-h3)}}

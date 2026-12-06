@@ -211,7 +211,7 @@ function footer(){
 (() => { const ck = $('.footer_clock'); if (!ck) return; const f = () => { try { ck.textContent = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch(e){} }; f(); setInterval(f, 15000); })();
 
 /* ---------- small helpers ---------- */
-const fol = (() => { if (!FINE) return null; const b = document.createElement('div'); b.className = 'fol'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); return b; })();
+const fol = (() => { if (!FINE) return null; const b = document.createElement('div'); b.className = 'rostos-library_follower'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); return b; })();
 function follower(list, active = () => true){
   if (!list || !fol) return;
   const xT = gsap.quickTo(fol, 'x', { duration: .6, ease: 'power3' }), yT = gsap.quickTo(fol, 'y', { duration: .6, ease: 'power3' });
@@ -631,7 +631,7 @@ function gracaProp(m){
   s.innerHTML = '<div class="gx_st"><canvas class="gx_cv" aria-hidden="true"></canvas>'
     + '<div class="gx_in padding-global"><p class="gx_eb">Em memória</p><h1 class="gx_name">' + esc(name) + '</h1><p class="gx_sub">' + esc(sub) + '</p><p class="gx_hint">Desce a página devagar.</p></div>'
     + '<div class="gx_b gx_q padding-global"><p>' + esc(quote) + '</p></div>'
-    + ps.map((p, i) => '<div class="gx_b padding-global"><p>' + esc(p) + (sig && i === ps.length - 1 ? '<small>' + esc(sig) + '</small>' : '') + '</p></div>').join('')
+    + ps.map((p, i) => '<div class="gx_b padding-global"><p>' + esc(p) + (sig && i === ps.length - 1 ? '<small>Alvôco a Recordar</small>' : '') + '</p></div>').join('')
     + '</div>';
   hero.before(s); hero.hidden = true; qs.closest('section').hidden = true;
   const cv = $('.gx_cv', s), inn = $('.gx_in', s), bs = $$('.gx_b', s), ctx = cv.getContext('2d');
@@ -681,8 +681,8 @@ function gracaProp(m){
 /* ---------- proposta: o retrato sai da grelha e torna-se a página da pessoa ---------- */
 let fx = null;
 document.addEventListener('click', e => { fx = null; if (!PROP || RM) return;
-  const a = e.target.closest && e.target.closest('.rostos-library_card, .home-rostos_card, .rosto-next_component'); if (!a) return;
-  const im = $('img', a); if (!im) return; const r = im.getBoundingClientRect(); if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) return;
+  const a = e.target.closest && e.target.closest('.rostos-library_card, .home-rostos_card, .rosto-next_component, .home-index_link'); if (!a) return;
+  const im = a.matches('.home-index_link, .rostos-library_card') && fol && getComputedStyle(fol).visibility !== 'hidden' && fol.lastElementChild ? fol.lastElementChild : $('img', a); if (!im) return; const r = im.getBoundingClientRect(); if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) return;
   fx = { src: im.currentSrc || im.src, r, rad: getComputedStyle(im.closest('[class*="image"]') || im).borderRadius };
 }, true);
 function fxCover(){ return new Promise(res => {
@@ -786,7 +786,7 @@ function caminhadaProp(m){
   const it = $('.section_walk-intro', m); if (!it) return;
   const y = (it.textContent.match(/15 de agosto de (\d{4})/) || [])[1]; if (!y) return;
   const t = new Date(+y, 7, 15, 1, 30), box = document.createElement('div'); box.className = 'cd';
-  box.innerHTML = '<p class="cd_l">Faltam para 15 de agosto de 2027, data provável, ainda por confirmar</p><div class="cd_n"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div>';
+  box.innerHTML = '<div class="cd_n"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div><p class="cd_l">Até 15 de agosto de ' + y + ', 01h30. Data ainda por confirmar.</p>';
   it.appendChild(box);
   const bs = $$('b', box), tick = () => { let s = Math.max(0, Math.floor((t - new Date()) / 1000)); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
     v.forEach((x, i) => { const tt = i ? String(x).padStart(2, '0') : String(x); if (bs[i].textContent !== tt) bs[i].textContent = tt; }); };
@@ -794,6 +794,28 @@ function caminhadaProp(m){
   if (!RM) { gsap.set(box, { opacity: 0, y: 24 }); gate.then(() => gsap.to(box, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: .6 })); }
 }
 const tx1 = (el, s) => { const e = $(s, el); return e ? e.textContent.trim() : ''; };
+
+/* ---------- proposta: sobre, capítulos sem sobreposição ---------- */
+function sobreChapters(m){
+  $$('.chapter_year', m).forEach(y => { if (RM) return;
+    const sp = SplitText.create(y, { type: 'chars', mask: 'chars' }); cleanups.push(() => sp.revert());
+    gsap.set(sp.chars, { yPercent: 110 });
+    when(y.closest('.chapter_component'), () => gsap.to(sp.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .06 }), 'top 70%'); });
+}
+
+/* ---------- proposta: início, os rostos como um índice de nomes ---------- */
+function rostosIndex(m){
+  const sec = $('.section_home-rostos', m), row = sec && $('.home-rostos_row', sec); if (!row) return;
+  const src = $$('.home-rostos_card', row).map(a => ({ href: a.getAttribute('href'), img: ($('img', a) || {}).src, n: $('.home-rostos_name', a).textContent.trim(), r: $('.home-rostos_role', a).textContent.trim(), pt: a.dataset.pt }));
+  if (src.length < 2) return;
+  const esc = t => (t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ul = document.createElement('ul'); ul.className = 'home-index_list padding-global'; ul.setAttribute('role', 'list');
+  ul.innerHTML = src.map(s => '<li class="home-index_item"><a class="home-index_link" href="' + esc(s.href) + '" data-pt="' + esc(s.pt) + '" data-img="' + esc(s.img) + '">'
+    + '<span class="home-index_thumb"><img src="' + esc(s.img) + '" alt="" loading="lazy"></span><span class="home-index_name">' + esc(s.n) + '</span><span class="home-index_role">' + esc(s.r) + '</span></a></li>').join('');
+  const host = row.closest('.home-rostos_list, .w-dyn-list') || row; host.after(ul); sec.classList.add('is-index');
+  follower(ul);
+  if (!RM) { const its = $$('.home-index_item', ul); gsap.set(its, { opacity: 0, y: 30 }); when(ul, () => gsap.to(its, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: .05, clearProps: 'transform,opacity' })); }
+}
 
 /* ---------- redesenho (só com a proposta) ---------- */
 let pillTo = () => {};
@@ -1066,12 +1088,13 @@ function memory(m){
 function home(m, firstLoad){
   const ready = PROP ? ascentHome(m) : hero(m);
   trail(m); night(m); strip(m); memory(m); PROP ? yearRuler(m) : nextTag(m);
-  if (PROP) flick(m);
+  if (PROP) rostosIndex(m);
   return ready;
 }
 
 /* ================= OTHER PAGES ================= */
 function sobre(m){
+  if (PROP) return sobreChapters(m);
   if (RM || matchMedia('(max-height: 640px)').matches) return;
   const chs = $$('.chapter_component', m);
   chs.forEach((c, i) => { if (i < chs.length - 1) gsap.to($('.chapter_inner', c), { scale: .94, opacity: .2, ease: 'none', scrollTrigger: { trigger: chs[i + 1], start: 'top bottom', end: 'top top', scrub: true } }); });
