@@ -108,14 +108,33 @@ function cartao(completo, numero) {
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const exo = "font-family:'Exo','Arial Black',Arial,sans-serif;font-weight:800";
   const small = 'font-size:11px;line-height:1.3;color:#c9d2c4';
-  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="' + IMG + 'email-card.jpg" ' +
+  // Gmail's dark mode inverts the text but not the card photo: the two blend layers turn the text back (see documentoEmail)
+  const claro = html => '<div class="gm-screen"><div class="gm-diff">' + html + '</div></div>';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="' + IMG + 'email-card.jpg" bgcolor="#1b2a1f" class="cartao" ' +
     'style="max-width:464px;border-collapse:separate;border-radius:18px;background:#1b2a1f url(' + IMG + 'email-card.jpg) center / cover no-repeat;color:#f6f8f3;margin:0 0 32px">' +
     '<tr><td valign="top" style="padding:22px 0 0 24px"><img src="' + IMG + 'email-logo-white.png" width="96" alt="' + NOME + '" style="display:block;width:96px;height:auto;border:0"></td>' +
-    '<td valign="top" align="right" style="padding:22px 24px 0 0;' + small + '">Cartão<br>de sócio</td></tr>' +
-    '<tr><td colspan="2" style="padding:30px 24px 0"><div style="' + small + ';margin:0 0 6px">Sócio n.º</div>' +
-    '<div style="' + exo + ';font-size:58px;line-height:.9;letter-spacing:-1px;color:#f6f8f3">' + String(numero).padStart(3, '0') + '</div></td></tr>' +
-    '<tr><td valign="bottom" style="padding:30px 12px 22px 24px;' + exo + ';font-size:17px;line-height:1.1;text-transform:uppercase;color:#f6f8f3">' + esc(completo) + '</td>' +
-    '<td valign="bottom" align="right" style="padding:30px 24px 22px 0;white-space:nowrap;' + small + '">Alvoco das<br>Várzeas</td></tr></table>';
+    '<td valign="top" align="right" class="cartao-txt" style="padding:22px 24px 0 0;' + small + '">' + claro('Cartão<br>de sócio') + '</td></tr>' +
+    '<tr><td colspan="2" style="padding:30px 24px 0">' + claro('<div class="cartao-txt" style="' + small + ';margin:0 0 6px">Sócio n.º</div>' +
+    '<div class="cartao-txt cartao-num" style="' + exo + ';font-size:58px;line-height:.9;letter-spacing:-1px;color:#f6f8f3">' + String(numero).padStart(3, '0') + '</div>') + '</td></tr>' +
+    '<tr><td valign="bottom" class="cartao-txt" style="padding:30px 12px 22px 24px;' + exo + ';font-size:17px;line-height:1.1;text-transform:uppercase;color:#f6f8f3">' + claro(esc(completo)) + '</td>' +
+    '<td valign="bottom" align="right" class="cartao-txt" style="padding:30px 24px 22px 0;white-space:nowrap;' + small + '">' + claro('Alvoco das<br>Várzeas') + '</td></tr></table>';
+}
+
+/** Every email goes out as a full document, ready for light and dark mode and for narrow screens.
+ *  Apple Mail and iOS: prefers-color-scheme. Outlook (app and web): [data-ogsc] text, [data-ogsb] backgrounds.
+ *  Gmail (app, dark mode): inverts colours by itself; the card text is protected by the gm-screen and gm-diff layers. */
+function documentoEmail(conteudo) {
+  const escuro = '.fundo{background:#0f1712!important}.folha{background:#16211a!important;color:#e8ece4!important}' +
+    '.assin{color:#a9b5ab!important}.linha,.linha tr{border-color:#2c3a30!important}';
+  const escuroOutlook = '[data-ogsb] .fundo{background:#0f1712!important}[data-ogsb] .folha{background:#16211a!important}' +
+    '[data-ogsc] .folha{color:#e8ece4!important}[data-ogsc] .assin{color:#a9b5ab!important}[data-ogsc] .cartao-txt{color:#f6f8f3!important}';
+  return '<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' +
+    ':root{color-scheme:light dark;supported-color-schemes:light dark}' +
+    '@media (max-width:540px){.fundo{padding:0!important}.folha{padding:24px 20px!important}.cartao-num{font-size:52px!important}}' +
+    '@media (prefers-color-scheme:dark){' + escuro + '}' + escuroOutlook +
+    'u + .body .gm-screen{background:#000;mix-blend-mode:screen}u + .body .gm-diff{background:#000;mix-blend-mode:difference}' +
+    '</style></head><body class="body" style="margin:0;padding:0">' + conteudo + '</body></html>';
 }
 
 /** Welcome email: plain text for old clients, HTML for everyone else. The payment block comes from Script properties. */
@@ -131,17 +150,17 @@ function boasVindas(proprio, numero, completo) {
   const linhas = formas.map(([k, v]) => '<tr><td style="padding:10px 16px 10px 0;vertical-align:top;font-weight:600;white-space:nowrap">' + k + '</td><td style="padding:10px 0;vertical-align:top">' + v + '</td></tr>').join('');
   const pagamento = livre ? p(esc(livre)) :
     p('Falta só a joia: <b>10 €</b> no ano em que entras, e a partir daí <b>5 €</b> por ano. Escolhe a forma que te der mais jeito:') +
-    '<table role="presentation" style="border-collapse:collapse;width:100%;margin:0 0 16px;border-top:1px solid #d6dccf">' + linhas.replace(/<tr>/g, '<tr style="border-bottom:1px solid #d6dccf">') + '</table>' +
+    '<table role="presentation" class="linha" style="border-collapse:collapse;width:100%;margin:0 0 16px;border-top:1px solid #d6dccf">' + linhas.replace(/<tr>/g, '<tr style="border-bottom:1px solid #d6dccf">') + '</table>' +
     p('Coloca o teu número de sócio, <b>' + String(numero).padStart(3, '0') + '</b>, na descrição, para sabermos a quem pertence.');
-  const html = '<div style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
-    '<div style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' +
+  const html = documentoEmail('<div class="fundo" style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
+    '<div class="folha" style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' +
     cartao(completo, numero) +
     p('Olá, ' + esc(proprio) + '.') +
     p('Recebemos o teu pedido. O teu número de sócio é o <b>' + numero + '</b>. É teu a partir de hoje e não muda.') +
     pagamento +
     p('A joia paga-se até 30 dias depois do pedido. Quando chegar, confirmamos por email.') +
     p('Obrigado por caminhares connosco, na serra e na vida da aldeia.') +
-    '<p style="margin:24px 0 0;font-size:14px;color:#4b5a50">' + NOME + '<br>Alvoco das Várzeas</p></div></div>';
+    '<p class="assin" style="margin:24px 0 0;font-size:14px;color:#4b5a50">' + NOME + '<br>Alvoco das Várzeas</p></div></div>');
   const texto = 'Olá, ' + proprio + '.\n\nRecebemos o teu pedido. O teu número de sócio é o ' + numero + '. É teu a partir de hoje e não muda.\n\n' +
     (livre || ('Falta só a joia: 10 € no ano em que entras, e a partir daí 5 € por ano.\n\n' + formas.map(([k, v]) => k + ': ' + v.replace('<br>', ', ')).join('\n') +
     '\n\nColoca o teu número de sócio, ' + String(numero).padStart(3, '0') + ', na descrição, para sabermos a quem pertence.')) +

@@ -231,13 +231,13 @@ function emailQuotaRecebida(s, ano) {
 function molde(s, assunto, paragrafos, comPagamento) {
   const p = t => '<p style="margin:0 0 16px">' + t + '</p>';
   const formas = formasPagamento();
-  const tabela = '<table role="presentation" style="border-collapse:collapse;width:100%;margin:0 0 16px;border-top:1px solid #d6dccf">' +
+  const tabela = '<table role="presentation" class="linha" style="border-collapse:collapse;width:100%;margin:0 0 16px;border-top:1px solid #d6dccf">' +
     formas.map(([k, v]) => '<tr style="border-bottom:1px solid #d6dccf"><td style="padding:10px 16px 10px 0;vertical-align:top;font-weight:600;white-space:nowrap">' + k + '</td><td style="padding:10px 0;vertical-align:top">' + v + '</td></tr>').join('') + '</table>' +
     p('Coloca o teu número de sócio, <b>' + n3(s.numero) + '</b>, na descrição, para sabermos a quem pertence.');
-  const html = '<div style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
-    '<div style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' + cartao(s.nome, s.numero) +
+  const html = documentoEmail('<div class="fundo" style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
+    '<div class="folha" style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' + cartao(s.nome, s.numero) +
     paragrafos.map(p).join('') + (comPagamento ? tabela : '') +
-    '<p style="margin:24px 0 0;font-size:14px;color:#4b5a50">' + NOME + '<br>Alvoco das Várzeas</p></div></div>';
+    '<p class="assin" style="margin:24px 0 0;font-size:14px;color:#4b5a50">' + NOME + '<br>Alvoco das Várzeas</p></div></div>');
   const semTags = t => t.replace(/<br>/g, ', ').replace(/<[^>]+>/g, '');
   const texto = paragrafos.map(semTags).join('\n\n') +
     (comPagamento ? '\n\n' + formas.map(([k, v]) => k + ': ' + semTags(v)).join('\n') + '\n\nColoca o teu número de sócio, ' + n3(s.numero) + ', na descrição, para sabermos a quem pertence.' : '') +
