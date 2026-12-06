@@ -1657,3 +1657,7 @@ html.prop .dh.is-in>:last-child{translate:calc(var(--s3) * -1) 0}
 @media (max-width:479px){.video_play{left:var(--s2);bottom:var(--s2);padding:6px 16px 6px 6px;font-size:15px}.video_play-icon{width:40px;height:40px}}
 /* a Caminhada tem o main em noite: as secções claras lá dentro voltam ao texto escuro (a legenda da fotografia estava quase invisível) */
 .background-color-night .background-color-primary .text-style-label{color:var(--t-2)}
+/* "Escolher cookies" no rodapé: comporta-se como as ligações ao lado (Privacidade, Cookies), sem o aspeto de botão do Webflow */
+.footer_component .footer_cookie-button.w-button{display:inline-block;position:relative;padding:10px 0;border:0;border-radius:0;color:inherit;font:inherit;line-height:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 10px)/0 1px no-repeat;transition:background-size .6s var(--ease);cursor:pointer}
+.footer_component .footer_cookie-button.w-button:is(:hover,:focus-visible){background-size:100% 1px}
+.footer_component .footer_cookie-button::after{content:"";position:absolute;inset:-12px -6px}

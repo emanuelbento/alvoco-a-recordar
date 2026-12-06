@@ -393,7 +393,7 @@ function cookieBar(){
   const hide = () => { if (RM) { bar.hidden = true; return; } gsap.to(bar, { y: 16, autoAlpha: 0, duration: .4, ease: 'power2.in', onComplete: () => { bar.hidden = true; } }); };
   bar.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; window.ALV_CONSENT = b.dataset.ck; ls.set(CK, JSON.stringify({ v: b.dataset.ck, d: new Date().toISOString().slice(0, 10) })); hide(); });
   /* "Mudar a escolha de cookies": qualquer ligação para #cookies-escolha volta a abrir o aviso */
-  document.addEventListener('click', e => { const a = e.target.closest('a[href$="#cookies-escolha"], [data-cookies-open]'); if (!a) return; e.preventDefault(); show(); $('button', bar).focus({ preventScroll: true }); });
+  document.addEventListener('click', e => { const a = e.target.closest('a[href$="#cookies-escolha"], [data-cookies-open]'); if (!a) return; e.preventDefault(); e.stopPropagation(); show(); $('button', bar).focus({ preventScroll: true }); }, true);
   if (!saved) setTimeout(show, 10000);
 }
 
