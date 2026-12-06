@@ -644,7 +644,7 @@ function fxUncover(){ return new Promise(res => {
 }); }
 function rostoProp(m){
   const h = $('.rosto_header', m), p = $('.rosto_portrait', m); if (!h || !p) return;
-  const top = document.createElement('div'); top.className = 'rosto-hero_component'; h.before(top); const meta = $('.rosto_header-meta', h); if (meta) top.append(meta); top.append(p, h);
+  const top = document.createElement('div'); top.className = 'rosto-hero_component'; top.dataset.tema = 'claro'; h.before(top); const meta = $('.rosto_header-meta', h); if (meta) top.append(meta); top.append(p, h);
 }
 
 /* ---------- proposta: cada página é um ponto do caminho ---------- */

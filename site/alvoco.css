@@ -1464,3 +1464,11 @@ html.prop .rosto-hero_component .rosto_header-alias{margin-top:var(--s2)}
 html.prop .rosto-hero_component .rosto_image-wrap{aspect-ratio:16/9}
 html.prop .rosto-hero_component .rosto_figure{width:100%}
 html.prop .rosto-hero_component .rosto_header{padding-top:var(--s5);padding-bottom:var(--s5)}}
+/* Rosto: cabeçalho, fotografia e nome alinhados à mesma coluna */
+html.prop .rosto-hero_component{--rf:min(calc(100% - 2 * var(--gx)),calc((100svh - var(--nav) - var(--s2) - var(--s3) - 64px - 48px) * 16 / 9))}
+html.prop .rosto-hero_component>.rosto_header-meta{width:var(--rf);margin-inline:auto}
+html.prop .rosto-hero_component .rosto_portrait{padding:0}
+html.prop .rosto-hero_component .rosto_figure{width:var(--rf)}
+html.prop .rosto-hero_component .rosto_header{width:var(--rf);margin-inline:auto;padding-inline:0}
+html.prop .rosto-hero_component .rosto_header-alias{margin-top:var(--s3)}
+@media (max-width:991px){html.prop .rosto-hero_component{--rf:calc(100% - 2 * var(--gx))}html.prop .rosto-hero_component .rosto_figure{width:var(--rf)}}
