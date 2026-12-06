@@ -167,9 +167,9 @@ function reveal(scope){
     if (k === 'lines') {
       el.style.visibility = 'visible';
       const sp = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'sl', autoSplit: true, onSplit(self) {
-        const tw = gsap.from(self.lines, { yPercent: 114, duration: 1.25, stagger: .085, ease: 'out', paused: !el._in }); el._tw = tw; return tw; } });
+        const tw = gsap.from(self.lines, { yPercent: 114, duration: .95, stagger: .06, ease: 'out', paused: !el._in }); el._tw = tw; return tw; } });
       cleanups.push(() => sp.revert());
-      when(el, () => { el._in = 1; el._tw && el._tw.play(); });
+      when(el, () => { el._in = 1; el._tw && el._tw.play(); }, 'top 96%');
     } else if (k === 'words') {
       const sp = SplitText.create(el, { type: 'words', wordsClass: 'wd' }); cleanups.push(() => sp.revert());
       el.style.visibility = 'visible';
@@ -177,7 +177,7 @@ function reveal(scope){
     } else if (k === 'img') {
       const im = $('img', el);
       gsap.set(el, { visibility: 'visible', clipPath: 'inset(100% 0% 0% 0%)' });
-      when(el, () => { gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'io', clearProps: 'clipPath' }); im && gsap.from(im, { scale: 1.22, duration: 2.1, ease: 'out' }); }, 'top 96%');
+      when(el, () => { gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'out', clearProps: 'clipPath' }); im && gsap.from(im, { scale: 1.14, duration: 1.8, ease: 'out' }); }, 'top bottom');
     } else if (k === 'list') {
       const its = [...el.children]; gsap.set(el, { visibility: 'visible' }); gsap.set(its, { opacity: 0, y: 26 });
       when(el, () => gsap.to(its, { opacity: 1, y: 0, duration: .95, stagger: .07, ease: 'out', clearProps: 'transform' }));
