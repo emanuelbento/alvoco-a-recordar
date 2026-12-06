@@ -644,7 +644,7 @@ function fxUncover(){ return new Promise(res => {
 }); }
 function rostoProp(m){
   const h = $('.rosto_header', m), p = $('.rosto_portrait', m); if (!h || !p) return;
-  const top = document.createElement('div'); top.className = 'rosto-hero_component'; h.before(top); top.append(p, h);
+  const top = document.createElement('div'); top.className = 'rosto-hero_component'; h.before(top); const meta = $('.rosto_header-meta', h); if (meta) top.append(meta); top.append(p, h);
 }
 
 /* ---------- proposta: cada página é um ponto do caminho ---------- */
@@ -736,7 +736,7 @@ const tx1 = (el, s) => { const e = $(s, el); return e ? e.textContent.trim() : '
 /* ---------- proposta: sobre, capítulos sem sobreposição ---------- */
 function sobreChapters(m){
   $$('.chapter_year', m).forEach(y => { if (RM) return;
-    const sp = SplitText.create(y, { type: 'chars', mask: 'chars' }); cleanups.push(() => sp.revert());
+    const sp = SplitText.create(y, { type: 'lines,chars', mask: 'lines', linesClass: 'chapter_year-line' }); cleanups.push(() => sp.revert());
     gsap.set(sp.chars, { yPercent: 110 });
     when(y.closest('.chapter_component'), () => gsap.to(sp.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .06 }), 'top 70%'); });
 }
@@ -962,6 +962,14 @@ function home(m, firstLoad){
   return ready;
 }
 
+/* ---------- privacidade e cookies: o índice mostra onde estás ---------- */
+function legalSpy(m){
+  const nav = $('.legal_nav', m); if (!nav) return;
+  const links = $$('a[href^="#"]', nav), secs = links.map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+  const set = k => links.forEach((a, i) => { const cur = i === k; a.classList.toggle('is-current', cur); if (cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  secs.forEach((s, i) => { if (s) ScrollTrigger.create({ trigger: s, start: 'top 45%', end: 'bottom 45%', onToggle: self => { if (self.isActive) set(i); } }); });
+  set(0);
+}
 /* ================= OTHER PAGES ================= */
 function sobre(m){
   return sobreChapters(m);
@@ -1009,6 +1017,8 @@ function caminhada(m){
   const sc = $('.section_walk-scene', m), st = $('.walk-scene_sticky', m), sun = $('.walk-scene_sun', m), sm = $('#summit', m), trail_ = $('#trail', m);
   const clk = $('.walk-scene_clock', m), km = $('.walk-scene_km b', m), bar = $('.walk-scene_progress .walk-scene_bar i', m), tks = $$('.walk-scene_progress .walk-scene_ticks span', m), caps = $$('.walk-scene_captions>div', m);
   const q = s => $$(s, m);
+  /* o rasto e as lanternas passam à frente do cume e da capela: nunca ficam escondidos atrás do monte */
+  { const lg = $('.walk-scene_lamps', m); if (sm && trail_) { sm.before(trail_); if (lg) sm.before(lg); } }
   const placeSun = p => { const r = sm.getBoundingClientRect(), s = st.getBoundingClientRect(), z = sun.offsetWidth; gsap.set(sun, { x: r.left - s.left - z / 2, y: r.top - s.top - z / 2 + (1 - p) * z * 1.15 }); };
   const S = { t: 0 }, sunP = { p: 0 };
   const upd = () => { const p = S.t, mm = Math.min(360, 120 + p * 250); clk.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(Math.floor(mm % 60)).padStart(2, '0');
@@ -1082,7 +1092,7 @@ function mount(firstLoad){
   propPrep(m);
   const ready = ({ home, sobre, rostos, rosto, caminhada, agenda, contactos, graca })[page]?.(m, firstLoad);
   join(m);
-  propAfter(m); profileHead(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
+  propAfter(m); profileHead(m); legalSpy(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
   reveal(m);
   navInit(m.dataset.tema || '');
   footer();

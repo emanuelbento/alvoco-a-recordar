@@ -1431,3 +1431,36 @@ html.prop .walk-history_picture,html.prop .section_walk-history blockquote{margi
 /* caminhada: as lanternas distinguem-se do caminho. Núcleo claro com halo, o rasto fica mais fino */
 html.prop .walk-scene_walker{fill:#fff8e6;filter:drop-shadow(0 0 4px rgb(255 226 166 / .95)) drop-shadow(0 0 12px rgb(255 226 166 / .55))}
 html.prop .section_walk-scene #trail{stroke-width:2}
+/* Sobre: o ano não pode ser cortado. A máscara é a linha (com folga em cima e em baixo), não cada algarismo */
+html.prop .chapter_year{letter-spacing:-.03em;overflow:visible}
+html.prop .chapter_year>div{padding:.14em .06em .1em 0;margin:-.14em -.06em -.1em 0}
+/* Privacidade e cookies: título visível no cabeçalho verde; o índice marca a secção onde estás */
+html.prop .section_legal-header .text-color-green{color:var(--w)}
+html.prop .legal_nav a{position:relative;transition:color .3s var(--out),padding-left .45s var(--out)}
+html.prop .legal_nav a.is-current{color:var(--v);font-weight:600;padding-left:var(--s3)}
+html.prop .legal_nav a::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--v);transform:scale(0);transition:transform .45s var(--out)}
+html.prop .legal_nav a.is-current::before{transform:scale(1)}
+/* Início, lista do ano: ao passar o rato, a linha apontada fica e as outras recuam. O verde fica só para o próximo evento */
+@media (hover:hover) and (pointer:fine){
+html.prop .home-year_row-link .home-year_row-title{display:inline-block;transition:color .4s var(--out),opacity .4s var(--out),transform .6s var(--out)}
+html.prop .home-year_row-link .home-year_row-month,html.prop .home-year_row-link .home-year_row-date{transition:opacity .4s var(--out),color .4s var(--out)}
+html.prop .home-year_row-link:hover .home-year_row-title{color:inherit}
+html.prop .home-year_row.is-next .home-year_row-link:hover .home-year_row-title{color:var(--v)}
+html.prop .home-year_rows:hover .home-year_row-link:not(:hover) .home-year_row-title{opacity:.28}
+html.prop .home-year_rows:hover .home-year_row-link:not(:hover) .home-year_row-month,html.prop .home-year_rows:hover .home-year_row-link:not(:hover) .home-year_row-date{opacity:.4}
+html.prop .home-year_row-link:hover .home-year_row-title{transform:translateX(var(--s3))}
+html.prop .home-year_row-link:hover .home-year_row-date:empty::after{content:"Ver na agenda";color:var(--t)}
+}
+/* Rosto: a fotografia é o destaque. Inteira, em 16:9, sem cortes, do tamanho que o ecrã deixa. O nome vem depois */
+html.prop .rosto-hero_component{display:block;padding-top:calc(var(--nav) + var(--s2))}
+html.prop .rosto-hero_component>.rosto_header-meta{position:static;margin:0 var(--gx) var(--s3);padding:0 0 var(--s2)}
+html.prop .rosto-hero_component .rosto_portrait{position:relative;top:auto;height:auto;margin:0;padding:0 var(--gx)}
+html.prop .rosto-hero_component .rosto_figure{height:auto;width:min(100%,calc((100svh - var(--nav) - var(--s2) - var(--s3) - 64px - 48px) * 16 / 9));margin:0 auto;gap:var(--s1)}
+html.prop .rosto-hero_component .rosto_image-wrap{flex:none;aspect-ratio:16/9;width:100%;height:auto}
+html.prop .rosto-hero_component .rosto_image-wrap img{object-position:50% 50%}
+html.prop .rosto-hero_component .rosto_header{min-height:0;justify-content:flex-start;padding-top:var(--s6);padding-bottom:var(--s6)}
+html.prop .rosto-hero_component .rosto_header-alias{margin-top:var(--s2)}
+@media (max-width:991px){html.prop .rosto-hero_component .rosto_portrait{padding:0 var(--gx)}
+html.prop .rosto-hero_component .rosto_image-wrap{aspect-ratio:16/9}
+html.prop .rosto-hero_component .rosto_figure{width:100%}
+html.prop .rosto-hero_component .rosto_header{padding-top:var(--s5);padding-bottom:var(--s5)}}
