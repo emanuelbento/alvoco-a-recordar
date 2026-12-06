@@ -145,7 +145,7 @@ DRAWER = f'''
       <p class="dw-k">Pedido de admissão</p>
       {card()}
       <ol class="dw-steps"><li class="on">Quem és</li><li>Onde te encontramos</li><li>Confirmar</li></ol>
-      <p class="dw-fee"><b>10 €</b> no ano em que entras<br><b>10 €</b> em cada ano seguinte</p>
+      <p class="dw-fee"><b>10 €</b> no ano em que entras<br><b>5 €</b> em cada ano seguinte</p>
     </aside>
     <div class="dw-m">
       <div class="dw-h"><div><p id="dw-t" class="d3">Ser sócio</p><span class="st">Passo 1 de 3</span></div><button class="x-btn" type="button" aria-label="Fechar"></button></div>
@@ -170,7 +170,7 @@ DRAWER = f'''
             <div class="fm" style="margin-top:var(--s4)">{fl('nif', 'NIF', 'nif', 'text', 'off', full=True, opt='opcional', extra=' inputmode="numeric" maxlength="9"', hint='Só é preciso se quiseres o recibo da quota com contribuinte.')}</div>
             <fieldset {FS} style="margin-top:var(--s3)"><legend class="lg">Como preferes pagar? <em>opcional</em></legend>
               <div class="chips">{''.join(f'<label><input type="radio" name="pagamento" value="{c}"><span>{c}</span></label>' for c in ['MB WAY', 'Transferência bancária', 'Em mão, em Alvoco'])}</div></fieldset>
-            <div class="fee"><div><b>10 €</b><br>Joia, no ano em que entras</div><div><b>10 €</b><br>Quota, em cada ano seguinte</div></div>
+            <div class="fee"><div><b>10 €</b><br>Joia, no ano em que entras</div><div><b>5 €</b><br>Quota, em cada ano seguinte</div></div>
             <div class="mst"><label class="check"><input type="checkbox" name="declaro" value="sim" data-must><span class="bx"></span><span>Quero ser sócio da Associação Alvôco a Recordar e comprometo-me a pagar a joia de inscrição e a quota anual.</span></label><span class="er-g"></span></div>
             <div class="mst"><label class="check"><input type="checkbox" name="dados" value="sim" data-must><span class="bx"></span><span>Li a <a class="lk" href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e sei que a associação usa estes dados para gerir a minha inscrição e avisar-me das atividades.</span></label><span class="er-g"></span></div>
           </fieldset>
@@ -279,7 +279,7 @@ JOIN = f'''
         <label for="jn-nome">O teu nome, como vai ficar no cartão</label>
         <div class="jn-row"><input id="jn-nome" name="nome" autocomplete="name" placeholder="Nome e apelido" maxlength="40"><button class="btn lt" type="submit">Pedir admissão</button></div>
       </form>
-      <div class="jn-p"><div><b>10 €</b><span>no ano de entrada</span></div><div><b>10 €</b><span>em cada ano seguinte</span></div></div>
+      <div class="jn-p"><div><b>10 €</b><span>no ano de entrada</span></div><div><b>5 €</b><span>em cada ano seguinte</span></div></div>
       <p class="jn-n">Recebes logo o teu número de sócio e, por email, os dados para pagamento.</p>
     </div>
   </div>
