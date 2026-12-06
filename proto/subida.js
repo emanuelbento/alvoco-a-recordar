@@ -25,7 +25,7 @@ m0.innerHTML='<strong>A ponte</strong>293 m · '+T0;m1.innerHTML='<strong>Colcur
 const altEl=$('.sb_alt',hud),kmEl=$('.sb_km',hud);
 const eAt=f=>{let i=PROF.findIndex(p=>p[0]>=f);if(i<=0)return PROF[0][1];const a=PROF[i-1],b=PROF[i];return a[1]+(b[1]-a[1])*((f-a[0])/((b[0]-a[0])||1))};
 let dist=0,xs=[],X0=0,X1=0,W=0,H=0;
-const yOf=e=>H*(.64-(e-293)/(1236-293)*.42);
+const yOf=e=>H*(.66-(e-293)/(1236-293)*.38);
 function build(){
  W=track.offsetWidth;H=stg.offsetHeight;const vw=stg.offsetWidth;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
