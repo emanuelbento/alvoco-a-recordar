@@ -735,10 +735,44 @@ const tx1 = (el, s) => { const e = $(s, el); return e ? e.textContent.trim() : '
 
 /* ---------- proposta: sobre, capítulos sem sobreposição ---------- */
 function sobreChapters(m){
-  $$('.chapter_year', m).forEach(y => { if (RM) return;
-    const sp = SplitText.create(y, { type: 'lines,chars', mask: 'lines', linesClass: 'chapter_year-line' }); cleanups.push(() => sp.revert());
-    gsap.set(sp.chars, { yPercent: 110 });
-    when(y.closest('.chapter_component'), () => gsap.to(sp.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .06 }), 'top 70%'); });
+  const sec = $('.section_about-chapters', m), chs = sec ? $$('.chapter_component', sec) : [];
+  /* telemóvel: cada capítulo com o seu ano */
+  const perChapter = () => { const sps = [];
+    chs.forEach(c => { const y = $('.chapter_year', c); if (!y || RM) return;
+      const sp = SplitText.create(y, { type: 'lines,chars', mask: 'lines' }); sps.push(sp);
+      gsap.set(sp.chars, { yPercent: 110 });
+      when(c, () => gsap.to(sp.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .06 }), 'top 70%'); });
+    return () => sps.forEach(sp => sp.revert()); };
+  if (!sec || chs.length < 2) return;
+  /* computador: a história é uma subida. O ano fica fixo à esquerda e rola quando muda o capítulo; as fotografias passam à direita, inteiras */
+  const mm = gsap.matchMedia(); cleanups.push(() => mm.revert());
+  mm.add('(min-width: 992px)', () => {
+    const aside = document.createElement('div'); aside.className = 'about-years_aside'; aside.setAttribute('aria-hidden', 'true');
+    aside.innerHTML = '<div class="about-years_sticky"><div class="about-years_year"></div><p class="about-years_title"></p></div>';
+    const col = document.createElement('div'); col.className = 'about-years_chapters';
+    sec.classList.add('is-rail'); sec.prepend(aside); aside.after(col); chs.forEach(c => col.appendChild(c));
+    chs.forEach(c => { const im = $('img', c), w = $('.image-wrapper', c); if (!im || !w) return;
+      const ar = () => { if (im.naturalWidth) w.style.setProperty('--ar', Math.min(2.35, Math.max(1.25, im.naturalWidth / im.naturalHeight)).toFixed(3)); };
+      ar(); if (!im.complete) im.addEventListener('load', () => { ar(); ScrollTrigger.refresh(); }, { once: true }); });
+    const yearBox = $('.about-years_year', aside), titleBox = $('.about-years_title', aside);
+    let cur = -1;
+    const set = i => { if (i === cur) return; const down = i > cur; cur = i; const c = chs[i];
+      const txt = tx1(c, '.chapter_year'), t = tx1(c, 'h3');
+      sec.classList.toggle('is-dark', c.classList.contains('background-color-dark'));
+      const old = $$('.about-years_word', yearBox), w = document.createElement('span'); w.className = 'about-years_word';
+      w.innerHTML = [...txt].map(ch => '<span class="about-years_char">' + ch + '</span>').join(''); yearBox.appendChild(w);
+      titleBox.textContent = t;
+      if (RM) { old.forEach(o => o.remove()); return; }
+      old.forEach(o => { gsap.killTweensOf($$('.about-years_char', o)); gsap.to($$('.about-years_char', o), { yPercent: down ? -110 : 110, duration: .6, ease: 'expo.in', stagger: .03, onComplete: () => o.remove() }); });
+      gsap.fromTo($$('.about-years_char', w), { yPercent: down ? 110 : -110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .05, delay: old.length ? .25 : 0 });
+      gsap.fromTo(titleBox, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .8, ease: 'expo.out', delay: .3 }); };
+    const sts = chs.map((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 55%', end: 'bottom 55%', onToggle: self => { if (self.isActive) set(i); } }));
+    set(0);
+    if (!RM) chs.forEach(c => { const f = $('.chapter_image', c); if (f) gsap.fromTo(f, { clipPath: 'inset(12% 0% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', ease: 'none', scrollTrigger: { trigger: c, start: 'top 95%', end: 'top 45%', scrub: .6 } }); });
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => { sts.forEach(t => t.kill()); chs.forEach(c => sec.appendChild(c)); aside.remove(); col.remove(); sec.classList.remove('is-rail', 'is-dark'); };
+  });
+  mm.add('(max-width: 991px)', perChapter);
 }
 
 /* ---------- proposta: início, os rostos como um índice de nomes ---------- */

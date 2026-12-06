@@ -1472,3 +1472,28 @@ html.prop .rosto-hero_component .rosto_figure{width:var(--rf)}
 html.prop .rosto-hero_component .rosto_header{width:var(--rf);margin-inline:auto;padding-inline:0}
 html.prop .rosto-hero_component .rosto_header-alias{margin-top:var(--s3)}
 @media (max-width:991px){html.prop .rosto-hero_component{--rf:calc(100% - 2 * var(--gx))}html.prop .rosto-hero_component .rosto_figure{width:var(--rf)}}
+/* Sobre: a história como subida. Ano fixo à esquerda (5 colunas), capítulos à direita (7 colunas), fotografias inteiras */
+@media (min-width:992px){
+html.prop .section_about-chapters.is-rail{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding:var(--sec) var(--gx);background:var(--p);color:var(--t);transition:background-color .9s var(--out),color .9s var(--out)}
+html.prop .section_about-chapters.is-rail.is-dark{background:var(--v-dd,#0c1510);color:var(--w)}
+html.prop .is-rail .about-years_aside{grid-column:1/span 5}
+html.prop .is-rail .about-years_sticky{position:sticky;top:calc(var(--nav) + var(--s5))}
+html.prop .is-rail .about-years_year{position:relative;display:grid;font-family:var(--exo);font-weight:800;font-stretch:112%;font-size:clamp(96px,10.5vw,224px);line-height:.82;letter-spacing:-.03em;color:var(--v);overflow:clip;padding:.12em 0 .08em;margin:-.12em 0 -.08em;transition:color .9s var(--out)}
+html.prop .is-rail.is-dark .about-years_year{color:var(--w)}
+html.prop .is-rail .about-years_word{grid-area:1/1;display:flex;white-space:nowrap}
+html.prop .is-rail .about-years_char{display:inline-block;will-change:transform}
+html.prop .is-rail .about-years_title{margin:var(--s3) 0 0;max-width:16ch;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500;opacity:.7}
+html.prop .is-rail .about-years_chapters{grid-column:6/span 7}
+html.prop .is-rail .chapter_component{position:relative;top:auto;min-height:0;display:block;background:none!important;color:inherit!important;box-shadow:none;border-radius:0;overflow:visible;padding:0}
+html.prop .is-rail .chapter_component+.chapter_component{margin-top:var(--sec)}
+html.prop .is-rail .chapter_inner{display:flex;flex-direction:column;padding:0!important;gap:0}
+html.prop .is-rail .chapter_image{order:-1;width:100%;margin:0 0 var(--s4)}
+html.prop .is-rail .chapter_image .image-wrapper{aspect-ratio:var(--ar,1.5);height:auto;max-height:none;border-radius:var(--rad,22px)}
+html.prop .is-rail .chapter_image img{width:100%;height:100%;object-fit:cover}
+html.prop .is-rail .chapter_text{position:static;max-width:56ch}
+html.prop .is-rail .chapter_year{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+html.prop .is-rail .chapter_component h3{margin:0;color:inherit}
+html.prop .is-rail .chapter_component p{margin:var(--s2) 0 0;color:inherit;opacity:.86}
+html.prop .is-rail .chapter_component a{color:inherit}
+html.prop .is-rail .chapter_text>a,html.prop .is-rail .chapter_text>p>a{display:inline-block;margin-top:var(--s3)}
+}
