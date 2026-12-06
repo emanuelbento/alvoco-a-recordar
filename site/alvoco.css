@@ -1370,3 +1370,4 @@ html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html
 /* números que contam: algarismos tabulares */
 html.prop .home-ascent_hud b,html.prop .walk-timer_list b,html.prop .fk_count{font-variant-numeric:tabular-nums}
 html.prop .home-ascent_hud b i{font-size:var(--fs-small);letter-spacing:0}
+@media (max-width:767px){html.prop .home-ascent_skip{margin:var(--s1) 0 0}}
