@@ -1655,3 +1655,5 @@ html.prop .dh.is-in>:last-child{translate:calc(var(--s3) * -1) 0}
 .video_play:hover .video_play-icon svg,.video_play:focus-visible .video_play-icon svg{fill:var(--v-n)}
 .video_play:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 @media (max-width:479px){.video_play{left:var(--s2);bottom:var(--s2);padding:6px 16px 6px 6px;font-size:15px}.video_play-icon{width:40px;height:40px}}
+/* a Caminhada tem o main em noite: as secções claras lá dentro voltam ao texto escuro (a legenda da fotografia estava quase invisível) */
+.background-color-night .background-color-primary .text-style-label{color:var(--t-2)}
