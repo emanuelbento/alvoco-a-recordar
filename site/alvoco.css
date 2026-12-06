@@ -1405,7 +1405,7 @@ html.prop .home-year_row.is-next .home-year_row-title{color:var(--v)}
 html.prop .home-year_row.is-next .home-year_row-date{color:var(--v);font-weight:600}
 @media (hover:hover){html.prop .home-year_row-link:hover .home-year_row-title{color:var(--v)}}
 html.prop .home-year_row-link:focus-visible{outline:2px solid var(--v);outline-offset:4px}
-@media (max-width:767px){html.prop .home-year_row-link{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--s1)}html.prop .home-year_row-month{grid-column:1/-1}html.prop .home-year_row-title{grid-column:1}html.prop .home-year_row-date{grid-column:2}}
+@media (max-width:767px){html.prop .home-year_row-link{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--s1)}html.prop .home-year_row-month{grid-column:1;grid-row:1}html.prop .home-year_row-title{grid-column:1/-1;grid-row:2}html.prop .home-year_row-date{grid-column:2;grid-row:1}}
 /* ritmo: segunda passagem */
 html.prop .home-ascent_hud>div{display:grid;gap:var(--s1)}
 html.prop .home-ascent_hud small{margin:0}
