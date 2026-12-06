@@ -34,10 +34,7 @@
     ls = store("localStorage");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const html = document.documentElement;
-  const BASE = (
-    (document.currentScript && document.currentScript.src) ||
-    ""
-  ).replace(/[^/]*$/, "");
+  const BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^/]*$/, "");
   const RMQ = matchMedia("(prefers-reduced-motion: reduce)");
   const RM = RMQ.matches;
   /* every animation is built for one motion preference: if it changes, start again with the other */
@@ -49,14 +46,7 @@
     return;
   }
 
-  gsap.registerPlugin(
-    ScrollTrigger,
-    SplitText,
-    CustomEase,
-    DrawSVGPlugin,
-    MotionPathPlugin,
-    Flip,
-  );
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin, MotionPathPlugin, Flip);
   CustomEase.create("osmo", "0.625, 0.05, 0, 1");
   CustomEase.create("out", "0.16, 1, 0.3, 1");
   CustomEase.create("io", "0.76, 0, 0.24, 1");
@@ -83,14 +73,9 @@
   const dots = (scope = document) =>
     $$(".button", scope).forEach((b) => {
       if (!b.querySelector(".button_dot"))
-        b.insertAdjacentHTML(
-          "beforeend",
-          '<span class="button_dot" aria-hidden="true"></span>',
-        );
+        b.insertAdjacentHTML("beforeend", '<span class="button_dot" aria-hidden="true"></span>');
       if (b.querySelector(".btn-tx")) return;
-      const tn = [...b.childNodes].find(
-        (n) => n.nodeType === 3 && n.textContent.trim(),
-      );
+      const tn = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
       if (!tn) return;
       const w = document.createElement("span"),
         s = document.createElement("span");
@@ -212,12 +197,7 @@
           { clipPath: "inset(0% 0% 100% 0%)" },
           { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "io" },
         )
-        .fromTo(
-          its,
-          { yPercent: 112 },
-          { yPercent: 0, stagger: 0.05, duration: 0.9, ease: "out" },
-          0.25,
-        );
+        .fromTo(its, { yPercent: 112 }, { yPercent: 0, stagger: 0.05, duration: 0.9, ease: "out" }, 0.25);
       setTimeout(() => $(".button-close", m).focus(), 60);
     };
     const hide = (fast) => {
@@ -264,24 +244,9 @@
       }
       gsap
         .timeline({ onComplete: res })
-        .fromTo(
-          pa,
-          { yPercent: 101 },
-          { yPercent: 0, duration: 0.62, ease: "io" },
-          0,
-        )
-        .fromTo(
-          pb,
-          { yPercent: 101 },
-          { yPercent: 0, duration: 0.62, ease: "io" },
-          0.1,
-        )
-        .fromTo(
-          pc,
-          { autoAlpha: 0, y: 30 },
-          { autoAlpha: 1, y: 0, duration: 0.5, ease: "out" },
-          0.34,
-        );
+        .fromTo(pa, { yPercent: 101 }, { yPercent: 0, duration: 0.62, ease: "io" }, 0)
+        .fromTo(pb, { yPercent: 101 }, { yPercent: 0, duration: 0.62, ease: "io" }, 0.1)
+        .fromTo(pc, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "out" }, 0.34);
     });
   }
   function uncover() {
@@ -395,9 +360,7 @@
           ? lenis.scrollTo(t, { offset: -96, duration: 1.3 })
           : t.scrollIntoView({ behavior: RM ? "auto" : "smooth" });
       else if (!url.hash)
-        lenis
-          ? lenis.scrollTo(0, { duration: 1.3 })
-          : scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
+        lenis ? lenis.scrollTo(0, { duration: 1.3 }) : scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
       else {
         history.replaceState({}, "", url.href);
         dispatchEvent(new HashChangeEvent("hashchange"));
@@ -411,11 +374,7 @@
     const a = e.target.closest && e.target.closest("a[href]");
     if (!a || a.target === "_blank") return;
     const u = new URL(a.getAttribute("href"), location.href);
-    if (
-      u.origin === location.origin &&
-      fileOf(u) in NAMES &&
-      u.pathname !== location.pathname
-    )
+    if (u.origin === location.origin && fileOf(u) in NAMES && u.pathname !== location.pathname)
       fetchPage(u.href).catch(() => {});
   });
   addEventListener("popstate", () => go(location.href, false));
@@ -636,9 +595,7 @@
   /* ---------- small helpers ---------- */
   const fol = FINE
     ? ensure(".rostos-library_follower", () =>
-        document.body.appendChild(
-          el("div", "rostos-library_follower", { "aria-hidden": "true" }),
-        ),
+        document.body.appendChild(el("div", "rostos-library_follower", { "aria-hidden": "true" })),
       )
     : null;
   /* o cursor ganha um círculo "Ver rosto" por cima do rato; a fotografia segue-o um pouco atrás */
@@ -654,8 +611,7 @@
         ),
       )
     : null;
-  if (dot)
-    gsap.set(dot, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 });
+  if (dot) gsap.set(dot, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 });
   function follower(list, active = () => true) {
     if (!list || !fol) return;
     const xT = gsap.quickTo(fol, "x", { duration: 0.6, ease: "power3" }),
@@ -730,9 +686,7 @@
       },
       { passive: true },
     );
-    $$("[data-img]", list).forEach((it) =>
-      on(it, "pointerenter", (e) => show(e, it)),
-    );
+    $$("[data-img]", list).forEach((it) => on(it, "pointerenter", (e) => show(e, it)));
     cleanups.push(() => {
       document.documentElement.classList.remove("is-cursor");
       gsap.killTweensOf([fol, dot]);
@@ -768,8 +722,7 @@
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#f4f1e4";
       for (const s of pts) {
-        ctx.globalAlpha =
-          0.25 + 0.75 * (0.5 + 0.5 * Math.sin((t / 1000) * s.s + s.p));
+        ctx.globalAlpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin((t / 1000) * s.s + s.p));
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, 6.283);
         ctx.fill();
@@ -879,22 +832,15 @@
           : /^[29]/.test(d)
             ? ""
             : "Confirma o número: em Portugal começa por 9 ou por 2.";
-      return d.length < 6 || d.length > 15
-        ? "Confirma o número, sem o indicativo do país."
-        : "";
+      return d.length < 6 || d.length > 15 ? "Confirma o número, sem o indicativo do país." : "";
     },
     cp: (v, f) => {
       if (!v.trim()) return "Falta o código postal.";
       const c = CPF[(f.querySelector("[name=pais]") || {}).value || "Portugal"];
       if (!c) return "";
-      return c.re.test(v.trim())
-        ? ""
-        : c.em + " o código postal é assim: " + c.ex + ".";
+      return c.re.test(v.trim()) ? "" : c.em + " o código postal é assim: " + c.ex + ".";
     },
-    nif: (v) =>
-      !v.trim() || /^\d{9}$/.test(v.replace(/\s/g, ""))
-        ? ""
-        : "O NIF tem 9 dígitos.",
+    nif: (v) => (!v.trim() || /^\d{9}$/.test(v.replace(/\s/g, "")) ? "" : "O NIF tem 9 dígitos."),
   };
   function dobCheck(fs) {
     const g = (n) => fs.querySelector(`[name=${n}]`).value.trim(),
@@ -902,8 +848,7 @@
       mo = +g("mes"),
       y = +g("ano");
     let msg = "";
-    if (!g("dia") && !g("mes") && !g("ano"))
-      msg = "Falta a data de nascimento.";
+    if (!g("dia") && !g("mes") && !g("ano")) msg = "Falta a data de nascimento.";
     else {
       const dt = new Date(y, mo - 1, d);
       if (
@@ -1140,9 +1085,7 @@
     };
     const mark = (k) => {
       at = k;
-      [...ul.children].forEach((li, n) =>
-        li.setAttribute("aria-selected", n === k),
-      );
+      [...ul.children].forEach((li, n) => li.setAttribute("aria-selected", n === k));
       if (k > -1) i.setAttribute("aria-activedescendant", id + "-" + k);
     };
     const pick = (k) => {
@@ -1166,8 +1109,7 @@
       const k0 = list.indexOf("Alvoco das Várzeas");
       if (k0 > 0) list.unshift(list.splice(k0, 1)[0]);
       list = list.slice(0, 6);
-      if (!list.length || (list.length === 1 && fold(list[0]) === q))
-        return close();
+      if (!list.length || (list.length === 1 && fold(list[0]) === q)) return close();
       ul.innerHTML = list
         .map((n, k) => {
           const f = fold(n),
@@ -1195,8 +1137,7 @@
       "focus",
       () =>
         cpLoad().then(() => {
-          if (CP && !LOCS)
-            LOCS = [...new Set(CP.n)].sort((x, y) => x.localeCompare(y, "pt"));
+          if (CP && !LOCS) LOCS = [...new Set(CP.n)].sort((x, y) => x.localeCompare(y, "pt"));
           if (document.activeElement === i) run();
         }),
       { once: true },
@@ -1262,15 +1203,10 @@
           i.addEventListener("input", () => {
             i.value = i.value.replace(/\D/g, "");
             if (i.value.length >= i.maxLength && ins[k + 1]) ins[k + 1].focus();
-            if (
-              fl.classList.contains("bad") ||
-              (k === 2 && i.value.length === 4)
-            )
-              dobCheck(fl);
+            if (fl.classList.contains("bad") || (k === 2 && i.value.length === 4)) dobCheck(fl);
           });
           i.addEventListener("keydown", (e) => {
-            if (e.key === "Backspace" && !i.value && ins[k - 1])
-              ins[k - 1].focus();
+            if (e.key === "Backspace" && !i.value && ins[k - 1]) ins[k - 1].focus();
           });
         });
         ins[2].addEventListener("blur", () => {
@@ -1282,8 +1218,7 @@
       if (!i || !i.dataset.v) return;
       i.addEventListener("blur", () => validate(fl, form));
       i.addEventListener("input", () => {
-        if (fl.classList.contains("bad") || fl.classList.contains("ok"))
-          validate(fl, form);
+        if (fl.classList.contains("bad") || fl.classList.contains("ok")) validate(fl, form);
       });
       if (i.dataset.v === "cp") {
         const loc = form.querySelector("[name=localidade]"),
@@ -1293,9 +1228,7 @@
           const c = CPF[(ps || {}).value || "Portugal"];
           i.placeholder = c ? c.ex : "";
           i.inputMode = c && c.num ? "numeric" : "text";
-          i.maxLength = c
-            ? c.ex.length + (c === CPF["Estados Unidos"] ? 5 : 0)
-            : 20;
+          i.maxLength = c ? c.ex.length + (c === CPF["Estados Unidos"] ? 5 : 0) : 20;
           if (i.value.trim()) validate(fl, form);
           if (form._syncTel) form._syncTel((ps || {}).value);
         };
@@ -1322,8 +1255,7 @@
               validate(loc.closest(".form_field"), form);
               validate(fl, form);
               if (hn)
-                hn.textContent =
-                  "Preenchemos a localidade pelo código postal. Se não for esta, corrige.";
+                hn.textContent = "Preenchemos a localidade pelo código postal. Se não for esta, corrige.";
               loc.dispatchEvent(new Event("input", { bubbles: true }));
             });
         });
@@ -1407,12 +1339,7 @@
     );
     const show = () => {
       gsap.set(bar, { display: "block" });
-      if (!RM)
-        gsap.fromTo(
-          bar,
-          { y: 24, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.8, ease: "out" },
-        );
+      if (!RM) gsap.fromTo(bar, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "out" });
     };
     const hide = () => {
       if (RM) {
@@ -1431,10 +1358,7 @@
     };
     setConsent = (v) => {
       window.ALV_CONSENT = v;
-      ls.set(
-        CK,
-        JSON.stringify({ v, d: new Date().toISOString().slice(0, 10) }),
-      );
+      ls.set(CK, JSON.stringify({ v, d: new Date().toISOString().slice(0, 10) }));
       document.dispatchEvent(new CustomEvent("alv:consent", { detail: v }));
     };
     bar.addEventListener("click", (e) => {
@@ -1447,17 +1371,13 @@
     document.addEventListener(
       "click",
       (e) => {
-        const a = e.target.closest(
-          'a[href$="#cookies-escolha"], [data-cookies-open]',
-        );
+        const a = e.target.closest('a[href$="#cookies-escolha"], [data-cookies-open]');
         if (!a) return;
         e.preventDefault();
         e.stopPropagation();
         show();
         /* focus once the bar is visible, or the browser ignores it */
-        gsap.delayedCall(0.05, () =>
-          $("[data-ck]", bar).focus({ preventScroll: true }),
-        );
+        gsap.delayedCall(0.05, () => $("[data-ck]", bar).focus({ preventScroll: true }));
       },
       true,
     );
@@ -1504,8 +1424,7 @@
       const d = draft();
       Object.entries(d).forEach(([k, v]) =>
         $$(`[name="${k}"]`, f).forEach((el) => {
-          if (el.type === "checkbox" || el.type === "radio")
-            el.checked = [].concat(v).includes(el.value);
+          if (el.type === "checkbox" || el.type === "radio") el.checked = [].concat(v).includes(el.value);
           else el.value = v;
         }),
       );
@@ -1537,27 +1456,15 @@
           ["Nome", full(), 0],
           [
             "Nascimento",
-            d.dia && d.mes && d.ano
-              ? `${d.dia.padStart(2, "0")}/${d.mes.padStart(2, "0")}/${d.ano}`
-              : "",
+            d.dia && d.mes && d.ano ? `${d.dia.padStart(2, "0")}/${d.mes.padStart(2, "0")}/${d.ano}` : "",
             0,
           ],
           ["Natural de", d.natural, 0],
           ["Email", d.email, 1],
-          [
-            "Telemóvel",
-            d.telemovel
-              ? [d.indicativo, d.telemovel].filter(Boolean).join(" ")
-              : "",
-            1,
-          ],
+          ["Telemóvel", d.telemovel ? [d.indicativo, d.telemovel].filter(Boolean).join(" ") : "", 1],
           [
             "Morada",
-            [
-              d.morada,
-              [d.cp, d.localidade].filter(Boolean).join(" "),
-              d.pais !== "Portugal" ? d.pais : "",
-            ]
+            [d.morada, [d.cp, d.localidade].filter(Boolean).join(" "), d.pais !== "Portugal" ? d.pais : ""]
               .filter(Boolean)
               .join(", "),
             1,
@@ -1594,8 +1501,7 @@
         if (!c.checked) ok = false;
       });
       if (!ok) {
-        const b =
-          $(".bad input", st) || $$("[data-must]", st).find((c) => !c.checked);
+        const b = $(".bad input", st) || $$("[data-must]", st).find((c) => !c.checked);
         if (b) {
           b.focus({ preventScroll: true });
           (b.closest(".form_field, .form_required") || b).scrollIntoView({
@@ -1663,13 +1569,10 @@
         const c = $(".drawer_done-card .member-card_number-value", done);
         if (c) {
           c.textContent = String(n).padStart(4, "0");
-          $$(".drawer_done-card .is-pending", done).forEach((x) =>
-            x.classList.remove("is-pending"),
-          );
+          $$(".drawer_done-card .is-pending", done).forEach((x) => x.classList.remove("is-pending"));
           c.classList.remove("is-pending");
         }
-        $(".drawer_done-text", done).textContent =
-          "És o sócio n.º " + n + ". O número é teu e não muda.";
+        $(".drawer_done-text", done).textContent = "És o sócio n.º " + n + ". O número é teu e não muda.";
       }
       // the same email twice keeps its number: no new record, no new email
       if (rep) {
@@ -1707,18 +1610,10 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(
           ((o) => {
-            if (o.telemovel)
-              o.telemovel = [o.indicativo, o.telemovel]
-                .filter(Boolean)
-                .join(" ");
+            if (o.telemovel) o.telemovel = [o.indicativo, o.telemovel].filter(Boolean).join(" ");
             delete o.indicativo;
             return o;
-          })(
-            Object.assign(
-              { tipo: "socio" },
-              Object.fromEntries(new FormData(f)),
-            ),
-          ),
+          })(Object.assign({ tipo: "socio" }, Object.fromEntries(new FormData(f)))),
         ),
       })
         .then((r) => r.json())
@@ -1727,8 +1622,7 @@
           finish(d, r.numero, r.repetido);
         })
         .catch((er) => {
-          lab.textContent =
-            er.message || "Não foi possível registar. Tenta de novo.";
+          lab.textContent = er.message || "Não foi possível registar. Tenta de novo.";
         })
         .finally(() => {
           next.disabled = false;
@@ -1737,11 +1631,7 @@
     });
     back.addEventListener("click", () => cur > 0 && step(cur - 1));
     f.addEventListener("keydown", (e) => {
-      if (
-        e.key === "Enter" &&
-        e.target.tagName === "INPUT" &&
-        !/checkbox|radio/.test(e.target.type)
-      ) {
+      if (e.key === "Enter" && e.target.tagName === "INPUT" && !/checkbox|radio/.test(e.target.type)) {
         e.preventDefault();
         next.click();
       }
@@ -1760,11 +1650,7 @@
       stop();
       if (!RM) {
         gsap.to(bg, { autoAlpha: 1, duration: 0.6, ease: "out" });
-        gsap.fromTo(
-          p,
-          { x: 0, xPercent: 102 },
-          { xPercent: 0, duration: 0.85, ease: "io" },
-        );
+        gsap.fromTo(p, { x: 0, xPercent: 102 }, { xPercent: 0, duration: 0.85, ease: "io" });
         gsap.from($$(".drawer_step.on > *, .drawer_side > *", dw), {
           x: 40,
           autoAlpha: 0,
@@ -1778,10 +1664,7 @@
       if (FINE)
         setTimeout(
           () =>
-            (f.hidden
-              ? $(".button-close", dw)
-              : $("input", steps[cur]) || $(".button-close", dw)
-            ).focus({
+            (f.hidden ? $(".button-close", dw) : $("input", steps[cur]) || $(".button-close", dw)).focus({
               preventScroll: true,
             }),
           500,
@@ -1866,20 +1749,7 @@
    Régua de meses (home e agenda) e a subida real ao Colcurinho.
    Ativa-se com ?proposta e desliga-se com ?atual. Sem a flag,
    nada disto corre. */
-  const MESES = [
-      "jan",
-      "fev",
-      "mar",
-      "abr",
-      "mai",
-      "jun",
-      "jul",
-      "ago",
-      "set",
-      "out",
-      "nov",
-      "dez",
-    ],
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
     DIM = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const evDay = (m, txt, dia) => {
     if (+dia) return +dia;
@@ -1990,12 +1860,7 @@
           },
           0,
         )
-        .fromTo(
-          pc,
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: 0.45, ease: "out" },
-          0.3,
-        );
+        .fromTo(pc, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "out" }, 0.3);
     });
   }
   function propUncover() {
@@ -2082,11 +1947,7 @@
       const a = trk[i - 1],
         b = trk[i],
         k = b[3] > a[3] ? (d - a[3]) / (b[3] - a[3]) : 0;
-      return [
-        a[0] + (b[0] - a[0]) * k,
-        a[1] + (b[1] - a[1]) * k,
-        a[2] + (b[2] - a[2]) * k,
-      ];
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     };
     const label = (i) => {
       const f = spots[i],
@@ -2121,10 +1982,7 @@
         ex = Math.max(ex, p[0]);
         ey = Math.max(ey, p[1]);
       });
-      const k = Math.min(
-          (W * 0.72) / ((ex - bx) * D.w),
-          (H * 0.74) / ((ey - by) * D.h),
-        ),
+      const k = Math.min((W * 0.72) / ((ex - bx) * D.w), (H * 0.74) / ((ey - by) * D.h)),
         fw = D.w * k,
         fh = D.h * k;
       fit = {
@@ -2148,8 +2006,7 @@
               b = Z[j * N + i + 1],
               cc = Z[(j + 1) * N + i + 1],
               d = Z[(j + 1) * N + i];
-            const k =
-              (a > lv) | ((b > lv) << 1) | ((cc > lv) << 2) | ((d > lv) << 3);
+            const k = (a > lv) | ((b > lv) << 1) | ((cc > lv) << 2) | ((d > lv) << 3);
             if (k === 0 || k === 15) continue;
             const e = [
               [i + (lv - a) / (b - a), j],
@@ -2191,14 +2048,7 @@
       /* a luz não chega às margens: o mapa apaga-se para fora do caminho */
       const cx = xy((bx + ex) / 2, (by + ey) / 2),
         rad = Math.max((ex - bx) * fit.w, (ey - by) * fit.h) * 0.7 + 60 * dpr;
-      const vg = c.createRadialGradient(
-        cx[0],
-        cx[1],
-        rad * 0.35,
-        cx[0],
-        cx[1],
-        rad * 1.25,
-      );
+      const vg = c.createRadialGradient(cx[0], cx[1], rad * 0.35, cx[0], cx[1], rad * 1.25);
       vg.addColorStop(0, "#000");
       vg.addColorStop(1, "rgba(0,0,0,0)");
       c.globalCompositeOperation = "destination-in";
@@ -2273,11 +2123,7 @@
         const gl = c.createRadialGradient(z[0], z[1], 0, z[0], z[1], rr * 6);
         gl.addColorStop(
           0,
-          on
-            ? "rgba(255,226,166,.55)"
-            : near
-              ? "rgba(255,226,166,.22)"
-              : "rgba(207,217,203,.12)",
+          on ? "rgba(255,226,166,.55)" : near ? "rgba(255,226,166,.22)" : "rgba(207,217,203,.12)",
         );
         gl.addColorStop(1, "rgba(255,226,166,0)");
         c.fillStyle = gl;
@@ -2293,13 +2139,9 @@
       if (act >= 0) {
         const p = ptAt(spots[act]),
           z = xy(p[0], p[1]);
-        cap.style.transform =
-          "translate(" + (z[0] / dpr + 18) + "px," + (z[1] / dpr - 10) + "px)";
+        cap.style.transform = "translate(" + (z[0] / dpr + 18) + "px," + (z[1] / dpr - 10) + "px)";
       }
-      if (
-        open &&
-        (Math.abs(tgt - lit) > 0.0005 || rev < 1 || (act >= 0 && !RM))
-      )
+      if (open && (Math.abs(tgt - lit) > 0.0005 || rev < 1 || (act >= 0 && !RM)))
         raf = requestAnimationFrame(draw);
       else raf = 0;
     }
@@ -2335,14 +2177,9 @@
               L = trk[trk.length - 1][3];
               const bin = atob(j.z);
               Z = new Uint16Array(N * N);
-              for (let i = 0; i < N * N; i++)
-                Z[i] = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+              for (let i = 0; i < N * N; i++) Z[i] = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
             });
-    $(".nav_burger").addEventListener(
-      "pointerenter",
-      () => load().catch(() => {}),
-      { once: true },
-    );
+    $(".nav_burger").addEventListener("pointerenter", () => load().catch(() => {}), { once: true });
     $(".nav_burger").addEventListener("click", () => {
       open = true;
       lit = 0;
@@ -2352,11 +2189,7 @@
           if (!open) return;
           if (
             !cont ||
-            cv.width !==
-              Math.round(
-                box.getBoundingClientRect().width *
-                  Math.min(devicePixelRatio || 1, 2),
-              )
+            cv.width !== Math.round(box.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2))
           )
             if (!build()) return;
           pick(current());
@@ -2397,11 +2230,7 @@
         .map((p) => p.textContent.trim())
         .filter(Boolean),
       sig = ps.length > 1 && ps[ps.length - 1].length < 40 ? ps.pop() : "";
-    const esc = (t) =>
-      t.replace(
-        /[&<>]/g,
-        (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
-      );
+    const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     const s = document.createElement("section");
     s.className = "section_memory-sky";
     s.setAttribute("aria-label", "Em memória de " + name);
@@ -2421,9 +2250,7 @@
           (p, i) =>
             '<div class="memory-sky_beat padding-global"><p>' +
             esc(p) +
-            (sig && i === ps.length - 1
-              ? "<small>Alvôco a Recordar</small>"
-              : "") +
+            (sig && i === ps.length - 1 ? "<small>Alvôco a Recordar</small>" : "") +
             "</p></div>",
         )
         .join("") +
@@ -2597,9 +2424,7 @@
       if (RM) return;
       const a =
         e.target.closest &&
-        e.target.closest(
-          ".rostos-library_card, .home-rostos_card, .rosto-next_component, .home-index_link",
-        );
+        e.target.closest(".rostos-library_card, .home-rostos_card, .rosto-next_component, .home-index_link");
       if (!a) return;
       const im =
         a.matches(".home-index_link, .rostos-library_card") &&
@@ -2614,8 +2439,7 @@
       fx = {
         src: im.currentSrc || im.src,
         r,
-        rad: getComputedStyle(im.closest('[class*="image"]') || im)
-          .borderRadius,
+        rad: getComputedStyle(im.closest('[class*="image"]') || im).borderRadius,
       };
     },
     true,
@@ -2692,18 +2516,7 @@
         x: cr.left + cr.width / 2 - (r.left + r.width / 2),
         y: cr.top + cr.height / 2 - (r.top + r.height / 2),
         force3D: true,
-        clipPath:
-          "inset(" +
-          iy +
-          "px " +
-          ix +
-          "px " +
-          iy +
-          "px " +
-          ix +
-          "px round " +
-          r0 / k +
-          "px)",
+        clipPath: "inset(" + iy + "px " + ix + "px " + iy + "px " + ix + "px round " + r0 / k + "px)",
       });
       gsap
         .timeline({ onComplete: end })
@@ -2749,9 +2562,7 @@
   }
 
   /* ---------- proposta: retrato e legenda, como na parede de um museu ---------- */
-  const MEMORIA = [
-    "jose-lobo",
-  ]; /* protótipo: no Webflow passa a ler o campo em-memoria */
+  const MEMORIA = ["jose-lobo"]; /* protótipo: no Webflow passa a ler o campo em-memoria */
   function rostoFrame(m, slug, n, idade, credit, ld) {
     const top = $(".rosto-hero_component", m),
       h = $(".rosto_header", m),
@@ -2760,9 +2571,7 @@
     top.classList.add("is-frame");
     if (body) body.classList.add("is-read");
     /* a série é do Emanuel Bento e isso já se diz no fim da página: só se nomeia quem fotografou quando é outra pessoa */
-    const foto = /Emanuel Bento/i.test(credit)
-      ? ""
-      : credit.replace(/^Fotografia de\s+/i, "");
+    const foto = /Emanuel Bento/i.test(credit) ? "" : credit.replace(/^Fotografia de\s+/i, "");
     const rows = [
       ["Idade", idade ? idade + ", à data do registo" : ""],
       ["Fotografia", foto],
@@ -2774,9 +2583,7 @@
         ? '<p class="rosto_memory"><span class="rosto_memory-dot" aria-hidden="true"></span>Em memória</p>'
         : "") +
       '<dl class="rosto_facts">' +
-      rows
-        .map((r) => "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>")
-        .join("") +
+      rows.map((r) => "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("") +
       "</dl>";
     h.append(side);
     /* o texto de abertura lê-se calmo: entra inteiro, sem palavra a palavra */
@@ -2784,12 +2591,7 @@
     const im = $(".rosto_image-wrap img", top);
     /* quem chega pelo retrato já teve a entrada (a moldura que cresce): sem zoom por cima, senão a imagem salta no fim */
     if (!RM && im) {
-      if (!(fx && fx.el))
-        gsap.fromTo(
-          im,
-          { scale: 1.08 },
-          { scale: 1, duration: 1.8, ease: "out" },
-        );
+      if (!(fx && fx.el)) gsap.fromTo(im, { scale: 1.08 }, { scale: 1, duration: 1.8, ease: "out" });
       gsap.to(im, {
         yPercent: 10,
         ease: "none",
@@ -2860,9 +2662,7 @@
               '<article class="cal_event">' +
               (it.dia
                 ? '<b class="cal_day">' + it.dia + "</b>"
-                : '<span class="cal_when">' +
-                  (it.quando || "Dia a anunciar") +
-                  "</span>") +
+                : '<span class="cal_when">' + (it.quando || "Dia a anunciar") + "</span>") +
               '<h4 class="cal_title">' +
               it.title +
               "</h4>" +
@@ -3023,12 +2823,7 @@
         const sp = SplitText.create(y, { type: "lines", mask: "lines" });
         sps.push(sp);
         gsap.set(sp.lines, { yPercent: 110 });
-        when(
-          c,
-          () =>
-            gsap.to(sp.lines, { yPercent: 0, duration: 1.1, ease: "expo.out" }),
-          "top 70%",
-        );
+        when(c, () => gsap.to(sp.lines, { yPercent: 0, duration: 1.1, ease: "expo.out" }), "top 70%");
       });
       return () => sps.forEach((sp) => sp.revert());
     };
@@ -3044,9 +2839,7 @@
       aside.className = "about-years_aside";
       aside.innerHTML =
         '<div class="about-years_sticky"><p class="about-years_year" aria-hidden="true"><span></span></p><nav class="about-years_nav" aria-label="Anos da história"><ol>' +
-        years
-          .map((y, i) => '<li><a href="#' + chs[i].id + '">' + y + "</a></li>")
-          .join("") +
+        years.map((y, i) => '<li><a href="#' + chs[i].id + '">' + y + "</a></li>").join("") +
         "</ol></nav></div>";
       const col = document.createElement("div");
       col.className = "about-years_chapters";
@@ -3062,10 +2855,7 @@
           if (im.naturalWidth)
             w.style.setProperty(
               "--ar",
-              Math.min(
-                2.35,
-                Math.max(1.25, im.naturalWidth / im.naturalHeight),
-              ).toFixed(3),
+              Math.min(2.35, Math.max(1.25, im.naturalWidth / im.naturalHeight)).toFixed(3),
             );
         };
         ar();
@@ -3084,11 +2874,8 @@
       links.forEach((a, i) =>
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          const y =
-            chs[i].getBoundingClientRect().top + scrollY - innerHeight * 0.3;
-          lenis
-            ? lenis.scrollTo(y, { duration: 1.4 })
-            : scrollTo({ top: y, behavior: "smooth" });
+          const y = chs[i].getBoundingClientRect().top + scrollY - innerHeight * 0.3;
+          lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: "smooth" });
         }),
       );
       /* o ano troca inteiro: o anterior sai, só depois entra o novo. Nunca há dois anos ao mesmo tempo */
@@ -3099,9 +2886,7 @@
         cur = i;
         links.forEach((a, k) => {
           a.classList.toggle("is-current", k === i);
-          k === i
-            ? a.setAttribute("aria-current", "step")
-            : a.removeAttribute("aria-current");
+          k === i ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current");
         });
         if (RM || !big.textContent) {
           big.textContent = years[i];
@@ -3208,10 +2993,7 @@
     if (!ls_) return;
     const pill =
       $(".nav_pill", ls_) ||
-      ls_.insertBefore(
-        el("span", "nav_pill", { "aria-hidden": "true" }),
-        ls_.firstChild,
-      );
+      ls_.insertBefore(el("span", "nav_pill", { "aria-hidden": "true" }), ls_.firstChild);
     const links = $$(".nav_link", ls_);
     const to = (a) => {
       if (!a) {
@@ -3249,10 +3031,7 @@
           d = y - ly;
         ly = y;
         if (Math.abs(d) < 4) return;
-        const hid =
-          d > 0 &&
-          y > innerHeight * 0.6 &&
-          !document.body.classList.contains("lock");
+        const hid = d > 0 && y > innerHeight * 0.6 && !document.body.classList.contains("lock");
         if (hid && !nav.classList.contains("is-hidden")) pillTo();
         nav.classList.toggle("is-hidden", hid);
       },
@@ -3260,9 +3039,7 @@
     );
   }
   function propPrep(m) {
-    $$(".picture_figure[data-r]", m).forEach((f) =>
-      f.removeAttribute("data-r"),
-    );
+    $$(".picture_figure[data-r]", m).forEach((f) => f.removeAttribute("data-r"));
     nav.classList.remove("is-hidden");
   }
   function propAfter(m) {
@@ -3272,9 +3049,7 @@
       const fig = $(".picture_figure", sec),
         im = $(".picture_image", sec);
       if (!fig || RM || sec.hidden) return;
-      const hero =
-        sec.previousElementSibling &&
-        sec.previousElementSibling.matches(".section_home-hero");
+      const hero = sec.previousElementSibling && sec.previousElementSibling.matches(".section_home-hero");
       const box = () => {
         const W = innerWidth,
           gx = Math.max(20, Math.min(56, W * 0.034)),
@@ -3304,29 +3079,15 @@
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: sec,
-            start: () =>
-              Math.max(
-                0,
-                sec.getBoundingClientRect().top + scrollY - innerHeight,
-              ),
+            start: () => Math.max(0, sec.getBoundingClientRect().top + scrollY - innerHeight),
             end: "top top",
             scrub: 0.6,
             invalidateOnRefresh: true,
           },
         })
-        .fromTo(
-          fig,
-          { clipPath: () => clip(box()) },
-          { clipPath: "inset(0% 0px 0% 0px round 0px)" },
-          0,
-        )
+        .fromTo(fig, { clipPath: () => clip(box()) }, { clipPath: "inset(0% 0px 0% 0px round 0px)" }, 0)
         .fromTo(im, { scale: 1.3 }, { scale: 1 }, 0)
-        .fromTo(
-          $(".picture_caption", sec),
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.3 },
-          0.7,
-        );
+        .fromTo($(".picture_caption", sec), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7);
     });
     /* listas: o fundo entra pelo lado de onde vem o rato */
     if (FINE)
@@ -3334,10 +3095,7 @@
         li.classList.add("dh");
         const side = (e) => {
           const r = li.getBoundingClientRect();
-          li.style.setProperty(
-            "--o",
-            e.clientY < r.top + r.height / 2 ? "0%" : "100%",
-          );
+          li.style.setProperty("--o", e.clientY < r.top + r.height / 2 ? "0%" : "100%");
         };
         on(li, "pointerenter", (e) => {
           side(e);
@@ -3385,9 +3143,7 @@
     (threeP = (
       window.THREE
         ? Promise.resolve()
-        : loadScript(
-            "https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js",
-          )
+        : loadScript("https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js")
     ).catch(() => {
       threeP = null;
     }));
@@ -3397,9 +3153,7 @@
   const ascLoad = () =>
     ascP ||
     (ascP = Promise.all([
-      three().then(() =>
-        window.AlvAscent ? null : loadScript(BASE + "ascent.js"),
-      ),
+      three().then(() => (window.AlvAscent ? null : loadScript(BASE + "ascent.js"))),
       fetch(BASE + "alvoco-terreno.json").then((r) => r.json()),
     ])
       .then((r) => r[1])
@@ -3424,9 +3178,7 @@
       dead = false,
       last = -1;
     const fmt = (mm) =>
-      String(Math.floor(mm / 60)).padStart(2, "0") +
-      "h" +
-      String(Math.floor(mm % 60)).padStart(2, "0");
+      String(Math.floor(mm / 60)).padStart(2, "0") + "h" + String(Math.floor(mm % 60)).padStart(2, "0");
     const show = (el, a) => {
       el.style.opacity = a;
       el.style.visibility = a > 0.01 ? "visible" : "hidden";
@@ -3457,9 +3209,7 @@
     on($(".home-ascent_skip", s), "click", (e) => {
       e.preventDefault();
       const y = s.offsetTop + s.offsetHeight - innerHeight;
-      lenis
-        ? lenis.scrollTo(y, { duration: 2.4 })
-        : scrollTo({ top: y, behavior: "smooth" });
+      lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y, behavior: "smooth" });
     });
     if (RM) {
       s.classList.add("is-rm");
@@ -3476,35 +3226,19 @@
       });
     upd(RM ? 1 : 0);
     if (!RM) {
-      gsap.set(
-        [
-          $(".home-ascent_title", s),
-          $(".home-ascent_eyebrow", s),
-          $(".home-ascent_hint", s),
-          hud,
-        ],
-        {
-          autoAlpha: 0,
-          y: 30,
-        },
-      );
+      gsap.set([$(".home-ascent_title", s), $(".home-ascent_eyebrow", s), $(".home-ascent_hint", s), hud], {
+        autoAlpha: 0,
+        y: 30,
+      });
       gate.then(() =>
-        gsap.to(
-          [
-            $(".home-ascent_eyebrow", s),
-            $(".home-ascent_title", s),
-            $(".home-ascent_hint", s),
-            hud,
-          ],
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 1.4,
-            ease: "expo.out",
-            stagger: 0.12,
-            delay: 0.3,
-          },
-        ),
+        gsap.to([$(".home-ascent_eyebrow", s), $(".home-ascent_title", s), $(".home-ascent_hint", s), hud], {
+          autoAlpha: 1,
+          y: 0,
+          duration: 1.4,
+          ease: "expo.out",
+          stagger: 0.12,
+          delay: 0.3,
+        }),
       );
     }
     cleanups.push(() => {
@@ -3518,12 +3252,7 @@
         if (api) {
           s.classList.add("is-webgl");
           last = -1;
-          upd(
-            RM
-              ? 1
-              : ScrollTrigger.getAll().find((x) => x.trigger === s)?.progress ||
-                  0,
-          );
+          upd(RM ? 1 : ScrollTrigger.getAll().find((x) => x.trigger === s)?.progress || 0);
         }
       })
       .catch(() => {});
@@ -3534,8 +3263,7 @@
       const mk = $("#alv-mark"),
         wd = $("#alv-word");
       if (mk && wd) {
-        $(".loader_line").innerHTML = $(".loader_solid").innerHTML =
-          mk.innerHTML;
+        $(".loader_line").innerHTML = $(".loader_solid").innerHTML = mk.innerHTML;
         $(".loader_word").innerHTML = wd.innerHTML;
       }
     }
@@ -3567,24 +3295,12 @@
     gsap.set(lines, { drawSVG: "0%" });
     gsap.set(word, { y: 16 });
     const tl = gsap.timeline();
-    tl.to(
-      lines,
-      { drawSVG: "100%", duration: 2, ease: "power2.inOut", stagger: 0.05 },
-      0.2,
-    )
+    tl.to(lines, { drawSVG: "100%", duration: 2, ease: "power2.inOut", stagger: 0.05 }, 0.2)
       .to(c, { v: 62, duration: 1.8, ease: "power2.inOut", onUpdate: od }, 0.2)
       .to(rect, { attr: { y: -3 }, duration: 1.5, ease: "io" }, 1.35)
-      .to(
-        c,
-        { v: 100, duration: 1.3, ease: "power3.inOut", onUpdate: od },
-        2.05,
-      )
+      .to(c, { v: 100, duration: 1.3, ease: "power3.inOut", onUpdate: od }, 2.05)
       .to(lines, { autoAlpha: 0, duration: 0.5 }, 2.7)
-      .to(
-        word,
-        { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.028, ease: "out" },
-        2.55,
-      )
+      .to(word, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.028, ease: "out" }, 2.55)
       .addPause(3.75, () => {
         Promise.race([ready, wait(2500)]).then(() => tl.play());
       })
@@ -3663,11 +3379,7 @@
     const nav = $(".legal_nav", m);
     if (!nav) return;
     const links = $$('a[href^="#"]', nav),
-      secs = links.map((a) =>
-        document.getElementById(
-          decodeURIComponent(a.getAttribute("href").slice(1)),
-        ),
-      );
+      secs = links.map((a) => document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))));
     const set = (k) =>
       links.forEach((a, i) => {
         const cur = i === k;
@@ -3708,14 +3420,11 @@
         if (!im.alt) im.alt = "Retrato de " + n;
       }
       ae.classList.remove("w-dyn-bind-empty");
-      ae.textContent =
-        age ||
-        (c.dataset.escrito ? "Alvoco das Várzeas" : "Registo por escrever");
+      ae.textContent = age || (c.dataset.escrito ? "Alvoco das Várzeas" : "Registo por escrever");
     });
     $(".rostos-library_count", m).textContent = recs.length + " rostos";
     const btns = $$(".rostos-library_toggle button", m),
-      mark = (v) =>
-        btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+      mark = (v) => btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
     const set = (v, anim) => {
       mark(v);
       const list = v === "list";
@@ -3765,9 +3474,7 @@
   }
   function rosto(m) {
     rostoProp(m);
-    const slug = decodeURIComponent(
-      location.pathname.replace(/\/+$/, "").split("/").pop(),
-    );
+    const slug = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop());
     const n = $(".rosto_title", m).textContent.trim(),
       f = first(n);
     document.title = n + ", Rostos Alvocenses";
@@ -3792,19 +3499,10 @@
         '? Uma alcunha, um ofício, uma casa, uma tarde que ficou. Conta-nos e ajudas a completar este registo.</p><p><a class="button is-outline" href="/contactos#memoria">Contar uma memória</a></p>';
     }
     if (!q.textContent.trim()) q.remove();
-    rostoFrame(
-      m,
-      slug,
-      n,
-      $(".rosto_header", m).dataset.idade,
-      cr.textContent.trim(),
-      ld,
-    );
+    rostoFrame(m, slug, n, $(".rosto_header", m).dataset.idade, cr.textContent.trim(), ld);
     /* the collection list holds every face: only the one after this page stays */
     const its = $$(".rosto-next_item", m),
-      at = its.findIndex(
-        (x) => $(".rosto-next_component", x).dataset.slug === slug,
-      ),
+      at = its.findIndex((x) => $(".rosto-next_component", x).dataset.slug === slug),
       nx = its[(at + 1) % its.length];
     its.forEach((x) => {
       if (x !== nx) x.remove();
@@ -3834,8 +3532,7 @@
   /* ---------- vídeo: a fotografia fica como capa e o leitor da Bunny só carrega quando alguém carrega em "Ver o vídeo" ----------
    No Webflow: na figura, atributo data-video="ID-DA-BIBLIOTECA/ID-DO-VIDEO" (Bunny Stream, separador Embed).
    Opcionais: data-video-titulo (nome lido por leitores de ecrã) e data-video-duracao (ex. 3:12). Sem um ID válido, a figura fica só fotografia. */
-  const VID =
-    /^(\d+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+  const VID = /^(\d+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
   function filme(m) {
     $$("[data-video]", m).forEach((fig) => {
       const v = (fig.dataset.video || "").trim().match(VID);
@@ -3943,9 +3640,7 @@
       const p = S.t,
         mm = Math.min(360, 120 + p * 250);
       clk.textContent =
-        String(Math.floor(mm / 60)).padStart(2, "0") +
-        ":" +
-        String(Math.floor(mm % 60)).padStart(2, "0");
+        String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(Math.floor(mm % 60)).padStart(2, "0");
       const d = gsap.utils.clamp(0, 1, (p - 0.02) / 0.9);
       km.textContent = (d * 9).toFixed(1).replace(".", ",");
       gsap.set(bar, { scaleX: d });
@@ -3979,27 +3674,11 @@
       put();
       tl.to(o, { D: 1 + (n - 1) * gap, duration: 0.8, onUpdate: put }, 0.02);
     }
-    tl.to(
-      q(".walk-scene_sky .walk-scene_sky-1"),
-      { autoAlpha: 1, duration: 0.2 },
-      0.3,
-    )
-      .to(
-        q(".walk-scene_sky .walk-scene_sky-2"),
-        { autoAlpha: 1, duration: 0.22 },
-        0.52,
-      )
-      .to(
-        q(".walk-scene_sky .walk-scene_sky-3"),
-        { autoAlpha: 1, duration: 0.14 },
-        0.84,
-      )
+    tl.to(q(".walk-scene_sky .walk-scene_sky-1"), { autoAlpha: 1, duration: 0.2 }, 0.3)
+      .to(q(".walk-scene_sky .walk-scene_sky-2"), { autoAlpha: 1, duration: 0.22 }, 0.52)
+      .to(q(".walk-scene_sky .walk-scene_sky-3"), { autoAlpha: 1, duration: 0.14 }, 0.84)
       .to(q(".walk-scene_stars"), { autoAlpha: 0, duration: 0.3 }, 0.4)
-      .to(
-        q(".walk-scene_moon"),
-        { y: "42vh", autoAlpha: 0, duration: 0.5 },
-        0.2,
-      )
+      .to(q(".walk-scene_moon"), { y: "42vh", autoAlpha: 0, duration: 0.5 }, 0.2)
       .to(q(".walk-scene_lights"), { autoAlpha: 0, duration: 0.2 }, 0.55)
       .to(q(".walk-scene_lamps"), { autoAlpha: 0, duration: 0.08 }, 0.92);
     [
@@ -4014,19 +3693,11 @@
         .to(q(id), { attr: { fill: a }, duration: 0.3 }, 0.5)
         .to(q(id), { attr: { fill: b }, duration: 0.15 }, 0.85),
     );
-    tl.to(
-      q(".walk-scene_fog"),
-      { autoAlpha: 0.85, duration: 0.2, stagger: 0.05 },
-      0.68,
-    )
+    tl.to(q(".walk-scene_fog"), { autoAlpha: 0.85, duration: 0.2, stagger: 0.05 }, 0.68)
       .to(q(".walk-scene_fog"), { xPercent: 5, duration: 0.32 }, 0.68)
       .to(sun, { autoAlpha: 1, duration: 0.1 }, 0.7)
       .to(sunP, { p: 1, duration: 0.24, onUpdate: () => placeSun(sunP.p) }, 0.7)
-      .to(
-        q(".walk-scene_captions"),
-        { color: "#14201a", duration: 0.04 },
-        0.835,
-      );
+      .to(q(".walk-scene_captions"), { color: "#14201a", duration: 0.04 }, 0.835);
     caps.forEach((c, i) => {
       if (!i) tl.set(c, { autoAlpha: 1 }, 0);
       else
@@ -4036,17 +3707,14 @@
           { autoAlpha: 1, y: 0, duration: 0.05 },
           [0, 0.26, 0.5, 0.76][i],
         );
-      if (i < caps.length - 1)
-        tl.to(c, { autoAlpha: 0, y: -28, duration: 0.05 }, [0.2, 0.44, 0.7][i]);
+      if (i < caps.length - 1) tl.to(c, { autoAlpha: 0, y: -28, duration: 0.05 }, [0.2, 0.44, 0.7][i]);
     });
     placeSun(0);
     cleanups.push(() => tl.kill());
     if (RM) {
       tl.progress(1);
       upd();
-      caps.forEach((c) =>
-        gsap.set(c, { autoAlpha: 1, y: 0, position: "relative" }),
-      );
+      caps.forEach((c) => gsap.set(c, { autoAlpha: 1, y: 0, position: "relative" }));
     } else
       ScrollTrigger.create({
         trigger: sc,
@@ -4068,10 +3736,7 @@
     // only what is still to come: this year's remaining dates first, then next year's
     const mth = (i) => +i.dataset.mes - 1,
       all = $$(".agenda_item", m),
-      ord = [
-        ...all.filter((i) => mth(i) > mo),
-        ...all.filter((i) => mth(i) <= mo),
-      ];
+      ord = [...all.filter((i) => mth(i) > mo), ...all.filter((i) => mth(i) <= mo)];
     ord.forEach((i) => {
       const y = mth(i) > mo ? yr : yr + 1,
         sp = $(".agenda_date-label", i),
@@ -4079,29 +3744,20 @@
       i.dataset.y = y;
       sp.textContent = sp.textContent.replace(/ de \d{4}$/, "") + " de " + y;
       ls.appendChild(i);
-      if (a)
-        a.dataset.pagina
-          ? a.setAttribute("href", a.dataset.pagina)
-          : a.remove();
+      if (a) a.dataset.pagina ? a.setAttribute("href", a.dataset.pagina) : a.remove();
     });
     const nx = ord[0];
     nx.classList.add("nx");
     let left = "Data a anunciar";
     if (nx.dataset.dia) {
-      const d = Math.ceil(
-        (new Date(+nx.dataset.y, mth(nx), +nx.dataset.dia) - now) / 864e5,
-      );
-      left =
-        d > 1 ? "Faltam " + d + " dias" : d === 1 ? "Falta 1 dia" : "É hoje";
+      const d = Math.ceil((new Date(+nx.dataset.y, mth(nx), +nx.dataset.dia) - now) / 864e5);
+      left = d > 1 ? "Faltam " + d + " dias" : d === 1 ? "Falta 1 dia" : "É hoje";
     }
     $(".agenda-next_title", m).textContent = $("h3", nx).textContent;
-    $(".agenda-next_date", m).textContent =
-      $(".agenda_date-label", nx).textContent + ". " + left + ".";
+    $(".agenda-next_date", m).textContent = $(".agenda_date-label", nx).textContent + ". " + left + ".";
     const lit = (p) => {
       const h = lw.offsetHeight;
-      ord.forEach((i, k) =>
-        i.classList.toggle("on", !k || i.offsetTop + 14 <= p * h),
-      );
+      ord.forEach((i, k) => i.classList.toggle("on", !k || i.offsetTop + 14 <= p * h));
     };
     const sync = () => {};
     if (RM) {
@@ -4203,12 +3859,8 @@
       const fit = () => {
         const k = (svg && svg.getScreenCTM() && svg.getScreenCTM().a) || 1;
         $$("text, tspan", svg).forEach((t) => {
-          t.style.fontSize =
-            (t.classList.contains("contact-map_name") ? 17 : 15) / k + "px";
-          if (
-            t.tagName.toLowerCase() === "tspan" &&
-            !t.classList.contains("contact-map_wrap")
-          )
+          t.style.fontSize = (t.classList.contains("contact-map_name") ? 17 : 15) / k + "px";
+          if (t.tagName.toLowerCase() === "tspan" && !t.classList.contains("contact-map_wrap"))
             t.setAttribute("dy", "1.3em");
         });
         wrapName(k);
@@ -4240,31 +3892,16 @@
     if (mp && !RM) {
       const outl = $(".contact-map_outline", mp),
         ls_ = $$(".contact-map_route", mp),
-        cs = $$(
-          ".contact-map_city circle, .contact-map_city text, .contact-map_name, .contact-map_pin",
-          mp,
-        );
+        cs = $$(".contact-map_city circle, .contact-map_city text, .contact-map_name, .contact-map_pin", mp);
       gsap.set(outl, { drawSVG: "0%" });
       gsap.set(ls_, { drawSVG: "0%" });
       gsap.set(cs, { autoAlpha: 0 });
       when(mp, () =>
         gsap
           .timeline()
-          .to(
-            outl,
-            { drawSVG: "100%", duration: 2.2, ease: "power2.inOut" },
-            0.2,
-          )
-          .to(
-            $$(".contact-map_pin, .contact-map_name", mp),
-            { autoAlpha: 1, duration: 0.8 },
-            1.3,
-          )
-          .to(
-            ls_,
-            { drawSVG: "100%", duration: 1, stagger: 0.12, ease: "power2.out" },
-            1.6,
-          )
+          .to(outl, { drawSVG: "100%", duration: 2.2, ease: "power2.inOut" }, 0.2)
+          .to($$(".contact-map_pin, .contact-map_name", mp), { autoAlpha: 1, duration: 0.8 }, 1.3)
+          .to(ls_, { drawSVG: "100%", duration: 1, stagger: 0.12, ease: "power2.out" }, 1.6)
           .to(
             $$(".contact-map_city circle, .contact-map_city text", mp),
             { autoAlpha: 1, duration: 0.6, stagger: 0.06 },
@@ -4308,9 +3945,7 @@
       propAfter(m);
       legalSpy(m);
       filme(m);
-      ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[
-        page
-      ]?.(m);
+      ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
       reveal(m);
       navInit(m.dataset.tema || "");
       footer();
@@ -4330,9 +3965,7 @@
     return ready;
   }
   const boot = () => {
-    $$('svg[viewBox="0 0 268 298"]').forEach((s) =>
-      s.setAttribute("viewBox", "0 0 292 298"),
-    );
+    $$('svg[viewBox="0 0 268 298"]').forEach((s) => s.setAttribute("viewBox", "0 0 292 298"));
     {
       const lr = $(".loader_rect");
       lr && lr.setAttribute("width", 300);
