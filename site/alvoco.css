@@ -1672,3 +1672,5 @@ html.prop .walk-scene_clock{font-size:44px;line-height:.82}
 html.prop .walk-scene_km{font-size:24px;padding-bottom:2px}
 html.prop .walk-scene_km small{margin-top:4px}
 }
+/* Em memória em telemóvel: o nome sobe para logo abaixo da estrela; ancorado em baixo ficava debaixo da barra do Safari */
+@media (max-width:767px){html.prop .memory-sky_intro{bottom:auto;top:calc(50svh + var(--s5))}}
