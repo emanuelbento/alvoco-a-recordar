@@ -1690,3 +1690,15 @@ html.is-cursor,html.is-cursor *{cursor:none!important}
 .video_consent-yes:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 .video_consent a{color:var(--w);font:500 15px/1 var(--sans);text-underline-offset:3px}
 @media (max-width:479px){.video_consent{left:var(--s2);right:var(--s2);bottom:var(--s2);max-width:none;padding:var(--s2)}}
+
+/* =========================================================
+   Tracking da Exo (6 dez., pedido do Emanuel): os títulos estavam apertados demais.
+   Em minúsculas a Exo ExtraBold já é compacta; a -0,055em as letras tocavam-se (ç, ã, la).
+   Escala nova, ainda mais apertada quanto maior, mas com as letras a respirar.
+   Os títulos que tinham valor próprio passam a usar a escala.
+   ========================================================= */
+:root{--ls-display:-.03em;--ls-h1:-.025em;--ls-h2:-.02em;--ls-h3:-.015em;--ls-h4:-.01em;--ls-lead:-.005em}
+html.prop .footer_title,html.prop .rosto-next_title,html.prop .transition_name,html.prop .chapter_year{letter-spacing:var(--ls-display)}
+html.prop .agenda-next_title,html.prop .agenda_item h3,html.prop .chapter_component .chapter_quote,html.prop .rosto_quote,html.prop .memory-quote_component .text-size-xlarge,html.prop .is-rail .about-years_year{letter-spacing:var(--ls-h2)}
+html.prop .home-memory_name,html.prop .cookie_title{letter-spacing:var(--ls-h4)}
+html.prop .home-night_clock,html.prop .walk-scene_clock,html.prop .walk-countdown_component b,html.prop .walk-timer_list b{letter-spacing:-.03em}

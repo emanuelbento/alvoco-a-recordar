@@ -382,10 +382,10 @@ function dropzone(scope){
   dz.addEventListener('drop', e => show(e.dataTransfer.files)); inp.addEventListener('change', () => show(inp.files));
 }
 
-/* ---------- cookies: duas escolhas com o mesmo peso. A escolha fica em window.ALV_CONSENT; só 'aceitar' deixa entrar conteúdos de fora.
-   Escolhas antigas ('recusar') continuam a valer como essenciais. ---------- */
+/* ---------- cookies: Recusar e Aceitar, com o mesmo peso. A escolha fica em window.ALV_CONSENT; só 'aceitar' deixa entrar conteúdos de fora.
+   Recusar mantém só o essencial (que não precisa de consentimento). Escolhas antigas ('essenciais') valem como recusar. ---------- */
 const CK = 'alv-cookies';
-/* consentimento: "aceitar" deixa carregar conteúdos de fora (vídeo da Bunny); "essenciais" não. O site em si não usa cookies de estatística nem de publicidade */
+/* consentimento: "aceitar" deixa carregar conteúdos de fora (vídeo da Bunny); "recusar" não. O site em si não usa cookies de estatística nem de publicidade */
 let setConsent = v => { window.ALV_CONSENT = v; };
 const externos = () => window.ALV_CONSENT === 'aceitar';
 function cookieBar(){
@@ -394,7 +394,7 @@ function cookieBar(){
   const bar = document.createElement('div'); bar.className = 'cookie_component'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-modal', 'false'); bar.setAttribute('aria-labelledby', 'cookie-title'); bar.hidden = true;
   bar.innerHTML = '<p class="cookie_title" id="cookie-title">Cookies neste site</p>' +
     '<p class="cookie_text">Guardamos só o que o site precisa para funcionar, como um pedido de sócio a meio. Vídeos de fora só carregam se aceitares. Não há publicidade nem estatística. <a class="cookie_link" href="/cookies">Saber mais</a></p>' +
-    '<div class="cookie_actions"><button type="button" data-ck="essenciais">Só essenciais</button><button type="button" data-ck="aceitar">Aceitar</button></div>';
+    '<div class="cookie_actions"><button type="button" data-ck="recusar">Recusar</button><button type="button" data-ck="aceitar">Aceitar</button></div>';
   document.body.appendChild(bar);
   const show = () => { bar.hidden = false; if (!RM) gsap.fromTo(bar, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, ease: 'out' }); };
   const hide = () => { if (RM) { bar.hidden = true; return; } gsap.to(bar, { y: 16, autoAlpha: 0, duration: .4, ease: 'power2.in', onComplete: () => { bar.hidden = true; } }); };
