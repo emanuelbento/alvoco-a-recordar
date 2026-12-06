@@ -834,7 +834,7 @@ html :where(.global-styles){}
 html :where(.svg-sprite){position:absolute;width:0;height:0;overflow:hidden}
 html :where(.home-rostos_list){}
 html :where(.text-style-link){display:inline}
-html :where(.home-rostos_item){flex:none;width:clamp(272px,38vw,600px);scroll-snap-align:start}
+html :where(.home-rostos_item){flex:none;width:clamp(248px,23vw,400px);scroll-snap-align:start}
 html :where(.home-rostos_card){width:100%}
 html :where(.embed-contents){display:contents}
 [data-embed]>.w-embed{display:contents}
