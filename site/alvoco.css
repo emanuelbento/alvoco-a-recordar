@@ -1512,3 +1512,10 @@ html.prop .rosto_back:focus-visible{outline:2px solid var(--w);outline-offset:4p
 /* A variável de títulos do Webflow ainda diz Exo: aponta-a para Mona Sans até o passo 3 a mudar no Webflow */
 html.prop{--_typography---font--heading:"Mona Sans","Arial Black",Arial,sans-serif}
 html.prop :is(.menu_link,.rosto_quote,.member-card_number,.member-card_number-value,.member-card_name){font-family:"Mona Sans","Arial Black",Arial,sans-serif}
+/* Rosto: a seta de voltar é pequena e discreta. Sem círculo, sem fundo no hover: só a seta recua e o texto acende */
+html.prop .rosto_back{gap:var(--s1);color:rgb(246 248 243 / .78);transition:color .35s var(--out)}
+html.prop .rosto_back-icon{width:16px;height:16px;border-radius:0;box-shadow:none!important;background:none!important;transition:transform .45s var(--out)}
+html.prop .rosto_back-icon::before{width:8px;height:8px;margin:-4px 0 0 -2px}
+html.prop .rosto_back:hover{color:var(--w)}
+html.prop .rosto_back:hover .rosto_back-icon{transform:translateX(-4px);color:inherit}
+html.prop .rosto_back:hover .rosto_back-icon::before{transform:rotate(45deg)}
