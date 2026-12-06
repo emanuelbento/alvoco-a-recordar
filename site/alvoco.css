@@ -1589,7 +1589,7 @@ html.prop .about-years_nav a.is-current::after{content:"";position:absolute;left
 @media (max-width:991px){html.prop .is-tint .chapter_component{min-height:0;padding-block:var(--sec)}}
 
 /* ---------- proposta: rosto como retrato e legenda (lote 2) ---------- */
-html.prop .rosto-hero_component.is-frame{display:block;position:relative;background:var(--v);color:var(--p)}
+html.prop .rosto-hero_component.is-frame{display:block;position:relative;padding-top:0;background:var(--v);color:var(--p)}
 html.prop .is-frame>.rosto_header-meta{position:absolute;z-index:2;top:calc(var(--nav) + var(--s2));left:var(--gx);right:var(--gx);width:auto;margin:0;padding-bottom:0;border:0;color:var(--w)}
 html.prop .is-frame .rosto_portrait{position:relative;height:auto;padding:0;overflow:clip}
 html.prop .is-frame .rosto_portrait::after{content:"";position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(rgb(12 21 16 / .62),rgb(12 21 16 / 0));pointer-events:none}
