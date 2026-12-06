@@ -1674,6 +1674,6 @@ html.prop .walk-scene_km small{margin-top:4px}
 }
 /* Em memória em telemóvel: o nome sobe para logo abaixo da estrela; ancorado em baixo ficava debaixo da barra do Safari */
 @media (max-width:767px){html.prop .memory-sky_intro{bottom:auto;top:calc(50svh + var(--s5))}}
-/* Início e Rostos, desktop: a fotografia que segue o rato leva o mesmo botão do site, "Ver rosto", para se perceber que o nome abre a página */
-.rostos-library_follower::after{content:"Ver rosto";position:absolute;left:12px;bottom:12px;z-index:2;display:inline-flex;align-items:center;height:40px;padding:0 36px 0 18px;border-radius:999px;background:var(--w) radial-gradient(circle,var(--v-dd) 3px,transparent 3.6px) right 16px center/8px 8px no-repeat;color:var(--v-dd);font:500 15px/1 var(--sans);letter-spacing:-.005em;white-space:nowrap;opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease),transform .5s var(--out)}
-.rostos-library_follower.is-on::after{opacity:1;transform:none;transition-delay:.18s}
+/* Início e Rostos, desktop: por cima do rato, um círculo verde escuro "Ver rosto"; a fotografia vai ao lado, sem nada por cima */
+.rostos-cursor{position:fixed;left:0;top:0;z-index:51;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--v-dd);color:var(--w);pointer-events:none;visibility:hidden}
+.rostos-cursor span{font:600 15px/1.1 var(--sans);letter-spacing:-.005em;text-align:center;white-space:nowrap}

@@ -211,20 +211,24 @@ function footer(){
 
 /* ---------- small helpers ---------- */
 const fol = (() => { if (!FINE) return null; const b = document.createElement('div'); b.className = 'rostos-library_follower'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); return b; })();
+/* o cursor ganha um círculo "Ver rosto" por cima do rato; a fotografia segue-o um pouco atrás */
+const dot = (() => { if (!FINE) return null; const b = document.createElement('div'); b.className = 'rostos-cursor'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<span>Ver rosto</span>'; document.body.appendChild(b); gsap.set(b, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 }); return b; })();
 function follower(list, active = () => true){
   if (!list || !fol) return;
   const xT = gsap.quickTo(fol, 'x', { duration: .6, ease: 'power3' }), yT = gsap.quickTo(fol, 'y', { duration: .6, ease: 'power3' });
+  const dX = gsap.quickTo(dot, 'x', { duration: .3, ease: 'power3' }), dY = gsap.quickTo(dot, 'y', { duration: .3, ease: 'power3' });
   let cur = null, shown = false;
-  const hide = () => { if (!shown) return; shown = false; cur = null; fol.classList.remove('is-on'); gsap.to(fol, { scale: 0, autoAlpha: 0, duration: .4, overwrite: true }); };
+  const hide = () => { if (!shown) return; shown = false; cur = null; gsap.to(fol, { scale: 0, autoAlpha: 0, duration: .4, overwrite: true }); gsap.to(dot, { scale: 0, autoAlpha: 0, duration: .3, overwrite: true }); };
   const show = (e, it) => { if (!active()) return hide(); const src = it.dataset.img;
     let im = [...fol.children].find(i => i.dataset.src === src); if (!im) { im = new Image(); im.src = src; im.alt = ''; im.dataset.src = src; }
-    if (!shown) { shown = true; fol.classList.add('is-on'); gsap.set(fol, { x: e.clientX + 32, y: e.clientY - fol.offsetHeight / 2 }); gsap.to(fol, { scale: 1, autoAlpha: 1, duration: .5, ease: 'out', overwrite: true }); }
+    if (!shown) { shown = true; gsap.set(fol, { x: e.clientX + 32, y: e.clientY - fol.offsetHeight / 2 }); gsap.to(fol, { scale: 1, autoAlpha: 1, duration: .5, ease: 'out', overwrite: true });
+      gsap.set(dot, { x: e.clientX, y: e.clientY }); gsap.to(dot, { scale: 1, autoAlpha: 1, duration: .45, ease: 'out', overwrite: true }); }
     if (cur === im) return; cur = im; fol.appendChild(im); gsap.fromTo(im, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'out' }); };
-  on(list, 'pointermove', e => { if (!shown) return; xT(Math.min(e.clientX + 32, innerWidth - fol.offsetWidth - 16)); yT(e.clientY - fol.offsetHeight / 2); });
+  on(list, 'pointermove', e => { if (!shown) return; dX(e.clientX); dY(e.clientY); xT(Math.min(e.clientX + 32, innerWidth - fol.offsetWidth - 16)); yT(e.clientY - fol.offsetHeight / 2); });
   on(list, 'pointerleave', hide);
   on(window, 'scroll', () => { if (shown && !list.matches(':hover')) hide(); }, { passive: true });
   $$('[data-img]', list).forEach(it => on(it, 'pointerenter', e => show(e, it)));
-  cleanups.push(() => { gsap.killTweensOf(fol); fol.classList.remove('is-on'); gsap.set(fol, { scale: 0, autoAlpha: 0 }); });
+  cleanups.push(() => { gsap.killTweensOf([fol, dot]); gsap.set([fol, dot], { scale: 0, autoAlpha: 0 }); });
 }
 function stars(cv, count, full){
   if (!cv) return;
