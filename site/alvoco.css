@@ -1338,7 +1338,7 @@ html.prop .home-index_role{font-size:var(--fs-small);color:var(--t-2);text-align
    Uma escala de espaço: --s0 a --s7 (4, 8, 16 fixos; fluidos acima).
    Uma escala de tipo com oito papéis. Cada papel tem tamanho,
    leading e tracking próprios: quanto maior, mais apertado.
-   Exo ExtraBold de h4 para cima, Instrument Sans no resto.
+   Mona Sans de h4 para cima, Instrument Sans no resto.
    Nada abaixo de 15 px. Os componentes não definem tamanhos:
    recebem um papel nesta camada, que vem por último.
    ========================================================= */
@@ -1374,3 +1374,10 @@ html.prop .home-ascent_end-eyebrow,html.prop .home-ascent_end-text{color:var(--w
 html.prop .home-ascent_end-eyebrow{opacity:.86}
 @media (max-width:767px){html.prop .home-ascent_end::before{background:linear-gradient(180deg,rgb(12 21 16 / .2) 0%,rgb(12 21 16 / .62) 55%,rgb(12 21 16 / .7) 100%)}}
 html.prop .section_home-ascent .home-ascent_end .button.is-outline{color:var(--w);background:transparent;border-color:rgb(246 248 243 / .6);box-shadow:inset 0 0 0 1.5px rgb(246 248 243 / .6)}
+/* =========================================================
+   FONTE DE TÍTULOS: Mona Sans (OFL), decidida pelo Emanuel a 6 dez. 2026.
+   Larga (112 %) nos papéis grandes, normal de h3 para baixo.
+   Com mais largura, o tracking aperta menos.
+   ========================================================= */
+html.prop{--exo:"Mona Sans","Arial Black",Arial,sans-serif;--ls-display:-.045em;--ls-h1:-.04em;--ls-h2:-.035em;--ls-h3:-.025em;--ls-h4:-.015em}
+html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html.prop .rosto_title,html.prop .home-hero_title,html.prop .home-ascent_end-title,html.prop .memory-sky_name,html.prop .chapter_year,html.prop .heading-style-h1,html.prop .home-ascent_title,html.prop .heading-style-h2,html.prop .home-ascent_beat h2,html.prop .home-index_name{font-stretch:112%}
