@@ -70,7 +70,7 @@ function navInit(base){
 const fileOf = u => u.pathname.replace(/^\/+|\/+$/g, '').split('/')[0];
 function setCurrent(file){
   const cur = '/' + ({ rosto: 'rostos' }[file] ?? file);
-  $$('.nav_link').forEach(a => a.getAttribute('href') === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('.nav_link, .menu_link').forEach(a => a.getAttribute('href') === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 
 /* ---------- menu ---------- */
@@ -728,7 +728,7 @@ function caminhadaProp(m){
   const it = $('.section_walk-intro', m); if (!it) return;
   const y = (it.textContent.match(/15 de agosto de (\d{4})/) || [])[1]; if (!y) return;
   const t = new Date(+y, 7, 15, 1, 30), box = document.createElement('div'); box.className = 'walk-timer_component';
-  box.innerHTML = '<div class="walk-timer_list"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div><p class="walk-timer_note">Até 15 de agosto de ' + y + ', 01h30. Data ainda por confirmar.</p>';
+  box.innerHTML = '<div class="walk-timer_list"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div><p class="walk-timer_note">Até 15 de agosto de ' + y + ', 01h30, na Ponte Medieval. É sempre nesta madrugada, salvo imprevisto.</p>';
   it.appendChild(box);
   const bs = $$('b', box), tick = () => { let s = Math.max(0, Math.floor((t - new Date()) / 1000)); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
     v.forEach((x, i) => { const tt = i ? String(x).padStart(2, '0') : String(x); if (bs[i].textContent !== tt) bs[i].textContent = tt; }); };
@@ -834,11 +834,6 @@ function propAfter(m){
   if (FINE) $$('.documents_list li, .about-board_list>div', m).forEach(li => { li.classList.add('dh');
     const side = e => { const r = li.getBoundingClientRect(); li.style.setProperty('--o', e.clientY < r.top + r.height / 2 ? '0%' : '100%'); };
     on(li, 'pointerenter', e => { side(e); li.classList.add('is-in'); }); on(li, 'pointerleave', e => { side(e); li.classList.remove('is-in'); }); });
-  /* rostos: anos de vida somados */
-  const bar = $('.rostos-library_bar', m), ages = $$('.rostos-library_card', m).map(c => parseInt(c.dataset.idade, 10)).filter(n => n > 0);
-  if (bar && ages.length > 1) { const tot = ages.reduce((a, n) => a + n, 0), N = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][ages.length] || ages.length;
-    { const el = document.createElement('p'); el.className = 'rl-anos'; el.innerHTML = '<b>' + tot.toLocaleString('pt-PT') + '</b><small>anos de vida somados ' + (ages.length < $$('.rostos-library_card', m).length ? 'pelos ' + N + ' rostos com idade registada' : 'por estes rostos') + '</small>'; bar.prepend(el);
-      if (!RM) { const b = $('b', el), o = { v: 0 }; b.textContent = '0'; when(el, () => gsap.to(o, { v: tot, duration: 2.4, ease: 'expo.out', onUpdate: () => { b.textContent = Math.round(o.v).toLocaleString('pt-PT'); } })); } } }
   /* rodapé: revela-se por baixo */
   const ft = $('.footer_component');
   if (ft && !RM) gsap.fromTo($$(':scope>*:not(.footer_mark)', ft), { yPercent: -28 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: ft, start: 'top bottom', end: 'bottom bottom', scrub: true } });
@@ -1006,6 +1001,7 @@ function home(m, firstLoad){
 
 /* ---------- privacidade e cookies: o índice mostra onde estás ---------- */
 function legalSpy(m){
+  $$('.legal_table table', m).forEach(t => { const hs = $$('thead th', t).map(h => h.textContent.trim()); $$('tbody tr', t).forEach(r => [...r.cells].forEach((c, i) => { if (hs[i]) c.dataset.label = hs[i]; })); });
   const nav = $('.legal_nav', m); if (!nav) return;
   const links = $$('a[href^="#"]', nav), secs = links.map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
   const set = k => links.forEach((a, i) => { const cur = i === k; a.classList.toggle('is-current', cur); if (cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
@@ -1066,9 +1062,12 @@ function caminhada(m){
   const upd = () => { const p = S.t, mm = Math.min(360, 120 + p * 250); clk.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(Math.floor(mm % 60)).padStart(2, '0');
     const d = gsap.utils.clamp(0, 1, (p - .02) / .9); km.textContent = (d * 9).toFixed(1).replace('.', ','); gsap.set(bar, { scaleX: d }); tks.forEach((t, i) => t.classList.toggle('on', d >= [0, .5, .99][i])); };
   const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: upd });
-  tl.to(S, { t: 1, duration: 1 }, 0).fromTo(trail_, { drawSVG: '0%' }, { drawSVG: '100%', duration: .9 }, .02);
+  tl.to(S, { t: 1, duration: 1 }, 0).fromTo(trail_, { drawSVG: '0%' }, { drawSVG: '100%', duration: .74 }, .02);
   /* cada caminhante pára no seu lugar da fila: chegam ao topo em fila, nunca uns por cima dos outros */
-  q('.walk-scene_walker').forEach((w, i) => { const e = .975 - i * .04; tl.set(w, { opacity: 1 }, .02 + i * .014).to(w, { motionPath: { path: trail_, align: trail_, alignOrigin: [.5, .5], end: e }, duration: .9 * e }, .02 + i * .014); });
+  { const L = trail_.getTotalLength(), ws = q('.walk-scene_walker'), n = ws.length;
+    ws.forEach((w, i) => { const o = { d: 0 }, dx = (i - (n - 1) / 2) * 7, t0 = .02 + i * .012;
+      const put = () => { const pt = trail_.getPointAtLength(L * o.d), k = gsap.utils.clamp(0, 1, (o.d - .88) / .12), e = k * k * (3 - 2 * k); w.setAttribute('cx', (pt.x + dx * e).toFixed(2)); w.setAttribute('cy', pt.y.toFixed(2)); };
+      put(); tl.set(w, { opacity: 1 }, t0).to(o, { d: 1, duration: .8 - t0, onUpdate: put }, t0); }); }
   tl.to(q('.walk-scene_sky .walk-scene_sky-1'), { opacity: 1, duration: .2 }, .3).to(q('.walk-scene_sky .walk-scene_sky-2'), { opacity: 1, duration: .22 }, .52).to(q('.walk-scene_sky .walk-scene_sky-3'), { opacity: 1, duration: .14 }, .84)
     .to(q('.walk-scene_stars'), { opacity: 0, duration: .3 }, .4).to(q('.walk-scene_moon'), { y: '42vh', opacity: 0, duration: .5 }, .2).to(q('.walk-scene_lights'), { opacity: 0, duration: .2 }, .55).to(q('.walk-scene_lamps'), { opacity: 0, duration: .08 }, .92);
   [['#r4', '#8e8b98', '#a8b5bf'], ['#r3', '#6a6972', '#7e8e8e'], ['#r2, .vil, .r2c', '#4a4a47', '#566550'], ['.chp', '#34332f', '#3e4a38'], ['#r1', '#2b2d27', '#3d4c36'], ['#r0', '#151a14', '#253120']]

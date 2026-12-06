@@ -536,7 +536,7 @@ html :where(.walk-intro_facts){margin-top:var(--s4);display:flex;flex-wrap:wrap;
 .walk-intro_facts dl{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin:0}
 .walk-intro_facts dt{font-size:13px;color:rgb(246 248 243 / .6)}
 .walk-intro_facts dd{margin:6px 0 0;font:800 clamp(18px,1.7vw,28px)/1 var(--exo);text-transform:uppercase}
-html :where(.section_walk-scene){position:relative;height:560svh;background:var(--v-n);color:var(--w)}
+html :where(.section_walk-scene){position:relative;height:360svh;background:var(--v-n);color:var(--w)}
 html :where(.walk-scene_sticky){position:sticky;top:0;height:100svh;overflow:clip}
 html :where(.walk-scene_sky){position:absolute;inset:0}
 .walk-scene_sky i{position:absolute;inset:0}
@@ -1510,3 +1510,70 @@ html.prop .rosto_back-icon::before{width:8px;height:8px;margin:-4px 0 0 -2px}
 html.prop .rosto_back:hover{color:var(--w)}
 html.prop .rosto_back:hover .rosto_back-icon{transform:translateX(-4px);color:inherit}
 html.prop .rosto_back:hover .rosto_back-icon::before{transform:rotate(45deg)}
+/* =========================================================
+   Revisão de 6 dez., noite (lote 1)
+   ========================================================= */
+/* botões: no hover o texto nunca perde contraste */
+html.prop .button.is-light:hover,html.prop .background-color-green .button.is-light:hover{background:var(--w);color:var(--v-dd)}
+html.prop .nav_component[data-tema=claro] .button::before{background:var(--v-l)}
+html.prop .nav_component[data-tema=claro] .button:hover{background:var(--w);color:var(--v-dd)}
+/* menu: um ponto marca a página onde estás, mesmo quando o rato passa por outra */
+html.prop .nav_link[aria-current=page]::before{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+html.prop .menu_link[aria-current=page]{color:var(--lamp)}
+/* ligações no texto: sublinhado sempre visível, e no hover uma linha cheia percorre-o */
+html.prop :is(.text-style-link,main .link-underline){text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0% 1.5px no-repeat,linear-gradient(color-mix(in srgb,currentColor 40%,transparent),color-mix(in srgb,currentColor 40%,transparent)) 0 100%/100% 1px no-repeat;padding-bottom:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .6s var(--ease)}
+html.prop :is(.text-style-link,main .link-underline):is(:hover,:focus-visible){background-size:100% 1.5px,100% 1px}
+/* listas (órgãos sociais, documentos): o fundo do hover fica entre as linhas e o texto entra um pouco */
+html.prop .dh::before{inset:0;border-radius:0}
+html.prop .dh>*{transition:translate .5s var(--ease)}
+html.prop .dh.is-in>:first-child{translate:var(--s2) 0}
+html.prop .dh.is-in>:last-child{translate:calc(var(--s2) * -1) 0}
+/* órgãos sociais em três grupos */
+html.prop .about-board_groups{grid-column:7/span 6;display:grid;row-gap:var(--s5)}
+html.prop .about-board_groups .about-board_list{grid-column:auto}
+html.prop .about-board_group{display:grid;row-gap:var(--s2)}
+html.prop .about-board_group-title{margin:0;font:600 var(--fs-small)/var(--lh-small) var(--sans);letter-spacing:0;color:var(--v)}
+@media (max-width:991px){html.prop .about-board_groups{grid-column:1/-1}}
+/* passagem entre páginas: o nome como o título da página, sem maiúsculas que se tocam */
+html.prop .transition_name{text-transform:none;letter-spacing:-.045em}
+/* Caminhada: título um pouco mais junto */
+html.prop .section_walk-intro h1{line-height:.8}
+/* subidas em ecrã inteiro: a altura grande do ecrã, para não ficar uma faixa quando a barra do browser recolhe */
+@supports (height:100lvh){
+html.prop :is(.home-ascent_sticky,.walk-scene_sticky,.home-night_sticky,.home-trail_sticky,.memory-sky_sticky){height:100lvh}
+html.prop{--vb:calc(100lvh - 100dvh)}
+}
+html.prop .home-ascent_hud{bottom:calc(var(--s3) + var(--vb,0px))}
+html.prop .home-ascent_intro{padding-bottom:calc(var(--s6) + 64px + var(--vb,0px))}
+html.prop .home-ascent_beat{bottom:calc(var(--s6) + 64px + var(--vb,0px))}
+html.prop .walk-scene_hud{bottom:calc(var(--s4) + var(--vb,0px))}
+/* subida: um véu escuro por baixo do texto, para as lanternas e as curvas não o atravessarem */
+html.prop .home-ascent_sticky::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgb(3 7 10 / 0) 40%,rgb(3 7 10 / .55) 100%)}
+html.prop :is(.home-ascent_intro,.home-ascent_beat,.home-ascent_hud,.home-ascent_end){z-index:2}
+html.prop :is(.home-ascent_title,.home-ascent_hint,.home-ascent_hud b){text-shadow:0 2px 24px rgb(3 7 10 / .7)}
+@media (max-width:767px){
+html.prop .home-ascent_sticky::after{background:linear-gradient(180deg,rgb(3 7 10 / 0) 22%,rgb(3 7 10 / .82) 72%,rgb(3 7 10 / .9) 100%)}
+html.prop .home-ascent_hud{bottom:calc(64px + var(--vb,0px))}
+html.prop .home-ascent_intro{padding-bottom:calc(var(--s5) + 120px + var(--vb,0px))}
+html.prop .home-ascent_beat{bottom:calc(var(--s5) + 120px + var(--vb,0px))}
+html.prop .home-ascent_skip{color:var(--lamp);font-weight:600}
+/* caminhada: texto e barra com fundo próprio, legíveis por cima da aldeia */
+html.prop .walk-scene_captions{top:calc(var(--nav) + var(--s2))}
+html.prop .walk-scene_captions>div{padding:var(--s3);margin-left:calc(var(--s3) * -1);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.prop .walk-scene_hud{left:var(--gx);right:var(--gx);padding:var(--s2) var(--s3);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* homenagem: a caixa do nome usa a largura que precisa */
+html.prop .home-memory_label{width:max-content;max-width:calc(74vw - 56px)}
+/* documentos: o botão vai para baixo do texto */
+html.prop .documents_list li{flex-direction:column;align-items:flex-start;gap:var(--s2)}
+html.prop .dh.is-in>:last-child{translate:var(--s2) 0}
+/* tabelas legais: uma ficha por linha, sem deslizar para o lado */
+html.prop .legal_table{overflow:visible;border:0;border-radius:0}
+html.prop .legal_table table{min-width:0}
+html.prop .legal_table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.prop .legal_table :is(table,tbody,tr,td){display:block;width:100%}
+html.prop .legal_table tr{padding:var(--s2) var(--s3);border:1px solid var(--ln);border-radius:12px;margin-bottom:var(--s2)}
+html.prop .legal_table td{padding:6px 0;border:0}
+html.prop .legal_table td[data-label]::before{content:attr(data-label);display:block;font-size:15px;font-weight:600;color:var(--t-2)}
+}
+/* caminhada: a subida faz-se em menos scroll */
+html.prop .section_walk-scene{height:360svh}
