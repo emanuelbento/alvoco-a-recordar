@@ -1097,9 +1097,6 @@ html :where(.rosto-next_text) {
   justify-content: space-between;
   padding-block: calc(var(--nav) + var(--s3)) var(--s4);
 }
-html :where(.rosto-next_title) {
-  font-size: clamp(2.6rem, 8.4vw, 9rem);
-}
 .section_walk-intro > .text-style-label {
   margin-bottom: var(--s3);
 }
