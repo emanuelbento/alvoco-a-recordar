@@ -1022,7 +1022,7 @@ html.prop .section_home-hero{height:auto;min-height:100svh;background:var(--p);c
 html.prop .home-hero_background,html.prop .home-hero_hint{display:none}
 html.prop .home-hero_content{display:flex;flex-direction:column;padding-top:calc(var(--nav) + var(--s4));padding-bottom:calc(36svh + var(--s4))}
 html.prop .home-hero_eyebrow{color:var(--t-2);font-size:16px;margin:0 0 auto}
-html.prop .home-hero_title{color:var(--v);font-size:clamp(3.6rem,14.6vw,19rem);line-height:.84;letter-spacing:-.065em;margin-top:var(--s5)}
+html.prop .home-hero_title{color:var(--v);font-size:clamp(3.4rem,min(11.2vw,20vh),15.5rem);line-height:.86;letter-spacing:-.06em;margin-top:var(--s4)}
 html.prop .home-hero_footer{justify-content:flex-start}
 html.prop .home-hero_text{color:var(--t);max-width:34ch;font-size:clamp(18px,1.4vw,23px);line-height:1.4}
 html.prop .section_home-hero+.section_picture{margin-top:-36svh}
@@ -1108,3 +1108,8 @@ html.prop .footer_heading{font-size:15px}
 html.prop .footer_list{font-size:17px}
 html.prop .footer_bottom{font-size:15px}
 @media (prefers-reduced-motion:reduce){html.prop .button::before,html.prop .nav_pill,html.prop .dh::before{transition:none}}
+/* leitura: nada abaixo de 15px */
+html.prop .text-rich-text,html.prop .memory-details_right p,html.prop .chapter_component p{font-size:clamp(18px,1.2vw,21px)}
+html.prop .rosto_caption,html.prop .walk-intro_facts dt,html.prop .memory-quote_author,html.prop .home-manifesto_note,html.prop .about-board_list dt,html.prop .form_field-hint,html.prop .agenda_date em,html.prop .footer_bottom,html.prop .tag{font-size:15px}
+html.prop .about-activities_item p{font-size:17px}
+html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-memory_role,html.prop .home-memory_link{font-size:16px}

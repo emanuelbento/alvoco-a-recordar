@@ -556,9 +556,9 @@ function propAfter(m){
     const side = e => { const r = li.getBoundingClientRect(); li.style.setProperty('--o', e.clientY < r.top + r.height / 2 ? '0%' : '100%'); };
     on(li, 'pointerenter', e => { side(e); li.classList.add('is-in'); }); on(li, 'pointerleave', e => { side(e); li.classList.remove('is-in'); }); });
   /* rostos: anos de vida somados */
-  const bar = $('.rostos-library_bar', m), cards = $$('.rostos-library_card[data-idade]', m);
-  if (bar && cards.length) { const tot = cards.reduce((a, c) => a + (+c.dataset.idade || 0), 0);
-    if (tot) { const el = document.createElement('p'); el.className = 'rl-anos'; el.innerHTML = '<b>' + tot.toLocaleString('pt-PT') + '</b><small>anos de vida, somados, nestes rostos</small>'; bar.prepend(el);
+  const bar = $('.rostos-library_bar', m), ages = $$('.rostos-library_card', m).map(c => parseInt(c.dataset.idade, 10)).filter(n => n > 0);
+  if (bar && ages.length > 1) { const tot = ages.reduce((a, n) => a + n, 0), N = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'][ages.length] || ages.length;
+    { const el = document.createElement('p'); el.className = 'rl-anos'; el.innerHTML = '<b>' + tot.toLocaleString('pt-PT') + '</b><small>anos de vida somados ' + (ages.length < $$('.rostos-library_card', m).length ? 'pelos ' + N + ' rostos com idade registada' : 'por estes rostos') + '</small>'; bar.prepend(el);
       if (!RM) { const b = $('b', el), o = { v: 0 }; b.textContent = '0'; when(el, () => gsap.to(o, { v: tot, duration: 2.4, ease: 'expo.out', onUpdate: () => { b.textContent = Math.round(o.v).toLocaleString('pt-PT'); } })); } } }
   /* rodapé: revela-se por baixo */
   const ft = $('.footer_component');
