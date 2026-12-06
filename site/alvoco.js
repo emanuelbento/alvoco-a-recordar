@@ -262,8 +262,11 @@ const RULES = {
   req: v => v.trim() ? '' : 'Falta preencher este campo.',
   nome: v => !v.trim() ? 'Falta preencher este campo.' : v.trim().split(/\s+/).length < 2 ? 'Escreve o nome completo, com os apelidos.' : '',
   email: v => !v.trim() ? 'Falta o email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Este email não parece completo.',
-  tel: v => !v.trim() ? 'Falta o telemóvel.' : v.replace(/\D/g, '').length >= 9 ? '' : 'O número precisa de pelo menos 9 dígitos.',
-  cp: (v, f) => { if (!v.trim()) return 'Falta o código postal.'; const p = (f.querySelector('[name=pais]') || {}).value; return p && p !== 'Portugal' ? '' : /^\d{4}-\d{3}$/.test(v.trim()) ? '' : 'Usa o formato 0000-000.'; },
+  tel: (v, f) => { if (!v.trim()) return 'Falta o telemóvel.'; const ind = (f.querySelector('[name=indicativo]') || {}).value ?? '+351', d = v.replace(/\D/g, '');
+    if (ind === '+351') return d.length !== 9 ? 'Em Portugal o número tem 9 algarismos.' : /^[29]/.test(d) ? '' : 'Confirma o número: em Portugal começa por 9 ou por 2.';
+    return d.length < 6 || d.length > 15 ? 'Confirma o número, sem o indicativo do país.' : ''; },
+  cp: (v, f) => { if (!v.trim()) return 'Falta o código postal.'; const c = CPF[(f.querySelector('[name=pais]') || {}).value || 'Portugal']; if (!c) return '';
+    return c.re.test(v.trim()) ? '' : 'Confirma o código postal. ' + c.em + ' escreve-se assim: ' + c.ex + '.'; },
   nif: v => !v.trim() || /^\d{9}$/.test(v.replace(/\s/g, '')) ? '' : 'O NIF tem 9 dígitos.'
 };
 function dobCheck(fs){
@@ -274,29 +277,93 @@ function dobCheck(fs){
 }
 function validate(fl, form){
   if (fl.matches('[data-dob]')) return dobCheck(fl);
-  const i = $('input,textarea,select', fl), e = $('.form_field-error', fl); if (!i || !e || !i.dataset.v) return true;
+  const i = $('[data-v]', fl) || $('input,textarea,select', fl), e = $('.form_field-error', fl); if (!i || !e || !i.dataset.v) return true;
   const msg = (RULES[i.dataset.v] || RULES.req)(i.value, form);
   e.textContent = msg; fl.classList.toggle('bad', !!msg); fl.classList.toggle('ok', !msg && !!i.value.trim()); i.setAttribute('aria-invalid', !!msg); return !msg;
 }
+/* código postal de cada país: forma, exemplo e como se escreve enquanto se digita */
+const up = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const CPF = {
+  Portugal: { re: /^\d{4}-\d{3}$/, ex: '3400-500', em: 'Em Portugal', num: 1, fmt: v => { const d = v.replace(/\D/g, '').slice(0, 7); return d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d; } },
+  'França': { re: /^\d{5}$/, ex: '75001', em: 'Em França', num: 1, fmt: v => v.replace(/\D/g, '').slice(0, 5) },
+  'Suíça': { re: /^\d{4}$/, ex: '1200', em: 'Na Suíça', num: 1, fmt: v => v.replace(/\D/g, '').slice(0, 4) },
+  Luxemburgo: { re: /^\d{4}$/, ex: '1450', em: 'No Luxemburgo', num: 1, fmt: v => v.replace(/^\s*L\s*-?/i, '').replace(/\D/g, '').slice(0, 4) },
+  Alemanha: { re: /^\d{5}$/, ex: '10115', em: 'Na Alemanha', num: 1, fmt: v => v.replace(/\D/g, '').slice(0, 5) },
+  'Bélgica': { re: /^\d{4}$/, ex: '1000', em: 'Na Bélgica', num: 1, fmt: v => v.replace(/\D/g, '').slice(0, 4) },
+  'Reino Unido': { re: /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/, ex: 'SW1A 1AA', em: 'No Reino Unido', fmt: v => { const d = up(v).slice(0, 7); return d.length > 4 ? d.slice(0, -3) + ' ' + d.slice(-3) : d; } },
+  Espanha: { re: /^\d{5}$/, ex: '28001', em: 'Em Espanha', num: 1, fmt: v => v.replace(/\D/g, '').slice(0, 5) },
+  Brasil: { re: /^\d{5}-\d{3}$/, ex: '01310-100', em: 'No Brasil', num: 1, fmt: v => { const d = v.replace(/\D/g, '').slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; } },
+  'Canadá': { re: /^[A-Z]\d[A-Z] \d[A-Z]\d$/, ex: 'K1A 0B1', em: 'No Canadá', fmt: v => { const d = up(v).slice(0, 6); return d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; } },
+  'Estados Unidos': { re: /^\d{5}(-\d{4})?$/, ex: '10001', em: 'Nos Estados Unidos', num: 1, fmt: v => { const d = v.replace(/\D/g, '').slice(0, 9); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; } }
+};
+const IND = [['+351', 'Portugal'], ['+33', 'França'], ['+41', 'Suíça'], ['+352', 'Luxemburgo'], ['+49', 'Alemanha'], ['+32', 'Bélgica'], ['+44', 'Reino Unido'], ['+34', 'Espanha'], ['+55', 'Brasil'], ['+1', 'Canadá'], ['+1', 'Estados Unidos'], ['', 'Outro']];
+const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function telPrefix(form){
+  const i = form.querySelector('[name=telemovel]'); if (!i || form.querySelector('[name=indicativo]')) return;
+  const box = document.createElement('div'); box.className = 'form_tel';
+  const pf = document.createElement('div'); pf.className = 'form_prefix';
+  pf.innerHTML = '<span class="form_prefix-value" aria-hidden="true">+351</span><select name="indicativo" aria-label="Indicativo do país">' + IND.map(([c, n], k) => '<option value="' + c + '" data-pais="' + n + '"' + (k ? '' : ' selected') + '>' + n + (c ? ' ' + c : '') + '</option>').join('') + '</select>';
+  i.before(box); box.append(pf, i);
+  const sel = $('select', pf), out = $('span', pf), show = () => { out.textContent = sel.value || 'Outro'; };
+  sel.addEventListener('change', () => { sel.dataset.mexido = 1; show(); const fl = i.closest('.form_field'); if (i.value.trim()) validate(fl, form); });
+  /* quem escreve +33 ou 0033 no número: o indicativo muda sozinho */
+  i.addEventListener('input', () => { const v = i.value.replace(/^\s*00/, '+').replace(/[\s-]/g, ''); if (v[0] !== '+' || v.length < 5) return;
+    const c = IND.map(x => x[0]).filter(Boolean).sort((a, b) => b.length - a.length).find(x => v.startsWith(x)); if (!c) return;
+    if (sel.value !== c) sel.value = c; sel.dataset.mexido = 1; show(); i.value = v.slice(c.length); });
+  form._syncTel = pais => { if (sel.dataset.mexido) return; const o = [...sel.options].find(x => x.dataset.pais === pais); if (o) { sel.value = o.value; o.selected = true; show(); } };
+  form._showTel = show;
+}
+/* sugestões de localidades, com ou sem acentos: "varzeas" encontra "Alvoco das Várzeas" */
+let LOCS = null;
+function suggest(i, only){
+  const fl = i.closest('.form_field'); if (!fl || i.dataset.sug) return; i.dataset.sug = 1;
+  const id = 'sug-' + i.name, ul = document.createElement('ul'); ul.className = 'form_suggest'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.hidden = true;
+  i.setAttribute('role', 'combobox'); i.setAttribute('aria-autocomplete', 'list'); i.setAttribute('aria-expanded', 'false'); i.setAttribute('aria-controls', id);
+  (i.closest('.form_tel') || i).after(ul); let at = -1, list = [];
+  const close = () => { ul.hidden = true; i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); at = -1; };
+  const mark = k => { at = k; [...ul.children].forEach((li, n) => li.setAttribute('aria-selected', n === k)); if (k > -1) i.setAttribute('aria-activedescendant', id + '-' + k); };
+  const pick = k => { i.value = list[k]; close(); i.dispatchEvent(new Event('input', { bubbles: true })); validate(fl, i.form); };
+  const run = () => { if (only && !only()) return close(); const q = fold(i.value.trim()); if (q.length < 2 || !LOCS) return close();
+    const a = [], b = []; for (const n of LOCS) { const f = fold(n); if (f.startsWith(q)) a.push(n); else if (f.includes(' ' + q)) b.push(n); if (a.length >= 6) break; }
+    list = a.concat(b).slice(0, 6); if (!list.length || (list.length === 1 && fold(list[0]) === q)) return close();
+    ul.innerHTML = list.map((n, k) => { const f = fold(n), s = f.startsWith(q) ? 0 : f.indexOf(' ' + q) + 1; return '<li role="option" id="' + id + '-' + k + '" aria-selected="false">' + esc_(n.slice(0, s)) + '<b>' + esc_(n.slice(s, s + q.length)) + '</b>' + esc_(n.slice(s + q.length)) + '</li>'; }).join('');
+    ul.hidden = false; i.setAttribute('aria-expanded', 'true'); mark(-1); };
+  i.addEventListener('focus', () => cpLoad().then(() => { if (CP && !LOCS) LOCS = [...new Set(CP.n)].sort((x, y) => x.localeCompare(y, 'pt')); }), { once: true });
+  i.addEventListener('input', e => { if (e.isTrusted !== false) run(); });
+  i.addEventListener('keydown', e => { if (ul.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); mark((at + 1) % list.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); mark(at <= 0 ? list.length - 1 : at - 1); }
+    else if (e.key === 'Enter' && at > -1) { e.preventDefault(); pick(at); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); } });
+  ul.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (!li) return; e.preventDefault(); pick([...ul.children].indexOf(li)); });
+  i.addEventListener('blur', () => setTimeout(close, 120));
+}
+const esc_ = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /* postal code → locality, from the public CTT table shipped with the site */
 let CP = null, cpP = null;
 const cpLoad = () => cpP || (cpP = fetch(BASE + 'cp.json').then(r => r.json()).then(d => (CP = d)).catch(() => null));
 const cpFind = v => { const m = /^(\d{4})-(\d{3})$/.exec(v); if (!m || !CP) return ''; const e = CP.c[m[1]]; if (e == null) return ''; if (typeof e === 'number') return CP.n[e];
   let r = ''; for (let i = 0; i < e.length; i += 2) if (e[i] <= +m[2]) r = CP.n[e[i + 1]]; return r || CP.n[e[1]]; };
 function liveForm(form){
+  telPrefix(form);
+  const ps = form.querySelector('[name=pais]'), nat = form.querySelector('[name=natural]'), loc = form.querySelector('[name=localidade]');
+  if (nat) suggest(nat); if (loc) suggest(loc, () => !ps || ps.value === 'Portugal');
   $$('.form_field', form).forEach(fl => {
     if (fl.matches('[data-dob]')) { const ins = $$('input', fl);
       ins.forEach((i, k) => { i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, ''); if (i.value.length >= i.maxLength && ins[k + 1]) ins[k + 1].focus(); if (fl.classList.contains('bad') || (k === 2 && i.value.length === 4)) dobCheck(fl); });
         i.addEventListener('keydown', e => { if (e.key === 'Backspace' && !i.value && ins[k - 1]) ins[k - 1].focus(); }); });
       ins[2].addEventListener('blur', () => { if (ins.some(i => i.value)) dobCheck(fl); });
       return; }
-    const i = $('input,textarea,select', fl); if (!i || !i.dataset.v) return;
+    const i = $('[data-v]', fl) || $('input,textarea,select', fl); if (!i || !i.dataset.v) return;
     i.addEventListener('blur', () => validate(fl, form));
     i.addEventListener('input', () => { if (fl.classList.contains('bad') || fl.classList.contains('ok')) validate(fl, form); });
-    if (i.dataset.v === 'cp') { const loc = form.querySelector('[name=localidade]'), hn = loc && $('.form_field-hint', loc.closest('.form_field'));
+    if (i.dataset.v === 'cp') { const loc = form.querySelector('[name=localidade]'), hn = loc && $('.form_field-hint', loc.closest('.form_field')), ps = form.querySelector('[name=pais]');
+      const shape = () => { const c = CPF[(ps || {}).value || 'Portugal']; i.placeholder = c ? c.ex : ''; i.inputMode = c && c.num ? 'numeric' : 'text'; i.maxLength = c ? c.ex.length + (c === CPF['Estados Unidos'] ? 5 : 0) : 20;
+        if (c && i.value) i.value = c.fmt(i.value); if (i.value.trim()) validate(fl, form); if (form._syncTel) form._syncTel((ps || {}).value); };
+      if (ps) { ps.addEventListener('change', shape); shape(); }
       i.addEventListener('focus', cpLoad, { once: true });
-      i.addEventListener('input', () => { const p = (form.querySelector('[name=pais]') || {}).value; if (p && p !== 'Portugal') return;
-        const d = i.value.replace(/\D/g, '').slice(0, 7); i.value = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d;
+      i.addEventListener('input', () => { const p = (ps || {}).value || 'Portugal', c = CPF[p]; if (c) { const at = i.value.length === i.selectionStart; i.value = c.fmt(i.value); if (!at) return; }
+        if (p !== 'Portugal') return; const d = i.value.replace(/\D/g, '');
         if (d.length === 7 && loc) cpLoad().then(() => { const l = cpFind(i.value); if (!l) return; loc.value = l; validate(loc.closest('.form_field'), form); validate(fl, form);
           if (hn) hn.textContent = 'Preenchemos a localidade pelo código postal. Se não for esta, corrige.'; loc.dispatchEvent(new Event('input', { bubbles: true })); }); }); }
   });
@@ -323,14 +390,14 @@ function drawer(){
   liveForm(f); $$('.member-card_wrap', dw).forEach(c => cardInit(c, true));
   const names = $$('.member-card_name', dw);
   const full = () => f.nome.value.trim().replace(/\s+/g, ' ');
-  const load = () => { const d = draft(); Object.entries(d).forEach(([k, v]) => $$(`[name="${k}"]`, f).forEach(el => { if (el.type === 'checkbox' || el.type === 'radio') el.checked = [].concat(v).includes(el.value); else el.value = v; })); };
+  const load = () => { const d = draft(); Object.entries(d).forEach(([k, v]) => $$(`[name="${k}"]`, f).forEach(el => { if (el.type === 'checkbox' || el.type === 'radio') el.checked = [].concat(v).includes(el.value); else el.value = v; })); if (f._showTel) f._showTel(); };
   const save = () => { const d = {}; new FormData(f).forEach((v, k) => { d[k] = v; }); ss.set(KEY, JSON.stringify(d)); return d; };
   const setCard = () => { const n = full() || 'O teu nome'; names.forEach(el => { el.textContent = n; }); };
   f.addEventListener('input', () => { save(); setCard(); }); f.addEventListener('change', save);
   const esc = s => String(s).replace(/</g, '&lt;');
   const review = () => { const d = save(), rows = [
       ['Nome', full(), 0], ['Nascimento', d.dia && d.mes && d.ano ? `${d.dia.padStart(2, '0')}/${d.mes.padStart(2, '0')}/${d.ano}` : '', 0], ['Natural de', d.natural, 0],
-      ['Email', d.email, 1], ['Telemóvel', d.telemovel, 1], ['Morada', [d.morada, [d.cp, d.localidade].filter(Boolean).join(' '), d.pais !== 'Portugal' ? d.pais : ''].filter(Boolean).join(', '), 1]];
+      ['Email', d.email, 1], ['Telemóvel', d.telemovel ? [d.indicativo, d.telemovel].filter(Boolean).join(' ') : '', 1], ['Morada', [d.morada, [d.cp, d.localidade].filter(Boolean).join(' '), d.pais !== 'Portugal' ? d.pais : ''].filter(Boolean).join(', '), 1]];
     $('.drawer_review', f).innerHTML = rows.filter(r => r[1] && String(r[1]).trim()).map(([a, b, s]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd><button type="button" data-go="${s}">Editar</button></div>`).join(''); };
   const ui = () => { bar.style.transform = `scaleX(${(cur + 1) / steps.length})`;
     lab.textContent = `Passo ${cur + 1} de ${steps.length}`; back.hidden = cur === 0;
@@ -356,7 +423,7 @@ function drawer(){
     const d = save(), url = window.ALV_ENDPOINT; if (!url) return finish(d);
     const keep = next.innerHTML; next.disabled = true; next.textContent = 'A registar';
     // text/plain keeps this a simple request: the Apps Script web app cannot answer a CORS preflight
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ tipo: 'socio' }, Object.fromEntries(new FormData(f)))) })
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify((o => { if (o.telemovel) o.telemovel = [o.indicativo, o.telemovel].filter(Boolean).join(' '); delete o.indicativo; return o; })(Object.assign({ tipo: 'socio' }, Object.fromEntries(new FormData(f))))) })
       .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.erro || ''); finish(d, r.numero, r.repetido); })
       .catch(er => { lab.textContent = er.message || 'Não foi possível registar. Tenta de novo.'; })
       .finally(() => { next.disabled = false; next.innerHTML = keep; }); });
