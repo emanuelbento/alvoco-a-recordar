@@ -1063,7 +1063,7 @@ function contactos(m){
     ok.textContent = 'Mensagem enviada. Respondemos por email.'; f.reset(); $$('.form_field', f).forEach(fl => fl.classList.remove('ok')); $('.form_thumbs', f).innerHTML = ''; pick(); });
   const mp = $('.contact-map_component', m);
   /* o texto do mapa nunca fica abaixo de 15 px no ecrã, seja qual for a escala do SVG */
-  if (mp) { const svg = $('svg', mp); const fit = () => { const k = (svg && svg.getScreenCTM() && svg.getScreenCTM().a) || 1; $$('text, tspan', svg).forEach(t => { t.style.fontSize = ((t.classList.contains('contact-map_name') ? 17 : 15) / k) + 'px'; }); }; fit(); on(window, 'resize', fit); }
+  if (mp) { const svg = $('svg', mp); const fit = () => { const k = (svg && svg.getScreenCTM() && svg.getScreenCTM().a) || 1; $$('text, tspan', svg).forEach(t => { t.style.fontSize = ((t.classList.contains('contact-map_name') ? 17 : 15) / k) + 'px'; if (t.tagName.toLowerCase() === 'tspan') t.setAttribute('dy', '1.3em'); }); }; fit(); on(window, 'resize', fit); }
   if (mp && !RM) { const outl = $('.contact-map_outline', mp), ls_ = $$('.contact-map_route', mp), cs = $$('.contact-map_city circle, .contact-map_city text, .contact-map_name, .contact-map_pin', mp);
     gsap.set(outl, { drawSVG: '0%' }); gsap.set(ls_, { drawSVG: '0%' }); gsap.set(cs, { opacity: 0 });
     when(mp, () => gsap.timeline().to(outl, { drawSVG: '100%', duration: 2.2, ease: 'power2.inOut' }, .2).to($$('.contact-map_pin, .contact-map_name', mp), { opacity: 1, duration: .8 }, 1.3)
