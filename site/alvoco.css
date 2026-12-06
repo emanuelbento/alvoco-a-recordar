@@ -1201,18 +1201,6 @@ html.prop .rosto-hero_component .rosto_header{position:relative}
 html.prop .rosto-hero_component .rosto_title{font-size:clamp(3rem,7.4vw,10rem)}
 @media (max-width:991px){html.prop .rosto-hero_component{grid-template-columns:1fr}html.prop .rosto-hero_component .rosto_portrait{position:relative;height:auto;padding:calc(var(--nav) + var(--s2)) var(--gx) 0}html.prop .rosto-hero_component .rosto_image-wrap{aspect-ratio:4/5;flex:none}html.prop .rosto-hero_component .rosto_header{min-height:0;padding-top:var(--s5)}html.prop .rosto-hero_component .rosto_header-meta{position:static;margin-bottom:var(--s4);padding-inline:0}html.prop .rosto-hero_component .rosto_title{font-size:15vw}}
 
-/* ---------- proposta: perfil do caminho nos cabeçalhos ---------- */
-html.prop .has-profile{position:relative;padding-bottom:calc(var(--s4) + clamp(84px,12vh,130px))!important}
-html.prop .has-profile>:not(.page-profile_component){position:relative;z-index:1}
-html.prop .page-profile_component{position:absolute;left:0;right:0;bottom:0;height:clamp(84px,12vh,130px);pointer-events:none;opacity:0;transition:opacity .8s}
-html.prop .page-profile_component.on{opacity:1}
-html.prop .page-profile_component svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-html.prop .page-profile_ground{fill:rgb(12 21 16 / .28)}
-html.prop .page-profile_line{fill:none;stroke:rgb(233 236 228 / .35);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:2 5}
-html.prop .page-profile_walked{fill:none;stroke:var(--lamp);stroke-width:2.6;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 0 6px rgb(255 226 166 / .7))}
-html.prop .page-profile_lamp{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff3d6;box-shadow:0 0 14px 5px rgb(255 226 166 / .65),0 0 70px 26px rgb(255 226 166 / .14)}
-html.prop .page-profile_caption{position:absolute;left:0;top:0;font-size:15px;font-weight:600;color:var(--lamp);white-space:nowrap}
-@media (max-width:767px){html.prop .page-profile_caption{font-size:14px}}
 
 /* ---------- proposta: o ano em volta ---------- */
 @media (max-width:767px){
@@ -1291,7 +1279,7 @@ html.prop .heading-style-h3,html.prop .text-size-xlarge,html.prop .home-manifest
 html.prop .heading-style-h2,html.prop .home-ascent_beat h2,html.prop .home-index_name,html.prop .fk_count{font-size:var(--fs-h2);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 html.prop .heading-style-h1,html.prop .home-ascent_title,html.prop .rosto-hero_component .rosto_title{font-size:var(--fs-h1);line-height:var(--lh-h1);letter-spacing:var(--ls-h1)}
 html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html.prop .rosto_title,html.prop .home-hero_title,html.prop .hx .home-hero_title,html.prop .home-ascent_end-title,html.prop .memory-sky_name,html.prop .chapter_year{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display)}
-html.prop .text-style-label,html.prop .section_page-header>.text-style-label,html.prop .home-hero_eyebrow,html.prop .home-ascent_eyebrow,html.prop .home-ascent_hud small,html.prop .memory-sky_hint,html.prop .memory-sky_eyebrow,html.prop .memory-sky_beat small,html.prop .menu-map_caption,html.prop .page-profile_caption,html.prop .walk-timer_note,html.prop .walk-timer_list small,html.prop .picture_caption,html.prop .home-manifesto_label,html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-index_role,html.prop .home-memory_role,html.prop .home-memory_link,html.prop .home-memory_hint,html.prop .rl-anos small,html.prop .rostos-library_bar,html.prop .rostos-library_toggle button,html.prop .rosto_header-meta,html.prop .rosto_caption,html.prop .rosto_credit,html.prop .sb_hud small,html.prop .sb_mark,html.prop .documents_status,html.prop .documents_title span,html.prop .agenda_date,html.prop .agenda_item.nx .agenda_date::before,html.prop .walk-intro_facts dt,html.prop .walk-scene_kicker,html.prop .walk-scene_ticks,html.prop .walk-scene_km small,html.prop .section_walk-info dt,html.prop .memory-quote_author,html.prop .home-manifesto_note,html.prop .about-board_list dt,html.prop .chapter_component.is-quote .chapter_year,html.prop blockquote.text-size-large footer,html.prop .menu_footer,html.prop .home-hero_tag,html.prop .home-hero_hint,html.prop .home-trail_paragraph,html.prop .home-trail_kicker,html.prop .tag,html.prop .join_label,html.prop .join_price-label,html.prop .join_note,html.prop .form_label,html.prop .form_legend,html.prop .form_field>label,html.prop .form_field>legend,html.prop .form_field-hint,html.prop .form_field-error,html.prop .form_checkbox,html.prop .form_group-error,html.prop .form_note,html.prop .contact_copy,html.prop .contact-map_coords,html.prop .legal_nav a,html.prop .legal_note,html.prop .legal_table table,html.prop .legal_table th,html.prop .drawer_label,html.prop .drawer_fee,html.prop .drawer_step-count,html.prop .drawer_review dt,html.prop .drawer_review button,html.prop .footer_heading,html.prop .footer_bottom,html.prop .fk_hint,html.prop .fk_b,html.prop .fk_count span,html.prop .hx_cap,html.prop .loader_bottom{font-size:var(--fs-small);line-height:var(--lh-small);letter-spacing:var(--ls-small);font-weight:500}
+html.prop .text-style-label,html.prop .section_page-header>.text-style-label,html.prop .home-hero_eyebrow,html.prop .home-ascent_eyebrow,html.prop .home-ascent_hud small,html.prop .memory-sky_hint,html.prop .memory-sky_eyebrow,html.prop .memory-sky_beat small,html.prop .menu-map_caption,html.prop .walk-timer_note,html.prop .walk-timer_list small,html.prop .picture_caption,html.prop .home-manifesto_label,html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-index_role,html.prop .home-memory_role,html.prop .home-memory_link,html.prop .home-memory_hint,html.prop .rl-anos small,html.prop .rostos-library_bar,html.prop .rostos-library_toggle button,html.prop .rosto_header-meta,html.prop .rosto_caption,html.prop .rosto_credit,html.prop .sb_hud small,html.prop .sb_mark,html.prop .documents_status,html.prop .documents_title span,html.prop .agenda_date,html.prop .agenda_item.nx .agenda_date::before,html.prop .walk-intro_facts dt,html.prop .walk-scene_kicker,html.prop .walk-scene_ticks,html.prop .walk-scene_km small,html.prop .section_walk-info dt,html.prop .memory-quote_author,html.prop .home-manifesto_note,html.prop .about-board_list dt,html.prop .chapter_component.is-quote .chapter_year,html.prop blockquote.text-size-large footer,html.prop .menu_footer,html.prop .home-hero_tag,html.prop .home-hero_hint,html.prop .home-trail_paragraph,html.prop .home-trail_kicker,html.prop .tag,html.prop .join_label,html.prop .join_price-label,html.prop .join_note,html.prop .form_label,html.prop .form_legend,html.prop .form_field>label,html.prop .form_field>legend,html.prop .form_field-hint,html.prop .form_field-error,html.prop .form_checkbox,html.prop .form_group-error,html.prop .form_note,html.prop .contact_copy,html.prop .contact-map_coords,html.prop .legal_nav a,html.prop .legal_note,html.prop .legal_table table,html.prop .legal_table th,html.prop .drawer_label,html.prop .drawer_fee,html.prop .drawer_step-count,html.prop .drawer_review dt,html.prop .drawer_review button,html.prop .footer_heading,html.prop .footer_bottom,html.prop .fk_hint,html.prop .fk_b,html.prop .fk_count span,html.prop .hx_cap,html.prop .loader_bottom{font-size:var(--fs-small);line-height:var(--lh-small);letter-spacing:var(--ls-small);font-weight:500}
 /* títulos nos papéis grandes: Exo, equilíbrio de linhas */
 html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html.prop .rosto_title,html.prop .home-hero_title,html.prop .hx .home-hero_title,html.prop .home-ascent_end-title,html.prop .memory-sky_name,html.prop .chapter_year,html.prop .heading-style-h1,html.prop .home-ascent_title,html.prop .rosto-hero_component .rosto_title,html.prop .heading-style-h2,html.prop .home-ascent_beat h2,html.prop .home-index_name,html.prop .walk-timer_list b,html.prop .fk_count,html.prop .heading-style-h3,html.prop .rostos-library_shelf.is-list .rostos-library_name,html.prop .documents_heading,html.prop .chapter_component h3,html.prop .home-ascent_hud b,html.prop .fk_name{font-family:var(--exo);font-weight:800;text-wrap:balance}
 /* números que contam: algarismos tabulares */
@@ -1317,11 +1305,9 @@ html.prop .section_home-ascent .home-ascent_end .button.is-outline{color:var(--w
    5. Secções: --sec em cima e em baixo. O cabeçalho de página nunca encosta ao conteúdo.
    6. Controlos: 56 px (botão e campo), 48 px (pequenos).
    ========================================================= */
-html.prop{--profile-h:clamp(96px,12vh,128px);--ctl:56px;--ctl-s:48px}
+html.prop{--ctl:56px;--ctl-s:48px}
 /* 5. depois do cabeçalho verde, o conteúdo respira uma secção inteira */
 html.prop .section_page-header+.padding-section-bottom,html.prop .section_page-header+section:not(.section_picture):not([class*=chapters]){padding-top:var(--sec)}
-html.prop .has-profile{padding-bottom:calc(var(--profile-h) + var(--s5))!important}
-html.prop .page-profile_component{height:var(--profile-h)}
 html.prop .section_page-header .heading-style-h1{margin-top:var(--s5)}
 html.prop .section_page-header .page-header_meta{margin-top:var(--s5);padding-top:var(--s3)}
 /* 1. etiqueta e valor */
@@ -1629,11 +1615,13 @@ html.prop .rosto_facts>div{display:contents}
 html.prop .nav_component[data-tema=claro] .nav_links{background:rgb(12 21 16 / .42);box-shadow:inset 0 0 0 1px rgb(246 248 243 / .12)}
 
 /* ---------- formulário: indicativo, códigos postais por país, sugestões de localidade (lote 3) ---------- */
-.form_tel{display:flex;align-items:stretch;gap:12px}
+.form_tel{display:flex;align-items:stretch;gap:14px;border-bottom:1.5px solid var(--ln)}
+.form_field .form_tel input{border-bottom:0}
 .form_tel input{flex:1;min-width:0}
-.form_prefix{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:10px 22px 12px 0;border-bottom:1.5px solid var(--ln);font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b2a1f' stroke-width='1.5'/%3E%3C/svg%3E") right 2px center/11px no-repeat}
+.form_prefix{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:10px 22px 12px 0;font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b2a1f' stroke-width='1.5'/%3E%3C/svg%3E") right 2px center/11px no-repeat}
 .form_field .form_prefix select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;padding:0;border:0;font-size:16px}
-.form_prefix:has(select:focus-visible){outline:2px solid var(--v);outline-offset:4px;border-radius:2px}
+.form_field .form_prefix select:focus,.form_field .form_prefix select:focus-visible{outline:none;box-shadow:none}
+.form_prefix:has(select:focus-visible) .form_prefix-value{color:var(--v);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
 .form_suggest{position:absolute;z-index:5;left:0;right:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;background:var(--w);border-radius:10px;box-shadow:0 18px 40px -12px rgb(12 21 16 / .28),0 0 0 1px var(--ln)}
 .form_suggest li{padding:11px 12px;border-radius:6px;font-size:17px;line-height:1.3;cursor:pointer;color:var(--t)}
 .form_suggest li b{font-weight:650;color:var(--v-dd)}
@@ -1650,3 +1638,8 @@ html.prop .nav_component[data-tema=claro] .nav_links{background:rgb(12 21 16 / .
 .cookie_actions button:hover{background:var(--w);color:var(--v-dd)}
 .cookie_actions button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 @media (max-width:479px){.cookie_component{left:12px;right:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}.cookie_component{padding:18px 16px 16px}.cookie_actions{gap:6px}.cookie_actions button{padding:0 4px;white-space:normal;line-height:1.1}}
+/* caixas de hover das listas (Documentos, Órgãos Sociais): o mesmo espaço em cima, em baixo e dos lados */
+html.prop .documents_list li,html.prop .documents_list li:first-child,html.prop .about-board_list>div{padding-block:var(--s3)}
+html.prop .dh.is-in>:first-child{translate:var(--s3) 0}
+html.prop .dh.is-in>:last-child{translate:calc(var(--s3) * -1) 0}
+@media (max-width:767px){html.prop .dh.is-in>:last-child{translate:var(--s3) 0}}

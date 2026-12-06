@@ -394,7 +394,7 @@ function cookieBar(){
   bar.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; window.ALV_CONSENT = b.dataset.ck; ls.set(CK, JSON.stringify({ v: b.dataset.ck, d: new Date().toISOString().slice(0, 10) })); hide(); });
   /* "Mudar a escolha de cookies": qualquer ligação para #cookies-escolha volta a abrir o aviso */
   document.addEventListener('click', e => { const a = e.target.closest('a[href$="#cookies-escolha"], [data-cookies-open]'); if (!a) return; e.preventDefault(); show(); $('button', bar).focus({ preventScroll: true }); });
-  if (!saved) setTimeout(show, document.documentElement.classList.contains('ld-on') ? 5600 : 1400);
+  if (!saved) setTimeout(show, 10000);
 }
 
 /* ---------- sócio drawer (outside <main>, survives navigation) ---------- */
@@ -755,35 +755,6 @@ function rostoFrame(m, slug, n, idade, credit, ld){
     gsap.to(im, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: top, start: 'top top', end: 'bottom top', scrub: true } }); }
 }
 
-/* ---------- proposta: cada página é um ponto do caminho ---------- */
-let trkP = null;
-const trkLoad = () => trkP || (trkP = fetch(BASE + 'alvoco-terreno.json').then(r => r.json()).then(j => j.trk).catch(e => { trkP = null; throw e; }));
-const PSPOT = { sobre: .2, documentos: .3, rostos: .4, agenda: .58, contactos: .76, privacidade: .9, cookies: .94 };
-function profileHead(m){
-  const f = fileOf(location), at = PSPOT[f], h = $('.section_page-header, .section_legal-header', m); if (at == null || !h) return;
-  const box = document.createElement('div'); box.className = 'page-profile_component'; box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = '<svg preserveAspectRatio="none"><path class="page-profile_ground"/><path class="page-profile_line"/><path class="page-profile_walked"/></svg><i class="page-profile_lamp"></i><span class="page-profile_caption"></span>';
-  h.classList.add('has-profile'); h.appendChild(box);
-  trkLoad().then(trk => { if (!box.isConnected) return;
-    const L = trk[trk.length - 1][3], lo = 230, hi = 1260, W = 1000, H = 200;
-    const pt = d => { let i = 1; while (i < trk.length - 1 && trk[i][3] < d) i++; const a = trk[i - 1], b = trk[i], k = b[3] > a[3] ? (d - a[3]) / (b[3] - a[3]) : 0; return a[2] + (b[2] - a[2]) * k; };
-    const N = 160, xs = Array.from({ length: N + 1 }, (_, i) => i / N), y = e => H - (e - lo) / (hi - lo) * H * .92;
-    const line = xs.map((x, i) => (i ? 'L' : 'M') + (x * W).toFixed(1) + ' ' + y(pt(x * L)).toFixed(1)).join(' ');
-    const svg = $('svg', box); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    $('.page-profile_ground', box).setAttribute('d', line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z'); $('.page-profile_line', box).setAttribute('d', line);
-    const walked = xs.filter(x => x <= at).map((x, i) => (i ? 'L' : 'M') + (x * W).toFixed(1) + ' ' + y(pt(x * L)).toFixed(1)).join(' ') + ' L' + (at * W).toFixed(1) + ' ' + y(pt(at * L)).toFixed(1);
-    const w = $('.page-profile_walked', box); w.setAttribute('d', walked);
-    const ele = Math.round(pt(at * L)), lamp = $('.page-profile_lamp', box), cap = $('.page-profile_caption', box);
-    cap.textContent = ele + ' m, ao km ' + (at * L / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' da Caminhada';
-    const place = () => { const r = box.getBoundingClientRect(), x = at * r.width, yy = y(ele) / H * r.height;
-      lamp.style.transform = 'translate(' + x + 'px,' + yy + 'px)'; const cw = cap.offsetWidth, gx = Math.max(20, Math.min(56, innerWidth * .034)), cx = x + 18 + cw > r.width - gx ? x - 18 - cw : x + 18; cap.style.transform = 'translate(' + Math.max(gx, cx) + 'px,' + (yy - 34) + 'px)'; };
-    place(); on(window, 'resize', place); if (document.fonts) document.fonts.ready.then(place);
-    if (RM) { box.classList.add('on'); return; }
-    gsap.set(w, { drawSVG: '0%' }); gsap.set([lamp, cap], { opacity: 0 });
-    gate.then(() => gsap.timeline({ delay: .4 }).add(() => box.classList.add('on')).to(w, { drawSVG: '100%', duration: 1.8, ease: 'power2.inOut' }, 0).to([lamp, cap], { opacity: 1, duration: .6, stagger: .15 }, 1.5));
-  }).catch(() => box.remove());
-}
-
 /* ---------- proposta: o ano em volta, como um relógio ---------- */
 const MESF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const mesDe = t => { t = t.toLowerCase(); const d = parseInt(t, 10); const i = MESF.findIndex(n => t.includes(n)); return i < 0 ? null : i + (d > 0 ? (d - 1) / 31 : .5); };
@@ -901,14 +872,14 @@ function propNav(){
   const pill = document.createElement('span'); pill.className = 'nav_pill'; pill.setAttribute('aria-hidden', 'true'); ls_.prepend(pill);
   const links = $$('.nav_link', ls_);
   const to = a => { if (!a) { pill.style.opacity = 0; return; } pill.style.opacity = 1; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = 'translateX(' + a.offsetLeft + 'px)'; };
-  pillTo = () => to(links.find(a => a.getAttribute('aria-current') === 'page'));
+  pillTo = () => { ls_.classList.remove('is-hover'); links.forEach(x => x.classList.remove('is-hover')); to(links.find(a => a.getAttribute('aria-current') === 'page')); };
   links.forEach(a => { a.addEventListener('pointerenter', () => { links.forEach(x => x.classList.toggle('is-hover', x === a)); ls_.classList.add('is-hover'); to(a); }); });
   ls_.addEventListener('pointerleave', () => { ls_.classList.remove('is-hover'); links.forEach(x => x.classList.remove('is-hover')); pillTo(); });
   addEventListener('resize', () => pillTo());
   /* some ao descer, volta ao subir */
   let ly = scrollY;
   addEventListener('scroll', () => { const y = scrollY, d = y - ly; ly = y; if (Math.abs(d) < 4) return;
-    nav.classList.toggle('is-hidden', d > 0 && y > innerHeight * .6 && !document.body.classList.contains('lock')); }, { passive: true });
+    const hid = d > 0 && y > innerHeight * .6 && !document.body.classList.contains('lock'); if (hid && !nav.classList.contains('is-hidden')) pillTo(); nav.classList.toggle('is-hidden', hid); }, { passive: true });
 }
 function propPrep(m){
   $$('.section_page-header, .rosto_header, .section_legal-header', m).forEach(s => { s.dataset.tema = 'claro'; });
@@ -1064,10 +1035,10 @@ function night(m){
 }
 function strip(m){
   const row = $('.home-rostos_row', m); if (!row) return;
-  $$('.home-rostos_card', row).forEach(c => { const ne = $('.home-rostos_name', c), re = $('.home-rostos_role', c), n = ne.textContent.trim(), a = re.textContent.trim(), age = c.dataset.idade, tw = /^Gémea/.test(a);
+  $$('.home-rostos_card', row).forEach(c => { const ne = $('.home-rostos_name', c), re = $('.home-rostos_role', c), n = ne.textContent.trim(), a = re.textContent.trim(), age = c.dataset.idade;
     c.dataset.pt = first(n); if (c.dataset.slug) c.setAttribute('href', '/rosto/' + c.dataset.slug); c.draggable = false; const im = $('img', c); if (im) im.draggable = false;
     re.classList.remove('w-dyn-bind-empty');
-    if (a && !tw) { ne.textContent = a; re.textContent = n + (age ? ', ' + age : ''); } else re.textContent = a ? a + (age ? ', ' + age : '') : 'Alvoco das Várzeas'; });
+    re.textContent = a ? a + (age ? ', ' + age : '') : age || 'Alvoco das Várzeas'; });
   if (!$('.home-rostos_card', row)) return;
   let down = false, sx = 0, sl = 0, moved = 0, vx = 0, lx = 0, lt = 0;
   on(row, 'pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; down = true; sx = lx = e.clientX; sl = row.scrollLeft; moved = 0; vx = 0; lt = performance.now(); gsap.killTweensOf(row); });
@@ -1232,7 +1203,7 @@ function mount(firstLoad){
   propPrep(m);
   const ready = ({ home, sobre, rostos, rosto, caminhada, agenda, contactos, graca })[page]?.(m, firstLoad);
   join(m);
-  propAfter(m); profileHead(m); legalSpy(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
+  propAfter(m); legalSpy(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
   reveal(m);
   navInit(m.dataset.tema || '');
   footer();
