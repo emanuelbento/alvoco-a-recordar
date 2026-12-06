@@ -7,7 +7,7 @@ ScrollTrigger.getAll().filter(s=>s.trigger===sec).forEach(s=>{if(s.animation)s.a
 gsap.set([track,lamp],{clearProps:'transform'});
 const st=document.createElement('style');st.textContent=[
 '.sb_ground{fill:rgb(246 248 243 / .035);stroke:none}',
-'.sb_hud{position:absolute;right:var(--gx);bottom:clamp(28px,4vh,56px);z-index:3;display:flex;gap:clamp(24px,3vw,56px);align-items:flex-end;color:var(--w);pointer-events:none;font-variant-numeric:tabular-nums}',
+'.sb_hud{position:absolute;right:var(--gx);top:calc(var(--nav) + clamp(28px,5vh,64px));z-index:3;display:flex;gap:clamp(24px,3vw,56px);align-items:flex-end;color:var(--w);pointer-events:none;font-variant-numeric:tabular-nums}',
 '.sb_hud div{display:grid;gap:6px}',
 '.sb_hud small{font:500 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:rgb(246 248 243 / .5)}',
 '.sb_hud b{font:800 clamp(34px,3.6vw,64px)/.9 var(--exo);letter-spacing:-.02em}',
