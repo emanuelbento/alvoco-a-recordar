@@ -651,6 +651,24 @@ function rostoProp(m){
   top.append(p, h);
 }
 
+/* ---------- proposta: retrato e legenda, como na parede de um museu ---------- */
+const MEMORIA = ['jose-lobo']; /* protótipo: no Webflow passa a ler o campo em-memoria */
+function rostoFrame(m, slug, n, idade, credit, ld){
+  const top = $('.rosto-hero_component', m), h = $('.rosto_header', m), al = $('.rosto_header-alias', m), body = $('.rosto_body', m); if (!top || !h) return;
+  top.classList.add('is-frame'); if (body) body.classList.add('is-read');
+  const alcunha = (al && al.textContent.split(',')[0].trim()) || '', foto = credit.replace(/^Fotografia de\s+/i, '');
+  const rows = [[ 'Idade', idade ? idade + ', à data do retrato' : '' ], [ 'Conhecido por', alcunha ], [ 'Fotografia', foto ]].filter(r => r[1]);
+  const side = document.createElement('div'); side.className = 'rosto_aside';
+  side.innerHTML = (MEMORIA.includes(slug) ? '<p class="rosto_memory"><span class="rosto_memory-dot" aria-hidden="true"></span>Em memória</p>' : '') +
+    '<dl class="rosto_facts">' + rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
+  if (al) al.remove(); h.append(side);
+  /* o texto de abertura lê-se calmo: entra inteiro, sem palavra a palavra */
+  if (ld) ld.dataset.r = 'fade';
+  const im = $('.rosto_image-wrap img', top);
+  if (!RM && im) { gsap.fromTo(im, { scale: 1.08 }, { scale: 1, duration: 1.8, ease: 'out' });
+    gsap.to(im, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: top, start: 'top top', end: 'bottom top', scrub: true } }); }
+}
+
 /* ---------- proposta: cada página é um ponto do caminho ---------- */
 let trkP = null;
 const trkLoad = () => trkP || (trkP = fetch(BASE + 'alvoco-terreno.json').then(r => r.json()).then(j => j.trk).catch(e => { trkP = null; throw e; }));
@@ -1037,6 +1055,7 @@ function rosto(m){
   if (!ld.textContent.trim()) { fill(ld, 'O registo de ' + f + ' ainda está por escrever.'); col.classList.remove('w-dyn-bind-empty');
     col.innerHTML = '<p>Conheces a história de ' + f + '? Uma alcunha, um ofício, uma casa, uma tarde que ficou. Conta-nos e ajudas a completar este registo.</p><p><a class="button is-outline" href="/contactos#memoria">Contar uma memória</a></p>'; }
   if (!q.textContent.trim()) q.remove();
+  rostoFrame(m, slug, n, al.dataset.idade, cr.textContent.trim(), ld);
   /* the collection list holds every face: only the one after this page stays */
   const its = $$('.rosto-next_item', m), at = its.findIndex(x => $('.rosto-next_component', x).dataset.slug === slug), nx = its[(at + 1) % its.length];
   its.forEach(x => { if (x !== nx) x.remove(); });

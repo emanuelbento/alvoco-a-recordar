@@ -1587,3 +1587,37 @@ html.prop .about-years_nav a:hover{opacity:.85}
 html.prop .about-years_nav a.is-current{opacity:1;font-weight:600}
 html.prop .about-years_nav a.is-current::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;background:currentColor}
 @media (max-width:991px){html.prop .is-tint .chapter_component{min-height:0;padding-block:var(--sec)}}
+
+/* ---------- proposta: rosto como retrato e legenda (lote 2) ---------- */
+html.prop .rosto-hero_component.is-frame{display:block;position:relative;background:var(--v);color:var(--p)}
+html.prop .is-frame>.rosto_header-meta{position:absolute;z-index:2;top:calc(var(--nav) + var(--s2));left:var(--gx);right:var(--gx);width:auto;margin:0;padding-bottom:0;border:0;color:var(--w)}
+html.prop .is-frame .rosto_portrait{position:relative;height:auto;padding:0;overflow:clip}
+html.prop .is-frame .rosto_portrait::after{content:"";position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(rgb(12 21 16 / .62),rgb(12 21 16 / 0));pointer-events:none}
+html.prop .is-frame .rosto_figure{width:100%;margin:0;gap:0}
+html.prop .is-frame .rosto_image-wrap{width:100%;height:100vh;max-height:none;aspect-ratio:auto;border-radius:0;overflow:clip}
+@supports (height:100lvh){html.prop .is-frame .rosto_image-wrap{height:100lvh}}
+html.prop .is-frame .rosto_image-wrap img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform-origin:50% 30%}
+html.prop .is-frame .rosto_caption{display:none}
+html.prop .is-frame .rosto_header{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:end;width:auto;min-height:0;margin:0;padding:var(--s5) var(--gx) var(--s6)}
+html.prop .is-frame .rosto_title{grid-column:1/span 8;margin:0;font-size:clamp(3rem,7vw,9.5rem);line-height:.86;color:var(--p);text-wrap:balance}
+html.prop .rosto_aside{grid-column:9/span 4;padding-bottom:.6em}
+html.prop .rosto_memory{display:flex;align-items:center;gap:12px;margin:0 0 var(--s3);font:600 16px/1.3 var(--sans);color:var(--lamp)}
+html.prop .rosto_memory-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#fff3d6;box-shadow:0 0 10px 3px rgb(255 226 166 / .55)}
+html.prop .rosto_facts{display:grid;gap:14px;margin:0;padding-top:var(--s2);border-top:1px solid rgb(233 236 228 / .24)}
+html.prop .rosto_facts>div{display:grid;grid-template-columns:minmax(0,9ch) minmax(0,1fr);gap:var(--gap);align-items:baseline}
+html.prop .rosto_facts dt{font-size:15px;color:rgb(233 236 228 / .62)}
+html.prop .rosto_facts dd{margin:0;font-size:17px;line-height:1.35;color:var(--p)}
+html.prop .rosto_body.is-read .rosto_lede{grid-column:4/span 7;margin-bottom:var(--s5)}
+html.prop .rosto_body.is-read .rosto_column{grid-column:4/span 7}
+html.prop .rosto_body.is-read .rosto_quote{grid-column:4/span 7;margin:var(--s6) 0;font-size:clamp(30px,3.2vw,56px);line-height:1}
+html.prop .rosto_body.is-read .rosto_credit{grid-column:4/span 7;font-size:15px}
+@media (max-width:991px){
+html.prop .is-frame .rosto_title{grid-column:1/-1}
+html.prop .rosto_aside{grid-column:1/span 8;margin-top:var(--s4)}
+html.prop .rosto_body.is-read :is(.rosto_lede,.rosto_column,.rosto_quote,.rosto_credit){grid-column:2/span 10}}
+@media (max-width:767px){
+html.prop .is-frame .rosto_image-wrap{height:auto;aspect-ratio:4/5}
+html.prop .is-frame .rosto_header{padding-top:var(--s4)}
+html.prop .is-frame .rosto_title{font-size:clamp(2.6rem,13vw,4.4rem)}
+html.prop .rosto_aside{grid-column:1/-1}
+html.prop .rosto_body.is-read :is(.rosto_lede,.rosto_column,.rosto_quote,.rosto_credit){grid-column:1/-1}}
