@@ -944,3 +944,167 @@ html.prop footer .link-underline{display:inline-block;padding-block:10px}
 }
 @media (max-width:899px){.sb_hud,.sb_mark,.sb_ground{display:none}}
 @media (prefers-reduced-motion:reduce){.yr *{transition:none!important}}
+/* ================= REDESENHO (html.prop) =================
+   Sistema: Exo em caixa de frase, apertada e grande. Corpo maior.
+   Cabeçalhos de página em campo verde. A fotografia abre como
+   uma janela. Navegação numa cápsula. O rodapé revela-se por baixo. */
+html.prop{--rad:clamp(14px,1.4vw,22px);--nav:76px}
+html.prop body{font-size:clamp(17px,1.16vw,20px);line-height:1.55}
+html.prop main *,html.prop .footer_component *,html.prop .transition_component *,html.prop .menu_component *,html.prop .drawer_component *{text-transform:none!important}
+html.prop .heading-style-h1,html.prop .heading-style-h2,html.prop .heading-style-h3{letter-spacing:-.045em;text-wrap:balance}
+html.prop .heading-style-h1{line-height:.88}
+html.prop .heading-style-h2{font-size:clamp(2.6rem,6.6vw,8rem);line-height:.9}
+html.prop .heading-style-h3{letter-spacing:-.03em;line-height:1}
+html.prop .text-style-label{font-size:15px;letter-spacing:0;font-weight:500}
+html.prop .text-size-large{font-size:clamp(20px,1.75vw,30px);letter-spacing:-.018em}
+html.prop .text-size-xlarge{letter-spacing:-.03em}
+/* botões: 56px de altura, a cor sobe por dentro */
+html.prop .button{height:56px;padding:0 28px;font-size:16px;position:relative;overflow:clip;isolation:isolate}
+html.prop .button.is-small{height:48px;padding:0 22px;font-size:15px}
+html.prop .button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--v-dd);transform:translateY(101%);transition:transform .6s var(--ease)}
+html.prop .button.is-light::before{background:var(--v-l)}
+html.prop .button.is-outline::before{background:currentColor}
+@media (hover:hover){
+html.prop .button:hover{background:var(--v)}
+html.prop .button.is-light:hover{background:var(--w)}
+html.prop .button.is-outline:hover{background:transparent;color:inherit}
+html.prop .button:hover::before{transform:none}
+html.prop .button.is-outline:hover .btn-tx,html.prop .button.is-outline:hover .button_dot{color:var(--p);mix-blend-mode:normal}
+html.prop .background-color-dark .button.is-outline:hover .btn-tx,html.prop .background-color-night .button.is-outline:hover .btn-tx,html.prop .footer_component .button.is-outline:hover .btn-tx{color:var(--v-dd)}
+}
+/* navegação: logótipo solto, ligações numa cápsula com indicador que desliza */
+html.prop .nav_bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .7s var(--ease),color .3s}
+html.prop .nav_component.is-hidden .nav_bar{transform:translateY(-120%)}
+html.prop .nav_links{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--nav)/2);transform:translate(-50%,-50%);gap:0;padding:6px;border-radius:999px;background:rgb(27 42 31 / .9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--p);font-size:15px;box-shadow:0 10px 30px -12px rgb(12 21 16 / .5)}
+html.prop .nav_component[data-tema=claro] .nav_links{background:rgb(233 236 228 / .14);box-shadow:inset 0 0 0 1px rgb(246 248 243 / .14)}
+html.prop .nav_link{z-index:1;padding:12px 18px;border-radius:999px;transition:color .45s var(--out)}
+html.prop .nav_link::after{display:none}
+html.prop .nav_link[aria-current=page]{color:var(--v-dd)}
+html.prop .nav_links.is-hover .nav_link[aria-current=page]{color:var(--p)}
+html.prop .nav_links.is-hover .nav_link.is-hover{color:var(--v-dd)}
+html.prop .nav_pill{position:absolute;left:0;top:6px;bottom:6px;border-radius:999px;background:var(--p);pointer-events:none;transition:transform .55s var(--ease),width .55s var(--ease),opacity .3s}
+html.prop .nav_component .button{height:48px}
+html.prop .nav_burger{width:52px;height:52px;background:var(--v-dd)}
+html.prop .nav_burger-line:first-child{top:22px}
+html.prop .nav_burger-line:last-child{top:29px}
+html.prop .nav_burger-line{left:17px;right:17px}
+/* menu do telemóvel: ligações enormes, uma por linha */
+html.prop .menu_component{background:var(--v)}
+/* transição: campo verde, nome da página em grande */
+html.prop .transition_wipe{background:var(--v-dd)}
+html.prop .transition_cover{background:var(--v);color:var(--p)}
+html.prop .transition_content{align-items:flex-start;text-align:left;width:100%;padding:0 var(--gx)}
+html.prop .transition_mark{display:none}
+html.prop .transition_name{font-size:clamp(3.4rem,13vw,15rem);letter-spacing:-.055em;line-height:.9}
+/* cabeçalho das páginas: campo verde, título em baixo */
+html.prop .section_page-header{position:relative;min-height:min(92svh,980px);display:flex;flex-direction:column;justify-content:flex-end;padding-top:calc(var(--nav) + var(--s5));padding-bottom:var(--s5);background:var(--v);color:var(--p)}
+html.prop .section_page-header>.text-style-label{margin-bottom:auto;color:rgb(233 236 228 / .74);font-size:16px}
+html.prop .section_page-header .heading-style-h1{color:var(--p);font-size:clamp(3.4rem,min(14vw,24vh),17rem);line-height:.86;letter-spacing:-.06em;margin-top:var(--s5)}
+html.prop .section_page-header .page-header_meta{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid rgb(233 236 228 / .24)}
+html.prop .section_page-header .page-header_meta .text-size-large{grid-column:7/span 6;color:var(--p)}
+html.prop .section_page-header .text-style-label,html.prop .section_page-header p{color:rgb(233 236 228 / .82)}
+html.prop .section_page-header .agenda-next_title{color:var(--p)}
+html.prop .section_page-header .agenda-next_date{color:rgb(233 236 228 / .74)}
+html.prop .section_page-header :focus-visible{outline-color:var(--lamp)}
+html.prop .section_page-header .agenda-header_meta .text-size-large{grid-column:1/span 5}
+html.prop .section_legal-header{background:var(--v);color:var(--p)}
+@media (max-width:991px){
+html.prop .section_page-header{min-height:78svh}
+html.prop .section_page-header .page-header_meta .text-size-large,html.prop .section_page-header .agenda-header_meta .text-size-large{grid-column:1/-1}
+}
+/* a fotografia como janela que abre */
+html.prop .section_picture{position:relative;z-index:2}
+html.prop .picture_figure{will-change:clip-path}
+html.prop .picture_figure::after{opacity:.6}
+html.prop .picture_caption{font-size:15px}
+/* INÍCIO */
+html.prop .section_home-hero{height:auto;min-height:100svh;background:var(--p);color:var(--t);align-items:stretch}
+html.prop .home-hero_background,html.prop .home-hero_hint{display:none}
+html.prop .home-hero_content{display:flex;flex-direction:column;padding-top:calc(var(--nav) + var(--s4));padding-bottom:calc(36svh + var(--s4))}
+html.prop .home-hero_eyebrow{color:var(--t-2);font-size:16px;margin:0 0 auto}
+html.prop .home-hero_title{color:var(--v);font-size:clamp(3.6rem,14.6vw,19rem);line-height:.84;letter-spacing:-.065em;margin-top:var(--s5)}
+html.prop .home-hero_footer{justify-content:flex-start}
+html.prop .home-hero_text{color:var(--t);max-width:34ch;font-size:clamp(18px,1.4vw,23px);line-height:1.4}
+html.prop .section_home-hero+.section_picture{margin-top:-36svh}
+html.prop .home-hero_footer{width:44%}
+@media (max-width:767px){
+html.prop .home-hero_content{padding-bottom:calc(30svh + var(--s4))}
+html.prop .section_home-hero+.section_picture{margin-top:-28svh}
+html.prop .home-hero_footer{width:auto}
+html.prop .home-hero_text{font-size:17px}
+}
+html.prop .home-manifesto_text{font-size:clamp(28px,3.9vw,70px);line-height:1.08}
+html.prop .home-manifesto_label{font-size:16px}
+html.prop .home-rostos_card .image-wrapper{aspect-ratio:3/4;border-radius:var(--rad)}
+html.prop .home-rostos_name,html.prop .rostos-library_name{letter-spacing:-.03em;font-size:clamp(22px,1.9vw,32px)}
+html.prop .home-rostos_role,html.prop .rostos-library_alias{font-size:16px}
+html.prop .home-rostos_item{width:clamp(270px,27vw,460px)}
+html.prop .home-rostos_item:nth-child(even){margin-top:clamp(40px,6vw,110px)}
+html.prop .home-rostos_arrow{width:60px;height:60px}
+html.prop .home-night_clock{letter-spacing:-.06em}
+html.prop .home-memory_name{letter-spacing:-.03em}
+html.prop .yr_title{letter-spacing:-.045em}
+html.prop .yr_pin b{letter-spacing:-.01em;font-size:clamp(13px,1vw,16px)}
+html.prop .yr_month span,html.prop .yr_today span{letter-spacing:0;font-size:13px}
+html.prop .sb_hud small,html.prop .sb_mark{letter-spacing:0;font-size:13px}
+/* SOBRE: capítulos empilhados como fichas */
+html.prop .chapter_component{border-radius:var(--rad) var(--rad) 0 0;box-shadow:0 -24px 60px -30px rgb(12 21 16 / .45)}
+html.prop .chapter_year{font-size:clamp(84px,15vw,270px);letter-spacing:-.07em;line-height:.8}
+html.prop .chapter_component h3{font:800 clamp(26px,2.4vw,40px)/1 var(--exo);letter-spacing:-.03em}
+html.prop .chapter_image .image-wrapper{border-radius:var(--rad)}
+html.prop .chapter_component .chapter_quote{letter-spacing:-.045em}
+html.prop .about-activities_item{border-top:0;padding:var(--s3);border-radius:var(--rad);background:rgb(246 248 243 / .06)}
+html.prop .about-board_list>div,html.prop .documents_list li{position:relative;isolation:isolate}
+/* lista com preenchimento direcional (documentos, direção) */
+html.prop .dh::before{content:"";position:absolute;inset:0 calc(var(--s2)*-1);z-index:-1;border-radius:12px;background:var(--p-2);transform:scaleY(0);transform-origin:50% var(--o,0%);transition:transform .5s var(--ease)}
+html.prop .dh.is-in::before{transform:scaleY(1)}
+html.prop .documents_heading{letter-spacing:-.03em;font-size:clamp(26px,2.6vw,42px)}
+html.prop .documents_title b{font-size:19px}
+html.prop .documents_title span{font-size:15px}
+html.prop .documents_status{font-size:14px;padding:10px 14px}
+/* ROSTOS: parede assimétrica */
+html.prop .rostos-library_image-wrap{aspect-ratio:4/5;border-radius:var(--rad)}
+html.prop .rostos-library_shelf:not(.is-list){gap:var(--s6) var(--gap)}
+html.prop .rostos-library_shelf:not(.is-list)>*:nth-child(3n+2){margin-top:clamp(60px,9vw,170px)}
+html.prop .rostos-library_shelf:not(.is-list)>*:nth-child(3n){margin-top:clamp(24px,3.5vw,64px)}
+html.prop .rostos-library_shelf.is-list .rostos-library_image-wrap{aspect-ratio:1;border-radius:12px}
+html.prop .rostos-library_shelf.is-list .rostos-library_name{font-size:clamp(26px,3.6vw,60px)}
+html.prop .rostos-library_bar{font-size:16px;border:0;padding-block:var(--s3) 0}
+html.prop .rostos-library_toggle button{height:48px;padding:0 22px;font-size:15px}
+html.prop .rl-anos{display:flex;align-items:baseline;gap:.4em;font:800 clamp(22px,2vw,34px)/1 var(--exo);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html.prop .rl-anos small{font:500 16px/1.3 var(--sans);letter-spacing:0;color:var(--t-2)}
+@media (max-width:991px){html.prop .rostos-library_shelf:not(.is-list)>*:nth-child(n){margin-top:0}html.prop .rostos-library_shelf:not(.is-list)>*:nth-child(even){margin-top:clamp(40px,8vw,90px)}}
+@media (max-width:479px){html.prop .rostos-library_shelf:not(.is-list)>*:nth-child(even){margin-top:0}}
+/* ROSTO */
+html.prop .rosto_header{background:var(--v);color:var(--p);padding-bottom:calc(var(--s6) + 18svh)}
+html.prop .rosto_title{color:var(--p);font-size:clamp(3.2rem,11vw,13rem);letter-spacing:-.06em}
+html.prop .rosto_header-meta{color:rgb(233 236 228 / .74);border-color:rgb(233 236 228 / .24);font-size:15px}
+html.prop .rosto_header-alias{color:rgb(233 236 228 / .82)}
+html.prop .rosto_portrait{margin-top:-18svh;position:relative;z-index:1}
+html.prop .rosto_image-wrap{border-radius:var(--rad)}
+html.prop .rosto_quote{letter-spacing:-.045em}
+html.prop .rosto-next_title{letter-spacing:-.055em}
+/* CAMINHADA: só tipografia fora da cena */
+html.prop .walk-intro_facts dd{letter-spacing:-.02em}
+html.prop .section_walk-history .image-wrapper,html.prop .walk-history_picture .image-wrapper{border-radius:var(--rad)}
+html.prop .section_walk-info dl>div{padding-block:22px 26px}
+html.prop .section_walk-info dt{font-size:15px}
+/* AGENDA */
+html.prop .agenda_item h3{letter-spacing:-.045em}
+html.prop .agenda_date{font-size:16px}
+html.prop .agenda_description{font-size:clamp(17px,1.2vw,20px)}
+html.prop .agenda-next_title{letter-spacing:-.05em}
+/* CONTACTOS: campos maiores */
+html.prop .form_label,html.prop .form_legend{font-size:15px}
+html.prop .contact-map_component{border-radius:var(--rad);overflow:clip}
+/* EM MEMÓRIA: a estrela fica, muda só a letra */
+html.prop .memory-quote_component .text-size-xlarge{letter-spacing:-.035em}
+html.prop .memory-details_photo{border-radius:var(--rad)}
+/* RODAPÉ: revela-se por baixo da página */
+html.prop main{position:relative;z-index:1;background:var(--p);border-radius:0 0 var(--rad) var(--rad);overflow:clip}
+html.prop .footer_component{margin-top:calc(var(--rad)*-1);padding-top:calc(var(--sec) + var(--rad))}
+html.prop .footer_title{letter-spacing:-.06em;line-height:.86}
+html.prop .footer_heading{font-size:15px}
+html.prop .footer_list{font-size:17px}
+html.prop .footer_bottom{font-size:15px}
+@media (prefers-reduced-motion:reduce){html.prop .button::before,html.prop .nav_pill,html.prop .dh::before{transition:none}}

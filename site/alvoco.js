@@ -516,6 +516,55 @@ function propBar(){
   b.addEventListener('click', e => { e.preventDefault(); ss.del('alvProp'); location.href = location.pathname + '?atual'; });
 }
 
+
+/* ---------- redesenho (só com a proposta) ---------- */
+let pillTo = () => {};
+function propNav(){
+  const ls_ = $('.nav_links'); if (!ls_) return;
+  const pill = document.createElement('span'); pill.className = 'nav_pill'; pill.setAttribute('aria-hidden', 'true'); ls_.prepend(pill);
+  const links = $$('.nav_link', ls_);
+  const to = a => { if (!a) { pill.style.opacity = 0; return; } pill.style.opacity = 1; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = 'translateX(' + a.offsetLeft + 'px)'; };
+  pillTo = () => to(links.find(a => a.getAttribute('aria-current') === 'page'));
+  links.forEach(a => { a.addEventListener('pointerenter', () => { links.forEach(x => x.classList.toggle('is-hover', x === a)); ls_.classList.add('is-hover'); to(a); }); });
+  ls_.addEventListener('pointerleave', () => { ls_.classList.remove('is-hover'); links.forEach(x => x.classList.remove('is-hover')); pillTo(); });
+  addEventListener('resize', () => pillTo());
+  /* some ao descer, volta ao subir */
+  let ly = scrollY;
+  addEventListener('scroll', () => { const y = scrollY, d = y - ly; ly = y; if (Math.abs(d) < 4) return;
+    nav.classList.toggle('is-hidden', d > 0 && y > innerHeight * .6 && !document.body.classList.contains('lock')); }, { passive: true });
+}
+function propPrep(m){
+  $$('.section_page-header, .rosto_header, .section_legal-header', m).forEach(s => { s.dataset.tema = 'claro'; });
+  $$('.section_home-hero', m).forEach(s => { s.dataset.tema = ''; });
+  $$('.picture_figure[data-r]', m).forEach(f => f.removeAttribute('data-r'));
+  nav.classList.remove('is-hidden');
+}
+function propAfter(m){
+  pillTo();
+  /* a fotografia abre como uma janela */
+  $$('.section_picture', m).forEach(sec => { const fig = $('.picture_figure', sec), im = $('.picture_image', sec); if (!fig || RM) return;
+    const hero = sec.previousElementSibling && sec.previousElementSibling.matches('.section_home-hero');
+    const box = () => { const W = innerWidth, gx = Math.max(20, Math.min(56, W * .034)), ph = W < 768;
+      return hero ? (ph ? [0, gx, 0, gx] : [0, gx, 0, W * .5]) : (ph ? [6, gx, 6, gx] : [8, W * .17, 8, W * .17]); };
+    const clip = b => 'inset(' + b[0] + '% ' + b[1] + 'px ' + b[2] + '% ' + b[3] + 'px round ' + (innerWidth < 768 ? 14 : 22) + 'px)';
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: () => Math.max(0, sec.getBoundingClientRect().top + scrollY - innerHeight), end: 'top top', scrub: .6, invalidateOnRefresh: true } })
+      .fromTo(fig, { clipPath: () => clip(box()) }, { clipPath: 'inset(0% 0px 0% 0px round 0px)' }, 0)
+      .fromTo(im, { scale: 1.3 }, { scale: 1 }, 0)
+      .fromTo($('.picture_caption', sec), { opacity: 0 }, { opacity: 1, duration: .3 }, .7); });
+  /* listas: o fundo entra pelo lado de onde vem o rato */
+  if (FINE) $$('.documents_list li, .about-board_list>div', m).forEach(li => { li.classList.add('dh');
+    const side = e => { const r = li.getBoundingClientRect(); li.style.setProperty('--o', e.clientY < r.top + r.height / 2 ? '0%' : '100%'); };
+    on(li, 'pointerenter', e => { side(e); li.classList.add('is-in'); }); on(li, 'pointerleave', e => { side(e); li.classList.remove('is-in'); }); });
+  /* rostos: anos de vida somados */
+  const bar = $('.rostos-library_bar', m), cards = $$('.rostos-library_card[data-idade]', m);
+  if (bar && cards.length) { const tot = cards.reduce((a, c) => a + (+c.dataset.idade || 0), 0);
+    if (tot) { const el = document.createElement('p'); el.className = 'rl-anos'; el.innerHTML = '<b>' + tot.toLocaleString('pt-PT') + '</b><small>anos de vida, somados, nestes rostos</small>'; bar.prepend(el);
+      if (!RM) { const b = $('b', el), o = { v: 0 }; b.textContent = '0'; when(el, () => gsap.to(o, { v: tot, duration: 2.4, ease: 'expo.out', onUpdate: () => { b.textContent = Math.round(o.v).toLocaleString('pt-PT'); } })); } } }
+  /* rodapé: revela-se por baixo */
+  const ft = $('.footer_component');
+  if (ft && !RM) gsap.fromTo($$(':scope>*:not(.footer_mark)', ft), { yPercent: -28 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: ft, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+}
+
 /* ================= HOME ================= */
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 let threeP = null;
@@ -625,7 +674,7 @@ function memory(m){
   io.observe(s); cleanups.push(() => { io.disconnect(); clearTimeout(t); });
 }
 function home(m, firstLoad){
-  const ready = hero(m);
+  const ready = PROP ? null : hero(m);
   trail(m); night(m); strip(m); memory(m); PROP ? yearRuler(m) : nextTag(m);
   return ready;
 }
@@ -746,8 +795,10 @@ function mount(firstLoad){
   document.body.dataset.page = page;
   setCurrent(fileOf(location));
   dots(m);
+  if (PROP) propPrep(m);
   const ready = ({ home, sobre, rostos, rosto, caminhada, agenda, contactos, graca })[page]?.(m, firstLoad);
   join(m);
+  if (PROP) propAfter(m);
   reveal(m);
   navInit(m.dataset.tema || '');
   footer();
@@ -761,7 +812,7 @@ function mount(firstLoad){
 }
 const boot = () => {
   $$('svg[viewBox="0 0 268 298"]').forEach(s => s.setAttribute('viewBox', '0 0 292 298')); { const lr = $('.loader_rect'); lr && lr.setAttribute('width', 300); }
-  dots(); menuInit(); drawer(); propBar();
+  dots(); menuInit(); drawer(); propBar(); if (PROP) propNav();
   gsap.set([pa, pb], { y: 0, yPercent: 101 });
   const ldOn = html.classList.contains('ld-on');
   if (!ldOn) { gsap.set(pb, { yPercent: 0 }); gsap.set(pc, { autoAlpha: 1, y: 0 }); pt.classList.add('on'); stop(); }
