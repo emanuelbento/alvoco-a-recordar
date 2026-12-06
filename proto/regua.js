@@ -8,7 +8,6 @@ const ev=items.map(i=>{const date=i.querySelector('.home-year_date').textContent
  const d=dm?+dm[1]:ou?DIM[m-1]:15;
  return {m,d,x:pos(m,d),date,title:i.querySelector('.home-year_title').textContent.trim(),desc:i.querySelector('.home-year_description').textContent.trim(),href:i.querySelector('a').getAttribute('href')}});
 // lanes: events closer than 4% go up a lane
-ev.forEach((e,k)=>{e.lane=0;for(let j=0;j<k;j++)if(Math.abs(ev[j].x-e.x)<4&&ev[j].lane===e.lane)e.lane++;});
 const now=new Date(),tx=pos(now.getMonth()+1,now.getDate());
 let next=ev.findIndex(e=>e.x>tx); if(next<0)next=0;
 const css=`
@@ -55,11 +54,14 @@ w.innerHTML=`<div class="yr_scroll"><div class="yr_ruler" role="tablist" aria-la
 <div class="yr_weeks"></div>
 ${MES.map((n,i)=>`<i class="yr_month" style="left:${pos(i+1,1)}%"><span>${n}</span></i>`).join('')}
 <div class="yr_today${tx>85?' is-r':''}" style="left:${tx}%"><span>Hoje</span></div>
-${ev.map((e,k)=>`<button class="yr_pin${e.x>80?' is-r':''}" role="tab" aria-selected="false" id="yrp${k}" style="left:${e.x}%;--lane:${e.lane}"><b>${e.title}</b></button>`).join('')}
+${ev.map((e,k)=>`<button class="yr_pin${e.x>80?' is-r':''}" role="tab" aria-selected="false" id="yrp${k}" style="left:${e.x}%"><b>${e.title}</b></button>`).join('')}
 <div class="yr_needle"></div></div></div>
 <div class="yr_detail" role="tabpanel" aria-live="polite"><div class="yr_date"></div><h3 class="yr_title"><span></span></h3><div class="yr_side"><p class="yr_desc"></p><a class="yr_link" href="/agenda">Ver na agenda</a></div></div>`;
 list.after(w); list.hidden=true;
-const pins=[...w.querySelectorAll('.yr_pin')],nd=w.querySelector('.yr_needle'),ru=w.querySelector('.yr_ruler'),sc=w.querySelector('.yr_scroll');
+const pins=[...w.querySelectorAll('.yr_pin')];
+const lay=()=>{const occ=[];pins.forEach(p=>{const b=p.querySelector('b'),r=b.getBoundingClientRect(),a=r.left-12,z=r.right+12;let l=0;while(occ.some(o=>o.l===l&&a<o.z&&z>o.a))l++;occ.push({l,a,z});p.style.setProperty('--lane',l)})};
+pins.forEach(p=>p.style.setProperty('--lane',0));lay();addEventListener('resize',()=>{pins.forEach(p=>p.style.setProperty('--lane',0));lay()});
+const _p=pins,nd=w.querySelector('.yr_needle'),ru=w.querySelector('.yr_ruler'),sc=w.querySelector('.yr_scroll');
 const D={date:w.querySelector('.yr_date'),t:w.querySelector('.yr_title span'),desc:w.querySelector('.yr_desc'),a:w.querySelector('.yr_link')};
 const g=window.gsap; let cur=-1;
 function set(k,inst){ if(k===cur)return; const dir=k>cur?1:-1; cur=k; const e=ev[k];
