@@ -1227,3 +1227,19 @@ html.prop .gx.is-rm .gx_in,html.prop .gx.is-rm .gx_b{position:relative;bottom:au
 html.prop .gx.is-rm .gx_hint{display:none}
 @media (max-width:767px){html.prop .gx_name{font-size:17vw}html.prop .gx_b{bottom:14vh}html.prop .gx_b p{font-size:20px}html.prop .gx_q p{font-size:12vw}}
 html.prop .gx_b small{display:block;margin-top:var(--s3);font-size:16px;font-weight:600;color:var(--lamp)}
+
+/* ---------- proposta: rosto ---------- */
+.fx{position:fixed;z-index:260;overflow:hidden;pointer-events:none;transform-origin:50% 50%;will-change:left,top,width,height,transform}
+.fx img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+html.prop .transition_cover.is-fx{background:var(--v)}
+html.prop .rx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--v);color:var(--p)}
+html.prop .rx .rosto_portrait{padding:calc(var(--nav) + var(--s2)) 0 var(--s2) var(--gx);height:100svh;position:sticky;top:0}
+html.prop .rx .rosto_figure{margin:0;height:100%;display:flex;flex-direction:column;gap:12px}
+html.prop .rx .rosto_image-wrap{flex:1;min-height:0;aspect-ratio:auto;border-radius:var(--rad,18px);overflow:hidden}
+html.prop .rx .rosto_image-wrap img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+html.prop .rx .rosto_caption{font-size:15px;color:rgb(233 236 228 / .78)}
+html.prop .rx .rosto_header{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;padding-bottom:var(--s6)}
+html.prop .rx .rosto_header-meta{position:absolute;top:calc(var(--nav) + var(--s2));left:0;right:0;padding-inline:inherit}
+html.prop .rx .rosto_header{position:relative}
+html.prop .rx .rosto_title{font-size:clamp(3rem,7.4vw,10rem)}
+@media (max-width:991px){html.prop .rx{grid-template-columns:1fr}html.prop .rx .rosto_portrait{position:relative;height:auto;padding:calc(var(--nav) + var(--s2)) var(--gx) 0}html.prop .rx .rosto_image-wrap{aspect-ratio:4/5;flex:none}html.prop .rx .rosto_header{min-height:0;padding-top:var(--s5)}html.prop .rx .rosto_header-meta{position:static;margin-bottom:var(--s4)}html.prop .rx .rosto_title{font-size:15vw}}

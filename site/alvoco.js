@@ -93,7 +93,7 @@ function menuInit(){
 
 /* ---------- page transitions ---------- */
 const pt = $('.transition_component'), pa = $('.transition_wipe'), pb = $('.transition_cover'), pc = $('.transition_content'), pn = $('.transition_name');
-function cover(name){ if (PROP && !RM) return propCover(name); return new Promise(res => {
+function cover(name){ if (fx) return fxCover(); if (PROP && !RM) return propCover(name); return new Promise(res => {
   pn.textContent = name; pt.classList.add('on'); stop();
   if (RM) { gsap.set([pa, pb], { yPercent: 0 }); gsap.set(pc, { autoAlpha: 1, y: 0 }); return res(); }
   gsap.timeline({ onComplete: res })
@@ -101,7 +101,7 @@ function cover(name){ if (PROP && !RM) return propCover(name); return new Promis
     .fromTo(pb, { yPercent: 101 }, { yPercent: 0, duration: .62, ease: 'io' }, .1)
     .fromTo(pc, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'out' }, .34);
 }); }
-function uncover(){ if (PROP && !RM) return propUncover(); return new Promise(res => {
+function uncover(){ if (fx && fx.el) return fxUncover(); if (PROP && !RM) return propUncover(); return new Promise(res => {
   const end = () => { pt.classList.remove('on'); gsap.set([pa, pb], { yPercent: 101 }); start(); res(); };
   if (RM) { openGate(); return end(); }
   gsap.set(pa, { yPercent: -101 });
@@ -657,7 +657,8 @@ function gracaProp(m){
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 9 * pul);
     g.addColorStop(0, 'rgba(255,243,214,.95)'); g.addColorStop(.08, 'rgba(255,226,166,.55)'); g.addColorStop(.35, 'rgba(255,226,166,.12)'); g.addColorStop(1, 'rgba(255,226,166,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 9 * pul, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#fff8e8'; ctx.beginPath(); ctx.arc(cx, cy, R * .55, 0, 6.283); ctx.fill();
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .8); cg.addColorStop(0, 'rgba(255,250,236,1)'); cg.addColorStop(.45, 'rgba(255,243,214,.85)'); cg.addColorStop(1, 'rgba(255,226,166,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, R * .8, 0, 6.283); ctx.fill();
     raf = vis && !RM ? requestAnimationFrame(frame) : 0;
   };
   const show = (el, a) => { el.style.opacity = a; el.style.visibility = a > .01 ? 'visible' : 'hidden'; };
@@ -675,6 +676,37 @@ function gracaProp(m){
   ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: x => upd(x.progress), onRefresh: x => upd(x.progress) });
   upd(0); frame();
   gsap.set($$('.gx_in>*', s), { opacity: 0, y: 26 }); gate.then(() => gsap.to($$('.gx_in>*', s), { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .5 }));
+}
+
+/* ---------- proposta: o retrato sai da grelha e torna-se a página da pessoa ---------- */
+let fx = null;
+document.addEventListener('click', e => { fx = null; if (!PROP || RM) return;
+  const a = e.target.closest && e.target.closest('.rostos-library_card, .home-rostos_card, .rosto-next_component'); if (!a) return;
+  const im = $('img', a); if (!im) return; const r = im.getBoundingClientRect(); if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) return;
+  fx = { src: im.currentSrc || im.src, r, rad: getComputedStyle(im.closest('[class*="image"]') || im).borderRadius };
+}, true);
+function fxCover(){ return new Promise(res => {
+  const f = fx, c = document.createElement('div'); c.className = 'fx'; c.innerHTML = '<img alt="" src="' + f.src + '">';
+  Object.assign(c.style, { left: f.r.left + 'px', top: f.r.top + 'px', width: f.r.width + 'px', height: f.r.height + 'px', borderRadius: f.rad });
+  document.body.appendChild(c); f.el = c; pn.textContent = ''; pt.classList.add('on'); stop();
+  gsap.set(pa, { yPercent: 101 }); gsap.set(pc, { autoAlpha: 0 }); gsap.set(pb, { yPercent: 0, clipPath: 'none', autoAlpha: 0 }); pb.classList.add('is-fx');
+  gsap.timeline({ onComplete: res })
+    .to(pb, { autoAlpha: 1, duration: .5, ease: 'power2.out' }, 0)
+    .to(c, { scale: 1.06, duration: .5, ease: 'power3.out' }, 0);
+}); }
+function fxUncover(){ return new Promise(res => {
+  const c = fx.el, t = $('.rosto_image-wrap') || $('main img'); fx = null;
+  const end = () => { pt.classList.remove('on'); pb.classList.remove('is-fx'); gsap.set(pb, { yPercent: 101, autoAlpha: 1 }); gsap.set(pc, { autoAlpha: 1 }); c.remove(); start(); res(); };
+  if (!t) { gsap.to(c, { autoAlpha: 0, duration: .3 }); gsap.to(pb, { autoAlpha: 0, duration: .5, onComplete: end }); openGate(); return; }
+  const r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+  gsap.timeline({ onComplete: end })
+    .to(c, { left: r.left, top: r.top, width: r.width, height: r.height, scale: 1, borderRadius: cs.borderRadius, duration: 1, ease: 'io' }, 0)
+    .to(pb, { autoAlpha: 0, duration: .55, ease: 'power2.inOut' }, .45)
+    .add(openGate, .5);
+}); }
+function rostoProp(m){
+  const h = $('.rosto_header', m), p = $('.rosto_portrait', m); if (!h || !p) return;
+  const top = document.createElement('div'); top.className = 'rx'; h.before(top); top.append(p, h);
 }
 
 /* ---------- redesenho (só com a proposta) ---------- */
@@ -977,6 +1009,7 @@ function rostos(m){
   follower(sh, () => sh.classList.contains('is-list'));
 }
 function rosto(m){
+  if (PROP) rostoProp(m);
   const slug = decodeURIComponent(location.pathname.replace(/\/+$/, '').split('/').pop());
   const n = $('.rosto_title', m).textContent.trim(), f = first(n); document.title = n + ', Rostos Alvocenses';
   const fill = (e, t) => { e.classList.remove('w-dyn-bind-empty'); e.textContent = t; };
