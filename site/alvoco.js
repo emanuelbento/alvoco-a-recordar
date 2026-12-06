@@ -650,7 +650,7 @@ function ascentHome(m){
   const hero = $('.section_home-hero', m), ts = $('.section_home-trail', m); if (!hero) return null;
   const tx = (el, s) => ((el && $(s, el)) || {}).textContent || '';
   const beats = ts ? $$('.home-trail_item', ts).map(b => ({ k: tx(b, '.home-trail_kicker'), h: tx(b, '.home-trail_heading'), p: tx(b, '.home-trail_paragraph') })) : [];
-  const title = tx(hero, '.home-hero_title').trim() || 'Continuamos cá, juntos.', text = tx(hero, '.home-hero_text');
+  const title = tx(hero, '.home-hero_title').trim().replace(/([,.;])(?=\S)/g, '$1 ') || 'Continuamos cá, juntos.', text = tx(hero, '.home-hero_text');
   const s = document.createElement('section'); s.className = 'asc'; s.dataset.tema = 'claro'; s.setAttribute('aria-label', 'A subida ao Colcurinho');
   s.innerHTML = '<div class="asc_st"><div class="asc_sky"><i class="asc_dawn"></i><i class="asc_sun"></i></div><canvas class="asc_cv" aria-hidden="true"></canvas>'
     + '<div class="asc_in padding-global"><p class="asc_eb">Associação cultural de Alvoco das Várzeas, Serra do Açor</p><h1 class="asc_t">São 02h30.<br>Sobe connosco<br>ao Colcurinho.</h1><p class="asc_hint">Desce a página e sobes a serra. <a href="#" class="asc_skip">Saltar a subida</a></p></div>'
