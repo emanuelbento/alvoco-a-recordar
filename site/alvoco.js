@@ -93,7 +93,7 @@ function menuInit(){
 
 /* ---------- page transitions ---------- */
 const pt = $('.transition_component'), pa = $('.transition_wipe'), pb = $('.transition_cover'), pc = $('.transition_content'), pn = $('.transition_name');
-function cover(name){ return new Promise(res => {
+function cover(name){ if (PROP && !RM) return propCover(name); return new Promise(res => {
   pn.textContent = name; pt.classList.add('on'); stop();
   if (RM) { gsap.set([pa, pb], { yPercent: 0 }); gsap.set(pc, { autoAlpha: 1, y: 0 }); return res(); }
   gsap.timeline({ onComplete: res })
@@ -101,7 +101,7 @@ function cover(name){ return new Promise(res => {
     .fromTo(pb, { yPercent: 101 }, { yPercent: 0, duration: .62, ease: 'io' }, .1)
     .fromTo(pc, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'out' }, .34);
 }); }
-function uncover(){ return new Promise(res => {
+function uncover(){ if (PROP && !RM) return propUncover(); return new Promise(res => {
   const end = () => { pt.classList.remove('on'); gsap.set([pa, pb], { yPercent: 101 }); start(); res(); };
   if (RM) { openGate(); return end(); }
   gsap.set(pa, { yPercent: -101 });
@@ -517,6 +517,102 @@ function propBar(){
 }
 
 
+/* ---------- proposta: passagem entre páginas, a lanterna abre a página nova ---------- */
+let ptX = .5, ptY = .5;
+addEventListener('pointerdown', e => { ptX = e.clientX / innerWidth; ptY = e.clientY / innerHeight; }, { passive: true, capture: true });
+function propCover(name){ return new Promise(res => {
+  pn.textContent = name; pt.classList.add('on'); stop();
+  const at = (ptX * 100).toFixed(1) + '% ' + (ptY * 100).toFixed(1) + '%';
+  gsap.set(pa, { yPercent: 101 }); gsap.set(pb, { yPercent: 0, '--r': '-200px', '--at': at, clipPath: 'circle(0% at ' + at + ')' });
+  pb.classList.add('is-lamp');
+  gsap.timeline({ onComplete: res })
+    .to(pb, { clipPath: 'circle(150% at ' + at + ')', duration: .75, ease: 'io' }, 0)
+    .fromTo(pc, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'out' }, .3);
+}); }
+function propUncover(){ return new Promise(res => {
+  const end = () => { pt.classList.remove('on'); pb.classList.remove('is-lamp'); gsap.set(pb, { yPercent: 101, clearProps: 'clipPath,--r' }); start(); res(); };
+  gsap.set(pa, { yPercent: 101 }); gsap.set(pb, { yPercent: 0, clipPath: 'none', '--r': '-200px', '--at': '50% 58%' }); pb.classList.add('is-lamp');
+  gsap.timeline({ onComplete: end })
+    .to(pc, { autoAlpha: 0, y: -20, duration: .3, ease: 'power2.in' }, 0)
+    .to(pb, { '--r': Math.hypot(innerWidth, innerHeight) + 'px', duration: 1.05, ease: 'power3.in' }, .12)
+    .add(openGate, .45);
+}); }
+
+/* ---------- proposta: o menu é o mapa da serra ---------- */
+function propMenu(){
+  const m = $('.menu_component'); if (!m) return;
+  m.classList.add('mm-on');
+  const box = document.createElement('div'); box.className = 'mm'; box.setAttribute('aria-hidden', 'true');
+  const cv = document.createElement('canvas'), cap = document.createElement('p'); cap.className = 'mm_cap';
+  box.append(cv, cap); m.prepend(box);
+  const links = $$('.menu_link', m).filter(a => a.getAttribute('href'));
+  const SPOT = { '/': 0, '/sobre': .2, '/rostos': .4, '/agenda': .58, '/contactos': .76, '/caminhada': 1 };
+  let D = null, Z, N, trk, L, cont = null, W = 0, H = 0, dpr = 1, fit, act = -1, lit = 0, rev = 0, raf = 0, open = false, t0 = 0;
+  const spots = links.map(a => SPOT[a.getAttribute('href')] ?? .5);
+  const ptAt = f => { const d = f * L; let i = 1; while (i < trk.length - 1 && trk[i][3] < d) i++;
+    const a = trk[i - 1], b = trk[i], k = b[3] > a[3] ? (d - a[3]) / (b[3] - a[3]) : 0;
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+  const label = i => { const f = spots[i], p = ptAt(f);
+    return f === 0 ? 'Ponte de Alvoco, ' + Math.round(p[2]) + ' m' : f === 1 ? 'Colcurinho, ' + Math.round(p[2]) + ' m' : Math.round(p[2]) + ' m, ao km ' + (f * L / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 }); };
+  const xy = (u, v) => [fit.x + u * fit.w, fit.y + v * fit.h];
+  /* curvas de nível (marching squares), de 20 em 20 m, mais fortes de 100 em 100 */
+  function build(){
+    const r = box.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
+    if (!W || !H) return false; cv.width = W; cv.height = H;
+    const ar = D.w / D.h, pad = .08; let fw = W * (1 - pad * 2), fh = fw / ar; if (fh > H * (1 - pad * 2)) { fh = H * (1 - pad * 2); fw = fh * ar; }
+    fit = { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh };
+    cont = document.createElement('canvas'); cont.width = W; cont.height = H; const c = cont.getContext('2d');
+    const minor = new Path2D(), major = new Path2D(), s = 1 / (N - 1);
+    for (let lv = 240; lv < 1240; lv += 20) { const P = lv % 100 === 0 ? major : minor;
+      for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) {
+        const a = Z[j * N + i], b = Z[j * N + i + 1], cc = Z[(j + 1) * N + i + 1], d = Z[(j + 1) * N + i];
+        const k = (a > lv) | ((b > lv) << 1) | ((cc > lv) << 2) | ((d > lv) << 3); if (k === 0 || k === 15) continue;
+        const e = [[i + (lv - a) / (b - a), j], [i + 1, j + (lv - b) / (cc - b)], [i + (lv - d) / (cc - d), j + 1], [i, j + (lv - a) / (d - a)]];
+        const seg = { 1: [3, 0], 2: [0, 1], 3: [3, 1], 4: [1, 2], 5: [3, 2, 1, 0], 6: [0, 2], 7: [3, 2], 8: [2, 3], 9: [2, 0], 10: [0, 3, 2, 1], 11: [2, 1], 12: [1, 3], 13: [1, 0], 14: [0, 3] }[k];
+        for (let q = 0; q < seg.length; q += 2) { const p1 = xy(e[seg[q]][0] * s, e[seg[q]][1] * s), p2 = xy(e[seg[q + 1]][0] * s, e[seg[q + 1]][1] * s); P.moveTo(p1[0], p1[1]); P.lineTo(p2[0], p2[1]); } } }
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(207,217,203,.16)'; c.lineWidth = dpr * .8; c.stroke(minor);
+    c.strokeStyle = 'rgba(207,217,203,.34)'; c.lineWidth = dpr * 1.2; c.stroke(major);
+    return true;
+  }
+  function draw(now){
+    const c = cv.getContext('2d'), tgt = act < 0 ? 0 : spots[act];
+    lit += (tgt - lit) * (RM ? 1 : .09); rev = RM ? 1 : Math.min(1, (now - t0) / 1500);
+    c.clearRect(0, 0, W, H);
+    const o = xy(trk[0][0], trk[0][1]), R = Math.hypot(W, H) * (1 - Math.pow(1 - rev, 3));
+    c.save(); c.drawImage(cont, 0, 0); c.globalCompositeOperation = 'destination-in';
+    const g = c.createRadialGradient(o[0], o[1], 0, o[0], o[1], R + 1); g.addColorStop(0, '#000'); g.addColorStop(Math.max(0, 1 - 160 * dpr / (R + 1)), '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+    /* o caminho: apagado, e aceso até à lanterna escolhida */
+    const path = (to) => { c.beginPath(); const d = to * L; for (let i = 0; i < trk.length; i++) { const p = trk[i]; if (p[3] > d) { const q = ptAt(to), z = xy(q[0], q[1]); c.lineTo(z[0], z[1]); break; } const z = xy(p[0], p[1]); i ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]); } };
+    c.lineJoin = c.lineCap = 'round';
+    c.globalAlpha = rev; path(1); c.strokeStyle = 'rgba(246,248,243,.28)'; c.lineWidth = 1.4 * dpr; c.setLineDash([2 * dpr, 5 * dpr]); c.stroke(); c.setLineDash([]);
+    if (lit > .002) { path(lit); c.strokeStyle = '#ffe2a6'; c.lineWidth = 2.4 * dpr; c.shadowColor = 'rgba(255,226,166,.8)'; c.shadowBlur = 14 * dpr; c.stroke(); c.shadowBlur = 0; }
+    spots.forEach((f, i) => { const p = ptAt(f), z = xy(p[0], p[1]), on = i === act, near = f <= lit + .001;
+      const pulse = on && !RM ? 1 + Math.sin(now / 380) * .12 : 1, rr = (on ? 9 : 4.5) * dpr * pulse;
+      const gl = c.createRadialGradient(z[0], z[1], 0, z[0], z[1], rr * 6); gl.addColorStop(0, on ? 'rgba(255,226,166,.55)' : near ? 'rgba(255,226,166,.22)' : 'rgba(207,217,203,.12)'); gl.addColorStop(1, 'rgba(255,226,166,0)');
+      c.fillStyle = gl; c.beginPath(); c.arc(z[0], z[1], rr * 6, 0, 7); c.fill();
+      c.fillStyle = on || near ? '#ffe2a6' : 'rgba(246,248,243,.55)'; c.beginPath(); c.arc(z[0], z[1], rr, 0, 7); c.fill(); });
+    c.globalAlpha = 1;
+    if (act >= 0) { const p = ptAt(spots[act]), z = xy(p[0], p[1]); cap.style.transform = 'translate(' + (z[0] / dpr + 18) + 'px,' + (z[1] / dpr - 10) + 'px)'; }
+    if (open && (Math.abs(tgt - lit) > .0005 || rev < 1 || (act >= 0 && !RM))) raf = requestAnimationFrame(draw); else raf = 0;
+  }
+  const kick = () => { if (!raf && open && cont) raf = requestAnimationFrame(draw); };
+  const pick = i => { act = i; cap.textContent = i >= 0 ? label(i) : ''; cap.classList.toggle('is-on', i >= 0); kick(); };
+  const current = () => { const f = fileOf(location); const cur = '/' + ({ rosto: 'rostos' }[f] ?? f); return links.findIndex(a => a.getAttribute('href') === cur); };
+  links.forEach((a, i) => { a.addEventListener('pointerenter', () => pick(i)); a.addEventListener('focus', () => pick(i)); });
+  $('.menu_list', m).addEventListener('pointerleave', () => pick(current()));
+  const load = () => D ? Promise.resolve() : fetch(BASE + 'alvoco-terreno.json').then(r => r.json()).then(j => { D = j; N = j.n; trk = j.trk; L = trk[trk.length - 1][3];
+    const bin = atob(j.z); Z = new Uint16Array(N * N); for (let i = 0; i < N * N; i++) Z[i] = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); });
+  $('.nav_burger').addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+  $('.nav_burger').addEventListener('click', () => { open = true; lit = 0; t0 = performance.now() + 250;
+    load().then(() => { if (!open) return; if (!cont || cv.width !== Math.round(box.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2))) if (!build()) return; pick(current()); kick(); }).catch(() => box.remove()); });
+  const close = () => { open = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
+  $('.button-close', m).addEventListener('click', close);
+  m.addEventListener('click', e => { if (e.target.closest('a,[data-socio]')) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('resize', () => { if (D) { cont = null; if (open && build()) kick(); } });
+}
+
 /* ---------- redesenho (só com a proposta) ---------- */
 let pillTo = () => {};
 function propNav(){
@@ -925,7 +1021,7 @@ function mount(firstLoad){
 }
 const boot = () => {
   $$('svg[viewBox="0 0 268 298"]').forEach(s => s.setAttribute('viewBox', '0 0 292 298')); { const lr = $('.loader_rect'); lr && lr.setAttribute('width', 300); }
-  dots(); menuInit(); drawer(); propBar(); if (PROP) propNav();
+  dots(); menuInit(); drawer(); propBar(); if (PROP) { propNav(); propMenu(); }
   gsap.set([pa, pb], { y: 0, yPercent: 101 });
   const ldOn = html.classList.contains('ld-on');
   if (!ldOn) { gsap.set(pb, { yPercent: 0 }); gsap.set(pc, { autoAlpha: 1, y: 0 }); pt.classList.add('on'); stop(); }
