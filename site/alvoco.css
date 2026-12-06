@@ -4635,7 +4635,7 @@ html:is(.prop, .wf-design-mode) .is-rail .about-years_year {
   padding: 0;
   margin: 0;
 }
-html:is(.prop, .wf-design-mode) .is-rail .about-years_year span {
+html:is(.prop, .wf-design-mode) .is-rail .about-years_year-text {
   display: block;
   will-change: transform, opacity;
 }
@@ -5216,4 +5216,20 @@ html.wf-design-mode .nav_link.w--current {
 html :where([data-r="lines"]:has(> .sl-mask)) {
   display: flex;
   flex-direction: column;
+}
+@media (max-width: 991px) {
+  html:is(.prop, .wf-design-mode) .about-years_aside {
+    display: none;
+  }
+  html:is(.prop, .wf-design-mode) .about-years_chapters {
+    display: contents;
+  }
+}
+/* no Designer não corre script: o calendário aparece já desenhado */
+html.wf-design-mode .cal_month::before {
+  transform: none;
+}
+html.wf-design-mode .cal_month > * {
+  opacity: 1;
+  translate: none;
 }

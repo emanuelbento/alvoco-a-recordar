@@ -2678,27 +2678,25 @@
     else el.classList.add("is-in");
     return el;
   }
+  /* calendário nativo: o mês de hoje e o próximo encontro acendem-se aqui */
+  function calMark(cal) {
+    const mes = new Date().getMonth();
+    $$(".cal_month", cal).forEach((s, i) => {
+      const head = $(".cal_head", s),
+        nx = s.classList.contains("is-next");
+      s.style.setProperty("--i", i);
+      if (nx) head.insertAdjacentHTML("beforeend", '<span class="cal_tag">A seguir</span>');
+      if (i === mes) {
+        s.classList.add("is-now");
+        if (!nx) head.insertAdjacentHTML("beforeend", '<span class="cal_now">Este mês</span>');
+      }
+    });
+    if (!RM) when(cal, () => cal.classList.add("is-in"), "top 80%");
+    else cal.classList.add("is-in");
+  }
   function sobreProp(m) {
-    const list = $(".about-activities_list", m);
-    if (!list) return;
-    const fix = { "abril ou maio": 3 };
-    const items = $$(".about-activities_item", list)
-      .map((a) => {
-        const lb = tx1(a, ".text-style-label"),
-          mm = mesDe(lb),
-          d = parseInt(lb, 10);
-        return {
-          mes: mm != null ? Math.floor(mm) : fix[lb.toLowerCase()],
-          dia: d > 0 ? d : null,
-          quando: / ou /.test(lb) ? lb : "",
-          title: tx1(a, "h3"),
-          text: tx1(a, "p"),
-        };
-      })
-      .filter((i) => i.mes != null);
-    if (items.length < 2) return;
-    list.hidden = true;
-    list.after(calendario(items));
+    const cal = $(".cal_component", m);
+    if (cal) calMark(cal);
   }
   function agendaProp(m) {
     const lw = $(".agenda_list-wrap", m);
@@ -2831,22 +2829,9 @@
     const mm = gsap.matchMedia();
     cleanups.push(() => mm.revert());
     mm.add("(min-width: 992px)", () => {
+      const aside = $(".about-years_aside", sec);
+      if (!aside) return;
       const years = chs.map((c) => tx1(c, ".chapter_year"));
-      chs.forEach((c, i) => {
-        if (!c.id) c.id = "capitulo-" + (i + 1);
-      });
-      const aside = document.createElement("div");
-      aside.className = "about-years_aside";
-      aside.innerHTML =
-        '<div class="about-years_sticky"><p class="about-years_year" aria-hidden="true"><span></span></p><nav class="about-years_nav" aria-label="Anos da história"><ol>' +
-        years.map((y, i) => '<li><a href="#' + chs[i].id + '">' + y + "</a></li>").join("") +
-        "</ol></nav></div>";
-      const col = document.createElement("div");
-      col.className = "about-years_chapters";
-      sec.classList.add("is-rail");
-      sec.prepend(aside);
-      aside.after(col);
-      chs.forEach((c) => col.appendChild(c));
       chs.forEach((c) => {
         const im = $("img", c),
           w = $(".image-wrapper", c);
@@ -2869,17 +2854,18 @@
             { once: true },
           );
       });
-      const big = $(".about-years_year span", aside),
-        links = $$(".about-years_nav a", aside);
-      links.forEach((a, i) =>
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          const y = chs[i].getBoundingClientRect().top + scrollY - innerHeight * 0.3;
-          lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: "smooth" });
-        }),
-      );
+      const big = $(".about-years_year-text", aside),
+        links = $$(".about-years_link", aside);
+      const jump = (e) => {
+        e.preventDefault();
+        const c = chs[links.indexOf(e.currentTarget)],
+          y = c.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
+        lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: "smooth" });
+      };
+      links.forEach((a) => a.addEventListener("click", jump));
       /* o ano troca inteiro: o anterior sai, só depois entra o novo. Nunca há dois anos ao mesmo tempo */
-      let cur = -1;
+      let cur = -1,
+        first = true;
       const set = (i) => {
         if (i === cur) return;
         const down = i > cur;
@@ -2888,7 +2874,8 @@
           a.classList.toggle("is-current", k === i);
           k === i ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current");
         });
-        if (RM || !big.textContent) {
+        if (RM || first) {
+          first = false;
           big.textContent = years[i];
           return;
         }
@@ -2943,10 +2930,7 @@
       requestAnimationFrame(() => ScrollTrigger.refresh());
       return () => {
         sts.forEach((t) => t.kill());
-        chs.forEach((c) => sec.appendChild(c));
-        aside.remove();
-        col.remove();
-        sec.classList.remove("is-rail");
+        links.forEach((a) => a.removeEventListener("click", jump));
       };
     });
     mm.add("(max-width: 991px)", perChapter);
