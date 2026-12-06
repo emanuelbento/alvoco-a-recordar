@@ -1311,7 +1311,8 @@
         e.preventDefault();
         e.stopPropagation();
         show();
-        $("[data-ck]", bar).focus({ preventScroll: true });
+        /* focus once the bar is visible, or the browser ignores it */
+        gsap.delayedCall(0.05, () => $("[data-ck]", bar).focus({ preventScroll: true }));
       },
       true,
     );
