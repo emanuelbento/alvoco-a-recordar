@@ -31,9 +31,9 @@ function build(){
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
  X0=vw*.5;X1=W-vw*.18;
  const P=PROF.map(p=>[X0+p[0]*(X1-X0),yOf(p[1])]);
- const d='M0 '+yOf(293).toFixed(1)+' L'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+' L'+W+' '+P[P.length-1][1].toFixed(1);
+ const d='M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+' L'+W+' '+P[P.length-1][1].toFixed(1);
  base.setAttribute('d',d);prog.setAttribute('d',d);
- ground.setAttribute('d',d+' L'+W+' '+H+' L0 '+H+' Z');
+ ground.setAttribute('d',d+' L'+W+' '+H+' L'+X0+' '+H+' Z');
  beats.forEach(b=>{b.classList.remove('is-up');b.classList.add('is-down')});
  xs=beats.map(b=>{const x=b.offsetLeft,f=Math.min(1,Math.max(0,(x-X0)/(X1-X0)));b.style.setProperty('--y',yOf(eAt(f))+'px');return x});
  end.style.setProperty('--ye',(yOf(eAt(Math.min(1,(end.offsetLeft+70-X0)/(X1-X0))))+84)+'px');
