@@ -416,10 +416,11 @@ function ruler(evs, compact){
       r.onSet && r.onSet(k, o); },
     intro(to){ if (RM) return; const wk = $('.yr_weeks', w), ms = $$('.yr_month', w);
       gsap.set(wk, { scaleX: 0 }); gsap.set(ms, { scaleY: 0 }); gsap.set(pins, { opacity: 0, y: 10 }); gsap.set(nd, { left: tx + '%', opacity: 0 });
-      when(w, () => gsap.timeline().to(wk, { scaleX: 1, duration: 1.4, ease: 'expo.inOut' })
+      const io = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; io.disconnect(); gate.then(play); }, { rootMargin: '0px 0px -18% 0px' }); io.observe(w); cleanups.push(() => io.disconnect());
+      const play = () => gsap.timeline().to(wk, { scaleX: 1, duration: 1.4, ease: 'expo.inOut' })
         .to(ms, { scaleY: 1, duration: .6, ease: 'expo.out', stagger: .05 }, '<.2')
         .to(pins, { opacity: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06, clearProps: 'opacity,transform' }, '<.3')
-        .to(nd, { opacity: 1, duration: .2 }, '<.2').to(nd, { left: evs[to].x + '%', duration: 1.2, ease: 'expo.inOut' }, '<'), 'top 78%'); } };
+        .to(nd, { opacity: 1, duration: .2 }, '<.2').to(nd, { left: () => evs[r.cur].x + '%', duration: 1.2, ease: 'expo.inOut' }, '<'); } };
   on(ru, 'keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); pins[(r.cur + (e.key === 'ArrowRight' ? 1 : -1) + evs.length) % evs.length].focus(); });
   return r;
 }
