@@ -1371,3 +1371,9 @@ html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html
 html.prop .home-ascent_hud b,html.prop .walk-timer_list b,html.prop .fk_count{font-variant-numeric:tabular-nums}
 html.prop .home-ascent_hud b i{font-size:var(--fs-small);letter-spacing:0}
 @media (max-width:767px){html.prop .home-ascent_skip{margin:var(--s1) 0 0}}
+/* fim da subida: o texto lê-se sobre o nascer do sol. Véu fixo do lado do texto, texto claro */
+html.prop .home-ascent_end::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgb(12 21 16 / .62) 0%,rgb(12 21 16 / .38) 42%,rgb(12 21 16 / 0) 72%)}
+html.prop .home-ascent_end{isolation:isolate}
+html.prop .home-ascent_end-eyebrow,html.prop .home-ascent_end-text{color:var(--w);text-shadow:0 1px 24px rgb(12 21 16 / .45)}
+html.prop .home-ascent_end-eyebrow{opacity:.86}
+@media (max-width:767px){html.prop .home-ascent_end::before{background:linear-gradient(180deg,rgb(12 21 16 / .2) 0%,rgb(12 21 16 / .62) 55%,rgb(12 21 16 / .7) 100%)}}
