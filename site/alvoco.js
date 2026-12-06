@@ -709,6 +709,92 @@ function rostoProp(m){
   const top = document.createElement('div'); top.className = 'rx'; h.before(top); top.append(p, h);
 }
 
+/* ---------- proposta: cada página é um ponto do caminho ---------- */
+let trkP = null;
+const trkLoad = () => trkP || (trkP = fetch(BASE + 'alvoco-terreno.json').then(r => r.json()).then(j => j.trk).catch(e => { trkP = null; throw e; }));
+const PSPOT = { sobre: .2, documentos: .3, rostos: .4, agenda: .58, contactos: .76, privacidade: .9, cookies: .94 };
+function profileHead(m){
+  const f = fileOf(location), at = PSPOT[f], h = $('.section_page-header, .section_legal-header', m); if (at == null || !h) return;
+  const box = document.createElement('div'); box.className = 'ph'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<svg preserveAspectRatio="none"><path class="ph_g"/><path class="ph_l"/><path class="ph_w"/></svg><i class="ph_lamp"></i><span class="ph_cap"></span>';
+  h.classList.add('has-ph'); h.appendChild(box);
+  trkLoad().then(trk => { if (!box.isConnected) return;
+    const L = trk[trk.length - 1][3], lo = 230, hi = 1260, W = 1000, H = 200;
+    const pt = d => { let i = 1; while (i < trk.length - 1 && trk[i][3] < d) i++; const a = trk[i - 1], b = trk[i], k = b[3] > a[3] ? (d - a[3]) / (b[3] - a[3]) : 0; return a[2] + (b[2] - a[2]) * k; };
+    const N = 160, xs = Array.from({ length: N + 1 }, (_, i) => i / N), y = e => H - (e - lo) / (hi - lo) * H * .92;
+    const line = xs.map((x, i) => (i ? 'L' : 'M') + (x * W).toFixed(1) + ' ' + y(pt(x * L)).toFixed(1)).join(' ');
+    const svg = $('svg', box); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    $('.ph_g', box).setAttribute('d', line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z'); $('.ph_l', box).setAttribute('d', line);
+    const walked = xs.filter(x => x <= at).map((x, i) => (i ? 'L' : 'M') + (x * W).toFixed(1) + ' ' + y(pt(x * L)).toFixed(1)).join(' ') + ' L' + (at * W).toFixed(1) + ' ' + y(pt(at * L)).toFixed(1);
+    const w = $('.ph_w', box); w.setAttribute('d', walked);
+    const ele = Math.round(pt(at * L)), lamp = $('.ph_lamp', box), cap = $('.ph_cap', box);
+    cap.textContent = ele + ' m, ao km ' + (at * L / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' da Caminhada';
+    const place = () => { const r = box.getBoundingClientRect(), x = at * r.width, yy = y(ele) / H * r.height;
+      lamp.style.transform = 'translate(' + x + 'px,' + yy + 'px)'; cap.style.transform = 'translate(' + Math.min(x + 18, r.width - cap.offsetWidth - 8) + 'px,' + (yy - 34) + 'px)'; };
+    place(); on(window, 'resize', place);
+    if (RM) { box.classList.add('on'); return; }
+    gsap.set(w, { drawSVG: '0%' }); gsap.set([lamp, cap], { opacity: 0 });
+    gate.then(() => gsap.timeline({ delay: .4 }).add(() => box.classList.add('on')).to(w, { drawSVG: '100%', duration: 1.8, ease: 'power2.inOut' }, 0).to([lamp, cap], { opacity: 1, duration: .6, stagger: .15 }, 1.5));
+  }).catch(() => box.remove());
+}
+
+/* ---------- proposta: o ano em volta, como um relógio ---------- */
+const MESF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesDe = t => { t = t.toLowerCase(); const d = parseInt(t, 10); const i = MESF.findIndex(n => t.includes(n)); return i < 0 ? null : i + (d > 0 ? (d - 1) / 31 : .5); };
+function yearRing(host, items, opt = {}){
+  const n = items.length; if (n < 2) return null;
+  const s = document.createElement('div'); s.className = 'yr2' + (opt.today != null ? ' is-hoje' : ''); s.style.height = (n * 70 + 60) + 'svh';
+  const R = 400, C = 500, pos = (mm, r = R) => { const a = mm / 12 * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; };
+  let svg = '<svg viewBox="0 0 1000 1000" aria-hidden="true"><circle class="yr2_base" cx="500" cy="500" r="' + R + '"/><circle class="yr2_lit" cx="500" cy="500" r="' + R + '" pathLength="1" transform="rotate(-90 500 500)"/>';
+  for (let i = 0; i < 12; i++) { const a = pos(i, R - 14), b = pos(i, R + 14), t = pos(i + .5, R + 58); svg += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/><text x="' + t[0] + '" y="' + t[1] + '">' + MESF[i].slice(0, 3) + '</text>'; }
+  items.forEach((it, i) => { const p = pos(it.m); svg += '<circle class="yr2_ev" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="13"/>'; });
+  if (opt.today != null) { const p = pos(opt.today, R - 70); svg += '<text class="yr2_hoje" x="' + p[0] + '" y="' + p[1] + '">hoje</text>'; }
+  svg += '<circle class="yr2_lamp" r="20" cx="500" cy="' + (C - R) + '"/></svg>';
+  s.innerHTML = '<div class="yr2_st padding-global"><div class="yr2_ring">' + svg + '<div class="yr2_mid"><b class="yr2_mes"></b></div></div><div class="yr2_tx">'
+    + items.map(it => '<article class="yr2_it"><span>' + it.label + '</span><h3>' + it.title + '</h3>' + (it.text ? '<p>' + it.text + '</p>' : '') + (it.extra || '') + '</article>').join('') + '</div></div>';
+  host.appendChild(s);
+  const lit = $('.yr2_lit', s), lamp = $('.yr2_lamp', s), evs = $$('.yr2_ev', s), arts = $$('.yr2_it', s), mes = $('.yr2_mes', s);
+  const m0 = opt.today != null ? opt.today : 0, ord = items.map((it, i) => ({ i, d: ((it.m - m0) % 12 + 12) % 12 })).sort((a, b) => a.d - b.d);
+  let cur = -1;
+  const upd = p => { const span = ord[ord.length - 1].d + .6, d = Math.min(span, p * span), mm = (m0 + d) % 12, q = pos(mm);
+    lamp.setAttribute('cx', q[0]); lamp.setAttribute('cy', q[1]);
+    lit.style.strokeDasharray = (d / 12) + ' 1'; lit.setAttribute('transform', 'rotate(' + (m0 / 12 * 360 - 90) + ' 500 500)');
+    mes.textContent = MESF[Math.floor(mm) % 12];
+    let k = 0; ord.forEach((o, j) => { if (o.d <= d + .05) k = j; evs[o.i].classList.toggle('on', o.d <= d + .05); });
+    const a = ord[k].i; if (a !== cur) { cur = a; arts.forEach((x, j) => x.classList.toggle('on', j === a)); evs.forEach((x, j) => x.classList.toggle('is-cur', j === a)); } };
+  if (RM) { s.classList.add('is-rm'); s.style.height = 'auto'; upd(1); arts.forEach(x => x.classList.add('on')); return s; }
+  ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: x => upd(x.progress), onRefresh: x => upd(x.progress) });
+  upd(0); return s;
+}
+function sobreProp(m){
+  const list = $('.about-activities_list', m); if (!list) return;
+  const items = $$('.about-activities_item', list).map(a => { const lb = tx1(a, '.text-style-label'); return { m: mesDe(lb), label: lb, title: tx1(a, 'h3'), text: tx1(a, 'p') }; });
+  if (items.some(i => i.m == null)) { const fix = { 'Abril ou maio': 3.5 }; items.forEach(i => { if (i.m == null) i.m = fix[i.label] ?? null; }); }
+  const ok = items.filter(i => i.m != null); if (ok.length < 2) return;
+  list.hidden = true; yearRing(list.parentElement, ok);
+}
+function agendaProp(m){
+  const host = $('.section_agenda', m); if (!host) return;
+  const now = new Date(), today = now.getMonth() + (now.getDate() - 1) / 31;
+  const items = $$('.agenda_item', m).map(i => { const mm = +i.dataset.mes - 1, d = +i.dataset.dia || 0; const nx = i.classList.contains('nx');
+    let left = ''; if (nx && d) { const n = Math.ceil((new Date(+i.dataset.y, mm, d) - now) / 864e5); left = n > 1 ? 'Faltam ' + n + ' dias' : n === 1 ? 'Falta 1 dia' : 'É hoje'; }
+    const a = $('.agenda_link', i);
+    return { m: mm + (d ? (d - 1) / 31 : .5), label: tx1(i, '.agenda_date-label') + (left ? '. ' + left + '.' : ''), title: tx1(i, 'h3'), text: tx1(i, 'p'), extra: a ? '<a class="link-underline" href="' + a.getAttribute('href') + '">' + a.textContent.trim() + '</a>' : '' }; });
+  const r = yearRing(host, items, { today }); if (r) host.insertBefore(r, host.children[1] || null);
+}
+function caminhadaProp(m){
+  const it = $('.section_walk-intro', m); if (!it) return;
+  const y = (it.textContent.match(/15 de agosto de (\d{4})/) || [])[1]; if (!y) return;
+  const t = new Date(+y, 7, 15, 1, 30), box = document.createElement('div'); box.className = 'cd';
+  box.innerHTML = '<p class="cd_l">Faltam para a próxima madrugada no Colcurinho</p><div class="cd_n"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div>';
+  it.appendChild(box);
+  const bs = $$('b', box), tick = () => { let s = Math.max(0, Math.floor((t - new Date()) / 1000)); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    v.forEach((x, i) => { const tt = i ? String(x).padStart(2, '0') : String(x); if (bs[i].textContent !== tt) bs[i].textContent = tt; }); };
+  tick(); const iv = setInterval(tick, 1000); cleanups.push(() => clearInterval(iv));
+  if (!RM) { gsap.set(box, { opacity: 0, y: 24 }); gate.then(() => gsap.to(box, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: .6 })); }
+}
+const tx1 = (el, s) => { const e = $(s, el); return e ? e.textContent.trim() : ''; };
+
 /* ---------- redesenho (só com a proposta) ---------- */
 let pillTo = () => {};
 function propNav(){
@@ -1104,7 +1190,7 @@ function mount(firstLoad){
   if (PROP) propPrep(m);
   const ready = ({ home, sobre, rostos, rosto, caminhada, agenda, contactos, graca })[page]?.(m, firstLoad);
   join(m);
-  if (PROP) propAfter(m);
+  if (PROP) { propAfter(m); profileHead(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m); }
   reveal(m);
   navInit(m.dataset.tema || '');
   footer();
