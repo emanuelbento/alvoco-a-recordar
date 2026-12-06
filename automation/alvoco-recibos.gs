@@ -31,21 +31,61 @@ const GLIFO_LARGURA = { '0': 25.27, '1': 14.55, '2': 22.88, '3': 22.59, '4': 24.
 function recibo(s, tipo, ano, sim) {
   const data = hoje();
   const numero = sim ? data.slice(0, 4) + '/000' : proximoRecibo(+data.slice(0, 4));   // 000 is never a real number: tests and simulations only
-  const valor = tipo === 'joia' ? JOIA : QUOTA;
+  const anosQuota = [].concat(ano);   // a quota receipt can cover several years paid together
+  const valor = tipo === 'joia' ? JOIA : QUOTA * anosQuota.length;
   let referente;
   if (tipo === 'joia') {
     const anos = [ano]; if (cobertoPelaJoia(Object.assign({}, s, { admissao: s.admissao || data }), ano + 1)) anos.push(ano + 1);
     referente = 'Joia de inscrição, que inclui a quota de ' + anos.join(' e de ');
-  } else referente = 'Quota anual de ' + ano;
+  } else referente = anosQuota.length > 1 ? 'Quotas anuais de ' + listaAnos(anosQuota) : 'Quota anual de ' + ano;
 
   const html = reciboHtml({ numero, data, nome: s.nome, socio: n3(s.numero), nif: clean(s.nif), valor, referente });
   const pdf = Utilities.newBlob(html, 'text/html', 'recibo.html').getAs('application/pdf')
     .setName('Recibo ' + numero.replace('/', '-') + ' ' + n3(s.numero) + ' ' + s.nome + '.pdf');
   if (!sim) pastaRecibos(+data.slice(0, 4)).createFile(pdf);
-  return { numero, pdf, linha: numero + ' ' + (tipo === 'joia' ? 'joia' : 'quota ' + ano) + ' (' + data.split('-').reverse().join('/') + ')' };
+  return { numero, pdf, linha: numero + ' ' + (tipo === 'joia' ? 'joia' : (anosQuota.length > 1 ? 'quotas ' : 'quota ') + listaAnos(anosQuota)) + ' (' + data.split('-').reverse().join('/') + ')' };
 }
 
-/** Called only from avisos(), which already holds the script lock, so two runs never take the same number. */
+/** Quotas paid by hand, one year or several at once. Change the two values and press Run.
+ *  socio: the member's number. anos: the years paid. Set sim to true first to get a sample by email (nothing changes). */
+function emitirReciboQuotas() {
+  reciboQuotas({ socio: 13, anos: [2025, 2026, 2027], sim: false });
+}
+
+/** One receipt for all the years: ticks "Quota <ano>" in Notion, marks each year as done in "Avisos de quota"
+ *  (so the 5 minute job never sends a second receipt), saves the PDF in Drive and emails it.
+ *  Without an email, the log gives the Drive folder to print it from. Refuses years already marked as paid. */
+function reciboQuotas(o) {
+  const trinco = LockService.getScriptLock(); trinco.waitLock(30000);   // same lock as avisos(): the receipt numbers never collide
+  try {
+    const s = socios().find(x => x.numero === o.socio);
+    if (!s) throw new Error('Não há sócio n.º ' + o.socio + ' no Notion.');
+    const anos = o.anos.slice().sort();
+    const pagos = anos.filter(a => s.quota(a) && etapaQuota(s.aviso, a) === 'ok');
+    if (pagos.length) throw new Error('O sócio n.º ' + o.socio + ' já tem marcada a quota de ' + listaAnos(pagos) + '. Nada foi feito.');
+    const r = recibo(s, 'quota', anos, !!o.sim);
+    const m = emailQuotaRecebida(s, anos);
+    if (o.sim) {
+      GmailApp.sendEmail(Session.getActiveUser().getEmail(), '[teste] ' + m.assunto, m.texto, { name: NOME, htmlBody: m.html, attachments: [r.pdf] });
+      console.log('Teste enviado para o teu email. Nada mudou no Notion nem no Drive.');
+      return;
+    }
+    const props = { 'Recibos': rt((s.recibos ? s.recibos + '\n' : '') + r.linha) };
+    let aviso = s.aviso;
+    anos.forEach(a => { props['Quota ' + a] = { checkbox: true }; aviso = marcarQuota(aviso, a, 'ok'); });
+    props['Avisos de quota'] = rt(aviso);
+    if (s.estado === 'Quota em atraso') props['Estado'] = { select: { name: 'Ativo' } };
+    notion('pages/' + s.id, { properties: props }, 'patch');
+    if (s.email) {
+      GmailApp.sendEmail(s.email, m.assunto, m.texto, { name: NOME, htmlBody: m.html, attachments: [r.pdf] });
+      console.log('Recibo ' + r.numero + ' enviado para o email do sócio n.º ' + n3(s.numero) + '.');
+    } else console.log('Recibo ' + r.numero + ' guardado. O sócio não tem email: imprime-o a partir de ' + pastaRecibos(anoAtual()).getUrl());
+  } finally { trinco.releaseLock(); }
+}
+
+const listaAnos = anos => anos.length > 1 ? anos.slice(0, -1).join(', ') + ' e ' + anos[anos.length - 1] : String(anos[0]);
+
+/** Called only under the script lock (avisos() or reciboQuotas()), so two runs never take the same number. */
 function proximoRecibo(ano) {
   const k = 'RECIBO_SEQ_' + ano, n = (+P.getProperty(k) || 0) + 1;
   P.setProperty(k, String(n));

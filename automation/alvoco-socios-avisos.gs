@@ -190,9 +190,10 @@ function emailQuota(s, ano, atraso) {
 }
 
 function emailQuotaRecebida(s, ano) {
-  return molde(s, 'Quota de ' + ano + ' recebida', [
+  const anos = [].concat(ano), varios = anos.length > 1;
+  return molde(s, (varios ? 'Quotas de ' : 'Quota de ') + listaAnos(anos) + (varios ? ' recebidas' : ' recebida'), [
     'Olá, ' + s.proprio + '.',
-    'Recebemos a tua quota de ' + ano + '. Está tudo em dia. O recibo segue em anexo.',
+    (varios ? 'Recebemos as tuas quotas de ' : 'Recebemos a tua quota de ') + listaAnos(anos) + '. Está tudo em dia. O recibo segue em anexo.',
     'Obrigado por continuares a caminhar connosco.'
   ], false);
 }
