@@ -1629,7 +1629,7 @@ html.prop .nav_component[data-tema=claro] .nav_links{background:rgb(12 21 16 / .
 .cookie_title{margin:0 0 8px;font:800 20px/1.1 var(--exo);letter-spacing:-.01em}
 .cookie_text{margin:0;font-size:15px;line-height:1.5;color:rgb(246 248 243 / .8)}
 .cookie_link{color:var(--w);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.cookie_actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.cookie_actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
 .cookie_actions button{height:46px;padding:0 10px;border:0;border-radius:999px;background:rgb(246 248 243 / .1);box-shadow:inset 0 0 0 1px rgb(246 248 243 / .22);color:var(--w);font:600 15px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background .35s,color .35s}
 .cookie_actions button:hover{background:var(--w);color:var(--v-dd)}
 .cookie_actions button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
