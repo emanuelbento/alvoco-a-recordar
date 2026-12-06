@@ -541,9 +541,9 @@ function propUncover(){ return new Promise(res => {
 /* ---------- proposta: o menu é o mapa da serra ---------- */
 function propMenu(){
   const m = $('.menu_component'); if (!m) return;
-  m.classList.add('mm-on');
-  const box = document.createElement('div'); box.className = 'mm'; box.setAttribute('aria-hidden', 'true');
-  const cv = document.createElement('canvas'), cap = document.createElement('p'); cap.className = 'mm_cap';
+  m.classList.add('is-map');
+  const box = document.createElement('div'); box.className = 'menu-map_component'; box.setAttribute('aria-hidden', 'true');
+  const cv = document.createElement('canvas'), cap = document.createElement('p'); cap.className = 'menu-map_caption';
   box.append(cv, cap); m.prepend(box);
   const links = $$('.menu_link', m).filter(a => a.getAttribute('href'));
   const SPOT = { '/': 0, '/sobre': .2, '/rostos': .4, '/agenda': .58, '/contactos': .76, '/caminhada': 1 };
@@ -626,15 +626,15 @@ function gracaProp(m){
   const name = tx(hero, 'h1').trim(), sub = tx(hero, '.memory-hero_subtitle').trim(), quote = tx(qs, '.text-size-xlarge').trim();
   const ps = $$('.text-rich-text p', qs).map(p => p.textContent.trim()).filter(Boolean), sig = ps.length > 1 && ps[ps.length - 1].length < 40 ? ps.pop() : '';
   const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const s = document.createElement('section'); s.className = 'gx'; s.setAttribute('aria-label', 'Em memória de ' + name);
+  const s = document.createElement('section'); s.className = 'section_memory-sky'; s.setAttribute('aria-label', 'Em memória de ' + name);
   s.style.height = (ps.length + 3) * 100 + 'svh';
-  s.innerHTML = '<div class="gx_st"><canvas class="gx_cv" aria-hidden="true"></canvas>'
-    + '<div class="gx_in padding-global"><p class="gx_eb">Em memória</p><h1 class="gx_name">' + esc(name) + '</h1><p class="gx_sub">' + esc(sub) + '</p><p class="gx_hint">Desce a página devagar.</p></div>'
-    + '<div class="gx_b gx_q padding-global"><p>' + esc(quote) + '</p></div>'
-    + ps.map((p, i) => '<div class="gx_b padding-global"><p>' + esc(p) + (sig && i === ps.length - 1 ? '<small>Alvôco a Recordar</small>' : '') + '</p></div>').join('')
+  s.innerHTML = '<div class="memory-sky_sticky"><canvas class="memory-sky_canvas" aria-hidden="true"></canvas>'
+    + '<div class="memory-sky_intro padding-global"><p class="memory-sky_eyebrow">Em memória</p><h1 class="memory-sky_name">' + esc(name) + '</h1><p class="memory-sky_subtitle">' + esc(sub) + '</p><p class="memory-sky_hint">Desce a página devagar.</p></div>'
+    + '<div class="memory-sky_beat is-quote padding-global"><p>' + esc(quote) + '</p></div>'
+    + ps.map((p, i) => '<div class="memory-sky_beat padding-global"><p>' + esc(p) + (sig && i === ps.length - 1 ? '<small>Alvôco a Recordar</small>' : '') + '</p></div>').join('')
     + '</div>';
   hero.before(s); hero.hidden = true; qs.closest('section').hidden = true;
-  const cv = $('.gx_cv', s), inn = $('.gx_in', s), bs = $$('.gx_b', s), ctx = cv.getContext('2d');
+  const cv = $('.memory-sky_canvas', s), inn = $('.memory-sky_intro', s), bs = $$('.memory-sky_beat', s), ctx = cv.getContext('2d');
   if (RM) { s.classList.add('is-rm'); s.style.height = 'auto'; }
   /* o céu: estrelas em profundidade; a câmara avança na direção dela */
   const NS = 1500, st = Array.from({ length: NS }, () => ({ x: (Math.random() * 2 - 1) * 3.2, y: (Math.random() * 2 - 1) * 2.2, z: .02 + Math.random() * 1.1, r: .4 + Math.random() * 1.1, ph: Math.random() * 6.3, sp: .4 + Math.random() * 1.2 }));
@@ -675,7 +675,7 @@ function gracaProp(m){
   if (RM) { bs.forEach(b => show(b, 1)); p = .5; frame(); return; }
   ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: x => upd(x.progress), onRefresh: x => upd(x.progress) });
   upd(0); frame();
-  gsap.set($$('.gx_in>*', s), { opacity: 0, y: 26 }); gate.then(() => gsap.to($$('.gx_in>*', s), { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .5 }));
+  gsap.set($$('.memory-sky_intro>*', s), { opacity: 0, y: 26 }); gate.then(() => gsap.to($$('.memory-sky_intro>*', s), { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .5 }));
 }
 
 /* ---------- proposta: o retrato sai da grelha e torna-se a página da pessoa ---------- */
@@ -686,7 +686,7 @@ document.addEventListener('click', e => { fx = null; if (!PROP || RM) return;
   fx = { src: im.currentSrc || im.src, r, rad: getComputedStyle(im.closest('[class*="image"]') || im).borderRadius };
 }, true);
 function fxCover(){ return new Promise(res => {
-  const f = fx, c = document.createElement('div'); c.className = 'fx'; c.innerHTML = '<img alt="" src="' + f.src + '">';
+  const f = fx, c = document.createElement('div'); c.className = 'transition_portrait'; c.innerHTML = '<img alt="" src="' + f.src + '">';
   Object.assign(c.style, { left: f.r.left + 'px', top: f.r.top + 'px', width: f.r.width + 'px', height: f.r.height + 'px', borderRadius: f.rad });
   document.body.appendChild(c); f.el = c; pn.textContent = ''; pt.classList.add('on'); stop();
   gsap.set(pa, { yPercent: 101 }); gsap.set(pc, { autoAlpha: 0 }); gsap.set(pb, { yPercent: 0, clipPath: 'none', autoAlpha: 0 }); pb.classList.add('is-fx');
@@ -706,7 +706,7 @@ function fxUncover(){ return new Promise(res => {
 }); }
 function rostoProp(m){
   const h = $('.rosto_header', m), p = $('.rosto_portrait', m); if (!h || !p) return;
-  const top = document.createElement('div'); top.className = 'rx'; h.before(top); top.append(p, h);
+  const top = document.createElement('div'); top.className = 'rosto-hero_component'; h.before(top); top.append(p, h);
 }
 
 /* ---------- proposta: cada página é um ponto do caminho ---------- */
@@ -715,19 +715,19 @@ const trkLoad = () => trkP || (trkP = fetch(BASE + 'alvoco-terreno.json').then(r
 const PSPOT = { sobre: .2, documentos: .3, rostos: .4, agenda: .58, contactos: .76, privacidade: .9, cookies: .94 };
 function profileHead(m){
   const f = fileOf(location), at = PSPOT[f], h = $('.section_page-header, .section_legal-header', m); if (at == null || !h) return;
-  const box = document.createElement('div'); box.className = 'ph'; box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = '<svg preserveAspectRatio="none"><path class="ph_g"/><path class="ph_l"/><path class="ph_w"/></svg><i class="ph_lamp"></i><span class="ph_cap"></span>';
-  h.classList.add('has-ph'); h.appendChild(box);
+  const box = document.createElement('div'); box.className = 'page-profile_component'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<svg preserveAspectRatio="none"><path class="page-profile_ground"/><path class="page-profile_line"/><path class="page-profile_walked"/></svg><i class="page-profile_lamp"></i><span class="page-profile_caption"></span>';
+  h.classList.add('has-profile'); h.appendChild(box);
   trkLoad().then(trk => { if (!box.isConnected) return;
     const L = trk[trk.length - 1][3], lo = 230, hi = 1260, W = 1000, H = 200;
     const pt = d => { let i = 1; while (i < trk.length - 1 && trk[i][3] < d) i++; const a = trk[i - 1], b = trk[i], k = b[3] > a[3] ? (d - a[3]) / (b[3] - a[3]) : 0; return a[2] + (b[2] - a[2]) * k; };
     const N = 160, xs = Array.from({ length: N + 1 }, (_, i) => i / N), y = e => H - (e - lo) / (hi - lo) * H * .92;
     const line = xs.map((x, i) => (i ? 'L' : 'M') + (x * W).toFixed(1) + ' ' + y(pt(x * L)).toFixed(1)).join(' ');
     const svg = $('svg', box); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    $('.ph_g', box).setAttribute('d', line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z'); $('.ph_l', box).setAttribute('d', line);
+    $('.page-profile_ground', box).setAttribute('d', line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z'); $('.page-profile_line', box).setAttribute('d', line);
     const walked = xs.filter(x => x <= at).map((x, i) => (i ? 'L' : 'M') + (x * W).toFixed(1) + ' ' + y(pt(x * L)).toFixed(1)).join(' ') + ' L' + (at * W).toFixed(1) + ' ' + y(pt(at * L)).toFixed(1);
-    const w = $('.ph_w', box); w.setAttribute('d', walked);
-    const ele = Math.round(pt(at * L)), lamp = $('.ph_lamp', box), cap = $('.ph_cap', box);
+    const w = $('.page-profile_walked', box); w.setAttribute('d', walked);
+    const ele = Math.round(pt(at * L)), lamp = $('.page-profile_lamp', box), cap = $('.page-profile_caption', box);
     cap.textContent = ele + ' m, ao km ' + (at * L / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' da Caminhada';
     const place = () => { const r = box.getBoundingClientRect(), x = at * r.width, yy = y(ele) / H * r.height;
       lamp.style.transform = 'translate(' + x + 'px,' + yy + 'px)'; cap.style.transform = 'translate(' + Math.min(x + 18, r.width - cap.offsetWidth - 8) + 'px,' + (yy - 34) + 'px)'; };
@@ -743,17 +743,17 @@ const MESF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho
 const mesDe = t => { t = t.toLowerCase(); const d = parseInt(t, 10); const i = MESF.findIndex(n => t.includes(n)); return i < 0 ? null : i + (d > 0 ? (d - 1) / 31 : .5); };
 function yearRing(host, items, opt = {}){
   const n = items.length; if (n < 2) return null;
-  const s = document.createElement('div'); s.className = 'yr2' + (opt.today != null ? ' is-hoje' : ''); s.style.height = (n * 70 + 60) + 'svh';
+  const s = document.createElement('div'); s.className = 'year-ring_component' + (opt.today != null ? ' is-today' : ''); s.style.height = (n * 70 + 60) + 'svh';
   const R = 400, C = 500, pos = (mm, r = R) => { const a = mm / 12 * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; };
-  let svg = '<svg viewBox="0 0 1000 1000" aria-hidden="true"><circle class="yr2_base" cx="500" cy="500" r="' + R + '"/><circle class="yr2_lit" cx="500" cy="500" r="' + R + '" pathLength="1" transform="rotate(-90 500 500)"/>';
+  let svg = '<svg viewBox="0 0 1000 1000" aria-hidden="true"><circle class="year-ring_track" cx="500" cy="500" r="' + R + '"/><circle class="year-ring_progress" cx="500" cy="500" r="' + R + '" pathLength="1" transform="rotate(-90 500 500)"/>';
   for (let i = 0; i < 12; i++) { const a = pos(i, R - 14), b = pos(i, R + 14), t = pos(i + .5, R + 58); svg += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/><text x="' + t[0] + '" y="' + t[1] + '">' + MESF[i].slice(0, 3) + '</text>'; }
-  items.forEach((it, i) => { const p = pos(it.m); svg += '<circle class="yr2_ev" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="13"/>'; });
-  if (opt.today != null) { const p = pos(opt.today, R - 70); svg += '<text class="yr2_hoje" x="' + p[0] + '" y="' + p[1] + '">hoje</text>'; }
-  svg += '<circle class="yr2_lamp" r="20" cx="500" cy="' + (C - R) + '"/></svg>';
-  s.innerHTML = '<div class="yr2_st padding-global"><div class="yr2_ring">' + svg + '<div class="yr2_mid"><b class="yr2_mes"></b></div></div><div class="yr2_tx">'
-    + items.map(it => '<article class="yr2_it"><span>' + it.label + '</span><h3>' + it.title + '</h3>' + (it.text ? '<p>' + it.text + '</p>' : '') + (it.extra || '') + '</article>').join('') + '</div></div>';
+  items.forEach((it, i) => { const p = pos(it.m); svg += '<circle class="year-ring_event" data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="13"/>'; });
+  if (opt.today != null) { const p = pos(opt.today, R - 70); svg += '<text class="year-ring_today" x="' + p[0] + '" y="' + p[1] + '">hoje</text>'; }
+  svg += '<circle class="year-ring_lamp" r="20" cx="500" cy="' + (C - R) + '"/></svg>';
+  s.innerHTML = '<div class="year-ring_sticky padding-global"><div class="year-ring_dial">' + svg + '<div class="year-ring_center"><b class="year-ring_month"></b></div></div><div class="year-ring_content">'
+    + items.map(it => '<article class="year-ring_item"><span>' + it.label + '</span><h3>' + it.title + '</h3>' + (it.text ? '<p>' + it.text + '</p>' : '') + (it.extra || '') + '</article>').join('') + '</div></div>';
   host.appendChild(s);
-  const lit = $('.yr2_lit', s), lamp = $('.yr2_lamp', s), evs = $$('.yr2_ev', s), arts = $$('.yr2_it', s), mes = $('.yr2_mes', s);
+  const lit = $('.year-ring_progress', s), lamp = $('.year-ring_lamp', s), evs = $$('.year-ring_event', s), arts = $$('.year-ring_item', s), mes = $('.year-ring_month', s);
   const m0 = opt.today != null ? opt.today : 0, ord = items.map((it, i) => ({ i, d: ((it.m - m0) % 12 + 12) % 12 })).sort((a, b) => a.d - b.d);
   let cur = -1;
   const upd = p => { const span = ord[ord.length - 1].d + .6, d = Math.min(span, p * span), mm = (m0 + d) % 12, q = pos(mm);
@@ -785,8 +785,8 @@ function agendaProp(m){
 function caminhadaProp(m){
   const it = $('.section_walk-intro', m); if (!it) return;
   const y = (it.textContent.match(/15 de agosto de (\d{4})/) || [])[1]; if (!y) return;
-  const t = new Date(+y, 7, 15, 1, 30), box = document.createElement('div'); box.className = 'cd';
-  box.innerHTML = '<div class="cd_n"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div><p class="cd_l">Até 15 de agosto de ' + y + ', 01h30. Data ainda por confirmar.</p>';
+  const t = new Date(+y, 7, 15, 1, 30), box = document.createElement('div'); box.className = 'walk-timer_component';
+  box.innerHTML = '<div class="walk-timer_list"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div><p class="walk-timer_note">Até 15 de agosto de ' + y + ', 01h30. Data ainda por confirmar.</p>';
   it.appendChild(box);
   const bs = $$('b', box), tick = () => { let s = Math.max(0, Math.floor((t - new Date()) / 1000)); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
     v.forEach((x, i) => { const tt = i ? String(x).padStart(2, '0') : String(x); if (bs[i].textContent !== tt) bs[i].textContent = tt; }); };
@@ -951,16 +951,16 @@ function ascentHome(m){
   const tx = (el, s) => ((el && $(s, el)) || {}).textContent || '';
   const beats = ts ? $$('.home-trail_item', ts).map(b => ({ k: tx(b, '.home-trail_kicker'), h: tx(b, '.home-trail_heading'), p: tx(b, '.home-trail_paragraph') })) : [];
   const title = tx(hero, '.home-hero_title').trim().replace(/([,.;])(?=\S)/g, '$1 ') || 'Continuamos cá, juntos.', text = tx(hero, '.home-hero_text');
-  const s = document.createElement('section'); s.className = 'asc'; s.dataset.tema = 'claro'; s.setAttribute('aria-label', 'A subida ao Colcurinho');
-  s.innerHTML = '<div class="asc_st"><div class="asc_sky"><i class="asc_dawn"></i><i class="asc_sun"></i></div><canvas class="asc_cv" aria-hidden="true"></canvas>'
-    + '<div class="asc_in padding-global"><p class="asc_eb">Associação cultural de Alvoco das Várzeas, Serra do Açor</p><h1 class="asc_t">São 02h30.<br>Sobe connosco<br>ao Colcurinho.</h1><p class="asc_hint">Desce a página e sobes a serra. <a href="#" class="asc_skip">Saltar a subida</a></p></div>'
-    + beats.map(b => '<div class="asc_beat padding-global"><span>' + b.k + '</span><h2>' + b.h + '</h2><p>' + b.p + '</p></div>').join('')
-    + '<div class="asc_end padding-global"><p class="asc_eb2">06h38. Colcurinho, 1236 m.</p><h2 class="asc_big">' + title + '</h2><p class="asc_tx">' + text + '</p><div class="asc_btns"><a class="button is-light" href="/sobre">Conhecer a associação</a><a class="button is-outline" href="/caminhada">A Caminhada</a></div></div>'
-    + '<div class="asc_hud padding-global"><div><small>Hora</small><b class="h_t">02h30</b></div><div><small>Altitude</small><b class="h_e">293<i>m</i></b></div><div><small>Percorrido</small><b class="h_k">0,0<i>km</i></b></div></div></div>';
+  const s = document.createElement('section'); s.className = 'section_home-ascent'; s.dataset.tema = 'claro'; s.setAttribute('aria-label', 'A subida ao Colcurinho');
+  s.innerHTML = '<div class="home-ascent_sticky"><div class="home-ascent_sky"><i class="home-ascent_dawn"></i><i class="home-ascent_sun"></i></div><canvas class="home-ascent_canvas" aria-hidden="true"></canvas>'
+    + '<div class="home-ascent_intro padding-global"><p class="home-ascent_eyebrow">Associação cultural de Alvoco das Várzeas, Serra do Açor</p><h1 class="home-ascent_title">São 02h30.<br>Sobe connosco<br>ao Colcurinho.</h1><p class="home-ascent_hint">Desce a página e sobes a serra. <a href="#" class="home-ascent_skip">Saltar a subida</a></p></div>'
+    + beats.map(b => '<div class="home-ascent_beat padding-global"><span>' + b.k + '</span><h2>' + b.h + '</h2><p>' + b.p + '</p></div>').join('')
+    + '<div class="home-ascent_end padding-global"><p class="home-ascent_end-eyebrow">06h38. Colcurinho, 1236 m.</p><h2 class="home-ascent_end-title">' + title + '</h2><p class="home-ascent_end-text">' + text + '</p><div class="home-ascent_end-buttons"><a class="button is-light" href="/sobre">Conhecer a associação</a><a class="button is-outline" href="/caminhada">A Caminhada</a></div></div>'
+    + '<div class="home-ascent_hud padding-global"><div><small>Hora</small><b class="home-ascent_hud-time">02h30</b></div><div><small>Altitude</small><b class="home-ascent_hud-altitude">293<i>m</i></b></div><div><small>Percorrido</small><b class="home-ascent_hud-distance">0,0<i>km</i></b></div></div></div>';
   hero.before(s); [hero, $('.section_picture', m), ts, $('.section_home-night', m)].forEach(x => { if (x) x.hidden = true; });
   dots(s);
-  const cv = $('.asc_cv', s), inn = $('.asc_in', s), bs = $$('.asc_beat', s), end = $('.asc_end', s), dawn = $('.asc_dawn', s), sun = $('.asc_sun', s), hud = $('.asc_hud', s);
-  const hT = $('.h_t', s), hE = $('.h_e', s).firstChild, hK = $('.h_k', s).firstChild;
+  const cv = $('.home-ascent_canvas', s), inn = $('.home-ascent_intro', s), bs = $$('.home-ascent_beat', s), end = $('.home-ascent_end', s), dawn = $('.home-ascent_dawn', s), sun = $('.home-ascent_sun', s), hud = $('.home-ascent_hud', s);
+  const hT = $('.home-ascent_hud-time', s), hE = $('.home-ascent_hud-altitude', s).firstChild, hK = $('.home-ascent_hud-distance', s).firstChild;
   let api = null, dead = false, last = -1;
   const fmt = mm => String(Math.floor(mm / 60)).padStart(2, '0') + 'h' + String(Math.floor(mm % 60)).padStart(2, '0');
   const show = (el, a) => { el.style.opacity = a; el.style.visibility = a > .01 ? 'visible' : 'hidden'; };
@@ -973,18 +973,18 @@ function ascentHome(m){
     const dw = Math.min(1, Math.max(0, (t - .72) / .26)); dawn.style.opacity = dw; sun.style.opacity = Math.max(0, (t - .86) / .14);
     sun.style.transform = 'translateY(' + ((1 - dw) * 18) + 'vh)';
     const ea = Math.min(1, Math.max(0, (p - .9) / .05)); show(end, ea); hud.style.opacity = 1 - ea; };
-  on($('.asc_skip', s), 'click', e => { e.preventDefault(); const y = s.offsetTop + s.offsetHeight - innerHeight; lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y, behavior: 'smooth' }); });
+  on($('.home-ascent_skip', s), 'click', e => { e.preventDefault(); const y = s.offsetTop + s.offsetHeight - innerHeight; lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y, behavior: 'smooth' }); });
   if (RM) { s.classList.add('is-rm'); }
   else ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: st => upd(st.progress), onRefresh: st => { last = -1; upd(st.progress); } });
   upd(RM ? 1 : 0);
-  if (!RM) { gsap.set([$('.asc_t', s), $('.asc_eb', s), $('.asc_hint', s), hud], { opacity: 0, y: 30 }); gate.then(() => gsap.to([$('.asc_eb', s), $('.asc_t', s), $('.asc_hint', s), hud], { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .3 })); }
+  if (!RM) { gsap.set([$('.home-ascent_title', s), $('.home-ascent_eyebrow', s), $('.home-ascent_hint', s), hud], { opacity: 0, y: 30 }); gate.then(() => gsap.to([$('.home-ascent_eyebrow', s), $('.home-ascent_title', s), $('.home-ascent_hint', s), hud], { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .3 })); }
   cleanups.push(() => { dead = true; api && api.destroy(); });
-  return ascLoad().then(D => { if (dead) return; api = window.AlvAscent && AlvAscent(cv, D, { reduced: RM }); if (api) { s.classList.add('gl'); last = -1; upd(RM ? 1 : ScrollTrigger.getAll().find(x => x.trigger === s)?.progress || 0); } }).catch(() => {});
+  return ascLoad().then(D => { if (dead) return; api = window.AlvAscent && AlvAscent(cv, D, { reduced: RM }); if (api) { s.classList.add('is-webgl'); last = -1; upd(RM ? 1 : ScrollTrigger.getAll().find(x => x.trigger === s)?.progress || 0); } }).catch(() => {});
 }
 
 function hero(m){
   const h = $('.section_home-hero', m), cv = $('.home-hero_canvas', h); let api = null, dead = false;
-  const ready = three().then(() => { if (dead || !window.AlvHero) return; api = AlvHero(cv, { root: h, reduced: RM, tags: { top: $('[data-tag=top]', h), base: $('[data-tag=base]', h) } }); if (api) h.classList.add('gl'); });
+  const ready = three().then(() => { if (dead || !window.AlvHero) return; api = AlvHero(cv, { root: h, reduced: RM, tags: { top: $('[data-tag=top]', h), base: $('[data-tag=base]', h) } }); if (api) h.classList.add('is-webgl'); });
   cleanups.push(() => { dead = true; api && api.destroy(); });
   if (!RM) ScrollTrigger.create({ trigger: h, start: 'top top', end: 'bottom top', onUpdate: s => api && api.scroll(s.progress) });
   gate.then(() => ready.then(() => { h.classList.add('in'); api && api.intro(); }));
