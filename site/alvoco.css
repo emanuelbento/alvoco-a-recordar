@@ -1113,3 +1113,5 @@ html.prop .text-rich-text,html.prop .memory-details_right p,html.prop .chapter_c
 html.prop .rosto_caption,html.prop .walk-intro_facts dt,html.prop .memory-quote_author,html.prop .home-manifesto_note,html.prop .about-board_list dt,html.prop .form_field-hint,html.prop .agenda_date em,html.prop .footer_bottom,html.prop .tag{font-size:15px}
 html.prop .about-activities_item p{font-size:17px}
 html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-memory_role,html.prop .home-memory_link{font-size:16px}
+html.prop .section_page-header :is(p,span,small,cite,footer,figcaption,em,blockquote):not(.button *):not(.agenda-next_title){color:rgb(233 236 228 / .84)}
+html.prop .section_page-header .text-size-large{color:var(--p)!important}
