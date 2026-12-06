@@ -18,6 +18,8 @@ const html = document.documentElement;
 const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const PROP = (() => { const q = location.search; if (/[?&]atual\b/.test(q)) ss.del('alvProp'); else if (/[?&]proposta\b/.test(q)) ss.set('alvProp', '1'); return ss.get('alvProp') === '1'; })();
+if (PROP) html.classList.add('prop');
 if (!window.gsap) { html.classList.remove('js', 'ld-on'); return; }
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin, MotionPathPlugin, Flip);
@@ -388,6 +390,119 @@ function nextTag(m){
   const nx = its.find(i => +i.dataset.mes - 1 > mo) || its[0]; $('.home-year_title-wrap', nx).insertAdjacentHTML('beforeend', '<span class="tag is-now">A seguir</span>');
 }
 
+/* ================= PROPOSTA (só com ?proposta) =================
+   Régua de meses (home e agenda) e a subida real ao Colcurinho.
+   Ativa-se com ?proposta e desliga-se com ?atual. Sem a flag,
+   nada disto corre. */
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], DIM = [31,28,31,30,31,30,31,31,30,31,30,31];
+const yPos = (m, d) => { let t = 0; for (let i = 0; i < m - 1; i++) t += DIM[i]; return (t + d - 1) / 365 * 100; };
+const evDay = (m, txt, dia) => { if (+dia) return +dia; const dm = /(\d{1,2}) de/.exec(txt); return dm ? +dm[1] : / ou /.test(txt) ? DIM[m - 1] : 15; };
+function ruler(evs, compact){
+  const w = document.createElement('div'), now = new Date(), tx = yPos(now.getMonth() + 1, now.getDate());
+  w.className = 'yr' + (compact ? ' is-compact' : '');
+  w.innerHTML = '<div class="yr_scroll"><div class="yr_ruler" role="tablist" aria-label="Atividades ao longo do ano"><div class="yr_weeks"></div>'
+    + MESES.map((n, i) => '<i class="yr_month" style="left:' + yPos(i + 1, 1) + '%"><span>' + n + '</span></i>').join('')
+    + '<div class="yr_today' + (tx > 85 ? ' is-r' : '') + '" style="left:' + tx + '%"><span>Hoje</span></div>'
+    + evs.map(e => '<button type="button" class="yr_pin' + (e.x > 80 ? ' is-r' : '') + '" role="tab" aria-selected="false" aria-label="' + e.title + ', ' + e.date + '" style="left:' + e.x + '%"><b>' + e.title + '</b></button>').join('')
+    + '<div class="yr_needle"></div></div></div>';
+  const pins = $$('.yr_pin', w), nd = $('.yr_needle', w), ru = $('.yr_ruler', w), sc = $('.yr_scroll', w);
+  const r = { el: w, pins, ru, sc, cur: -1, tx,
+    layout(){ if (compact) return; pins.forEach(p => p.style.setProperty('--lane', 0)); const occ = [];
+      pins.forEach(p => { const b = $('b', p).getBoundingClientRect(), a = b.left - 12, z = b.right + 12; let l = 0; while (occ.some(o => o.l === l && a < o.z && z > o.a)) l++; occ.push({ l, a, z }); p.style.setProperty('--lane', l); }); },
+    set(k, o = {}){ if (k === r.cur) return; r.cur = k; const e = evs[k];
+      pins.forEach((p, i) => { p.classList.toggle('is-on', i === k); p.setAttribute('aria-selected', i === k); });
+      if (o.instant || RM) nd.style.left = e.x + '%'; else gsap.to(nd, { left: e.x + '%', duration: .9, ease: 'expo.out', overwrite: true });
+      if (!o.noScroll && sc.scrollWidth > sc.clientWidth + 2) sc.scrollTo({ left: ru.offsetWidth * e.x / 100 - sc.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
+      r.onSet && r.onSet(k, o); },
+    intro(to){ if (RM) return; const wk = $('.yr_weeks', w), ms = $$('.yr_month', w);
+      gsap.set(wk, { scaleX: 0 }); gsap.set(ms, { scaleY: 0 }); gsap.set(pins, { opacity: 0, y: 10 }); gsap.set(nd, { left: tx + '%', opacity: 0 });
+      when(w, () => gsap.timeline().to(wk, { scaleX: 1, duration: 1.4, ease: 'expo.inOut' })
+        .to(ms, { scaleY: 1, duration: .6, ease: 'expo.out', stagger: .05 }, '<.2')
+        .to(pins, { opacity: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06, clearProps: 'opacity,transform' }, '<.3')
+        .to(nd, { opacity: 1, duration: .2 }, '<.2').to(nd, { left: evs[to].x + '%', duration: 1.2, ease: 'expo.inOut' }, '<'), 'top 78%'); } };
+  on(ru, 'keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); pins[(r.cur + (e.key === 'ArrowRight' ? 1 : -1) + evs.length) % evs.length].focus(); });
+  return r;
+}
+function yearRuler(m){
+  const sec = $('.section_home-year', m), list = sec && $('.home-year_list', sec); if (!list) return nextTag(m);
+  const evs = $$('.home-year_item', list).map(i => { const date = $('.home-year_date', i).textContent.trim(), mo = +i.dataset.mes, d = evDay(mo, date);
+    return { x: yPos(mo, d), date, title: $('.home-year_title', i).textContent.trim(), desc: $('.home-year_description', i).textContent.trim(), href: $('a', i).getAttribute('href') }; });
+  const r = ruler(evs), nx = Math.max(0, evs.findIndex(e => e.x > r.tx));
+  const det = document.createElement('div'); det.className = 'yr_detail'; det.setAttribute('role', 'tabpanel'); det.setAttribute('aria-live', 'polite');
+  det.innerHTML = '<div class="yr_date"></div><h3 class="yr_title"><span></span></h3><div class="yr_side"><p class="yr_desc"></p><a class="yr_link" href="/agenda">Ver na agenda</a></div>';
+  r.el.appendChild(det); list.after(r.el); list.hidden = true; r.layout(); on(window, 'resize', () => r.layout());
+  const D = { date: $('.yr_date', det), t: $('.yr_title span', det), desc: $('.yr_desc', det), a: $('.yr_link', det) };
+  let last = -1;
+  r.onSet = (k, o) => { const e = evs[k], dir = k > last ? 1 : -1; last = k;
+    const fill = () => { D.date.textContent = e.date + (k === nx ? '  ·  a seguir' : ''); D.t.textContent = e.title; D.desc.textContent = e.desc; D.a.href = e.href; };
+    if (o.instant || RM) return fill();
+    gsap.timeline({ overwrite: true }).to([D.t, D.date, D.desc], { yPercent: -dir * 40, opacity: 0, duration: .18, ease: 'power2.in' }).add(fill)
+      .fromTo(D.t, { yPercent: dir * 100, opacity: 1 }, { yPercent: 0, duration: .7, ease: 'expo.out' })
+      .fromTo([D.date, D.desc], { yPercent: dir * 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: 'expo.out', stagger: .04 }, '<.05'); };
+  r.pins.forEach((p, i) => { on(p, 'click', () => r.set(i)); on(p, 'focus', () => r.set(i)); });
+  if (FINE) on(r.ru, 'pointermove', e => { const b = r.ru.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 100; let k = 0, bd = 1e9; evs.forEach((v, i) => { const d = Math.abs(v.x - x); if (d < bd) { bd = d; k = i; } }); r.set(k); });
+  let st = 0; on(r.sc, 'scroll', () => { clearTimeout(st); st = setTimeout(() => { if (r.sc.scrollWidth <= r.sc.clientWidth + 2) return; const c = (r.sc.scrollLeft + r.sc.clientWidth / 2) / r.ru.offsetWidth * 100; let k = 0, bd = 1e9; evs.forEach((v, i) => { const d = Math.abs(v.x - c); if (d < bd) { bd = d; k = i; } }); r.set(k, { noScroll: true }); }, 90); }, { passive: true });
+  r.set(nx, { instant: true, noScroll: true }); r.intro(nx);
+}
+function agendaRuler(m, ord){
+  const st = $('.agenda_sticky', m), lw = $('.agenda_list-wrap', m); if (!st || !lw) return () => {};
+  const cal = [...ord].sort((a, b) => (+a.dataset.mes - +b.dataset.mes) || (+a.dataset.dia || 15) - (+b.dataset.dia || 15));
+  const evs = cal.map(i => { const mo = +i.dataset.mes, date = $('.agenda_date-label', i).textContent.trim(); return { x: yPos(mo, evDay(mo, date, i.dataset.dia)), date, title: $('h3', i).textContent.trim(), it: i }; });
+  const r = ruler(evs, true); r.el.classList.add('is-agenda');
+  const cap = document.createElement('p'); cap.className = 'yr_cap'; cap.setAttribute('aria-hidden', 'true'); r.el.appendChild(cap);
+  const place = () => { (matchMedia('(max-width: 991px)').matches ? lw.parentNode.insertBefore(r.el, lw) : st.appendChild(r.el)); };
+  place(); on(window, 'resize', place);
+  r.onSet = k => { cap.textContent = evs[k].title; };
+  r.pins.forEach((p, i) => on(p, 'click', () => { const y = evs[i].it.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(html).getPropertyValue('--nav')) || 68) - 140; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' }); }));
+  r.set(evs.findIndex(e => e.it === ord[0]), { instant: true, noScroll: true }); r.intro(evs.findIndex(e => e.it === ord[0]));
+  return () => { const on_ = ord.filter(i => i.classList.contains('on')), k = evs.findIndex(e => e.it === on_[on_.length - 1]); if (k > -1) r.set(k); };
+}
+const SUBIDA = [[0.0,293],[0.0068,302],[0.0139,307],[0.0214,312],[0.0289,315],[0.0361,317],[0.0447,322],[0.0517,328],[0.0594,335],[0.0604,339],[0.0636,338],[0.0699,339],[0.0763,345],[0.0821,358],[0.09,374],[0.0971,388],[0.1048,398],[0.1109,404],[0.1176,408],[0.1257,412],[0.1269,414],[0.1282,414],[0.1293,414],[0.1297,415],[0.1304,417],[0.1319,422],[0.1382,428],[0.1462,435],[0.1528,442],[0.1593,450],[0.1673,459],[0.1755,467],[0.1833,475],[0.19,482],[0.1964,489],[0.2042,496],[0.2115,503],[0.2183,510],[0.2261,517],[0.2325,525],[0.2402,533],[0.2469,542],[0.2537,550],[0.2616,557],[0.2683,565],[0.275,573],[0.2834,583],[0.2906,594],[0.2989,603],[0.3058,612],[0.3129,618],[0.3206,622],[0.3252,623],[0.3256,623],[0.3258,623],[0.3261,623],[0.3268,623],[0.3272,623],[0.3277,624],[0.3283,624],[0.329,624],[0.3296,624],[0.33,624],[0.3305,624],[0.3325,625],[0.3393,629],[0.3463,636],[0.3549,646],[0.3622,658],[0.3692,669],[0.3778,678],[0.3852,684],[0.3935,690],[0.401,698],[0.4078,706],[0.413,713],[0.4206,719],[0.4275,726],[0.435,735],[0.4417,744],[0.4493,754],[0.4558,763],[0.4632,772],[0.4712,781],[0.4758,786],[0.4762,790],[0.4765,791],[0.4768,791],[0.4784,790],[0.4787,790],[0.4841,790],[0.4935,790],[0.5024,792],[0.5103,796],[0.5191,801],[0.5267,807],[0.5352,814],[0.5424,821],[0.5497,828],[0.558,835],[0.5651,842],[0.5725,850],[0.5812,855],[0.5845,859],[0.5863,861],[0.5869,863],[0.5873,864],[0.588,865],[0.5887,865],[0.5892,866],[0.5895,867],[0.5897,868],[0.5946,869],[0.603,869],[0.6115,869],[0.6214,868],[0.6296,870],[0.6378,871],[0.6475,873],[0.6558,875],[0.6654,876],[0.6738,877],[0.6819,878],[0.69,882],[0.6945,891],[0.7009,904],[0.7078,919],[0.7143,930],[0.7227,937],[0.7247,941],[0.7248,942],[0.725,942],[0.7258,943],[0.7262,944],[0.7292,946],[0.7366,949],[0.7445,953],[0.7519,957],[0.7595,961],[0.7674,965],[0.7741,968],[0.7811,972],[0.7899,978],[0.7974,984],[0.8066,990],[0.8136,997],[0.8206,1003],[0.8283,1008],[0.8354,1011],[0.8418,1015],[0.8499,1018],[0.8567,1022],[0.8648,1026],[0.8731,1030],[0.8807,1033],[0.8885,1037],[0.895,1040],[0.9008,1042],[0.9039,1044],[0.9043,1044],[0.9045,1044],[0.9046,1044],[0.905,1044],[0.9054,1044],[0.9065,1044],[0.907,1044],[0.9075,1047],[0.9101,1052],[0.9149,1061],[0.9199,1071],[0.924,1080],[0.9292,1089],[0.9338,1097],[0.9387,1104],[0.9445,1113],[0.949,1120],[0.9527,1130],[0.9565,1139],[0.9607,1149],[0.9636,1161],[0.9677,1172],[0.9712,1184],[0.9753,1196],[0.979,1206],[0.9849,1217],[0.9898,1225],[0.991,1230],[0.9912,1233],[0.9913,1233],[0.9914,1234],[0.9921,1234],[0.9937,1235],[0.9948,1236],[0.9955,1236],[0.9961,1236],[0.9981,1236],[0.9986,1236],[0.9992,1236],[0.9994,1236],[0.9998,1236],[1.0,1236],[1,1236]];
+function subida(sec, stg, track, svg, base, prog, lamp, beats, end){
+  const E0 = SUBIDA[0][1], E1 = SUBIDA[SUBIDA.length - 1][1], KM = 11.8;
+  const eAt = f => { const i = SUBIDA.findIndex(p => p[0] >= f); if (i <= 0) return E0; const a = SUBIDA[i - 1], b = SUBIDA[i]; return a[1] + (b[1] - a[1]) * ((f - a[0]) / ((b[0] - a[0]) || 1)); };
+  const hud = document.createElement('div'); hud.className = 'sb_hud'; hud.setAttribute('aria-hidden', 'true');
+  hud.innerHTML = '<div><small>Altitude</small><b class="sb_alt">' + E0 + '<i>m</i></b></div><div><small>Percorrido</small><b class="sb_km">0,0<i>km</i></b></div>'; stg.appendChild(hud);
+  const NS = 'http://www.w3.org/2000/svg', defs = document.createElementNS(NS, 'defs'), ground = document.createElementNS(NS, 'path');
+  defs.innerHTML = '<linearGradient id="sbG" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6f8f3" stop-opacity="0"/><stop offset="1" stop-color="#f6f8f3" stop-opacity=".045"/></linearGradient>';
+  ground.setAttribute('class', 'sb_ground'); ground.setAttribute('fill', 'url(#sbG)'); svg.prepend(ground); svg.prepend(defs);
+  const m0 = document.createElement('div'), m1 = document.createElement('div'); m0.className = 'sb_mark'; m1.className = 'sb_mark is-top';
+  m0.innerHTML = '<strong>A ponte</strong>' + E0 + ' m · 02h30'; m1.innerHTML = '<strong>Colcurinho</strong>' + E1 + ' m · 06h38'; track.append(m0, m1);
+  const altEl = $('.sb_alt', hud), kmEl = $('.sb_km', hud);
+  let dist = 0, xs = [], X0 = 0, X1 = 0, H = 0;
+  const yOf = e => H * (.66 - (e - E0) / (E1 - E0) * .38);
+  const build = () => {
+    const W = track.offsetWidth, vw = stg.offsetWidth; H = stg.offsetHeight;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    X0 = vw * .5; X1 = W - vw * .18;
+    const P = SUBIDA.map(p => [X0 + p[0] * (X1 - X0), yOf(p[1])]);
+    const d = 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' L' + W + ' ' + P[P.length - 1][1].toFixed(1);
+    base.setAttribute('d', d); prog.setAttribute('d', d);
+    const g = $('#sbG', svg); g.setAttribute('x1', X0); g.setAttribute('x2', X0 + vw * .25); g.setAttribute('y1', 0); g.setAttribute('y2', 0);
+    ground.setAttribute('d', d + ` L${W} ${H} L${X0} ${H} Z`);
+    beats.forEach(b => { b.classList.remove('is-up'); b.classList.add('is-down'); });
+    xs = beats.map(b => { const x = b.offsetLeft, f = Math.min(1, Math.max(0, (x - X0) / (X1 - X0))); b.style.setProperty('--y', yOf(eAt(f)) + 'px'); return x; });
+    end.style.setProperty('--ye', (yOf(eAt(Math.min(1, (end.offsetLeft + 70 - X0) / (X1 - X0)))) + 84) + 'px');
+    Object.assign(m0.style, { left: X0 + 'px', top: yOf(E0) + 'px' }); Object.assign(m1.style, { left: X1 + 'px', top: yOf(E1) + 'px' });
+    dist = Math.max(0, W - vw); sec.style.height = (H + dist) + 'px';
+  };
+  build();
+  const tl = gsap.timeline({ defaults: { ease: 'none', duration: 1 } })
+    .to(track, { x: () => -dist }, 0)
+    .fromTo(prog, { drawSVG: '0%' }, { drawSVG: '100%' }, 0)
+    .to(lamp, { motionPath: { path: prog, align: prog, alignOrigin: [.5, .5] } }, 0);
+  tl.eventCallback('onUpdate', () => { const lx = gsap.getProperty(lamp, 'x'); beats.forEach((b, i) => b.classList.toggle('on', lx >= xs[i] - 10));
+    const f = Math.min(1, Math.max(0, (lx - X0) / (X1 - X0))); altEl.firstChild.nodeValue = Math.round(eAt(f)); kmEl.firstChild.nodeValue = (f * KM).toFixed(1).replace('.', ','); });
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: .5, animation: tl, invalidateOnRefresh: true, onRefreshInit: build });
+  return () => { sec.style.height = ''; hud.remove(); m0.remove(); m1.remove(); ground.remove(); defs.remove(); beats.forEach(b => { b.classList.remove('on'); b.style.removeProperty('--y'); }); gsap.set([track, lamp], { clearProps: 'all' }); };
+}
+function propBar(){
+  if (!PROP || $('.prop-bar')) return;
+  const b = document.createElement('a'); b.className = 'prop-bar'; b.href = location.pathname + '?atual';
+  b.innerHTML = '<span>Proposta nova</span><em>Ver versão atual</em>'; document.body.appendChild(b);
+  b.addEventListener('click', e => { e.preventDefault(); ss.del('alvProp'); location.href = location.pathname + '?atual'; });
+}
+
 /* ================= HOME ================= */
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 let threeP = null;
@@ -432,6 +547,7 @@ function trail(m){
   if (RM) { beats.forEach(b => b.classList.add('on')); v.style.setProperty('--p', 1); return; }
   const mm = gsap.matchMedia(); cleanups.push(() => mm.revert());
   mm.add('(min-width: 900px)', () => {
+    if (PROP) return subida(sec, stg, track, svg, base, prog, lamp, beats, end);
     let dist = 0, xs = [];
     const build = () => {
       const W = track.offsetWidth, H = stg.offsetHeight, vw = stg.offsetWidth;
@@ -497,7 +613,7 @@ function memory(m){
 }
 function home(m, firstLoad){
   const ready = hero(m);
-  trail(m); night(m); strip(m); memory(m); nextTag(m);
+  trail(m); night(m); strip(m); memory(m); PROP ? yearRuler(m) : nextTag(m);
   return ready;
 }
 
@@ -583,9 +699,10 @@ function agenda(m){
   $('.agenda-next_title', m).textContent = $('h3', nx).textContent;
   $('.agenda-next_date', m).textContent = $('.agenda_date-label', nx).textContent + '. ' + left + '.';
   const lit = p => { const h = lw.offsetHeight; ord.forEach((i, k) => i.classList.toggle('on', !k || i.offsetTop + 14 <= p * h)); };
+  const sync = PROP ? agendaRuler(m, ord) : () => {};
   if (RM) { v.style.setProperty('--p', 1); lit(2); return; }
   const o = { p: 0 }; lit(0);
-  gsap.to(o, { p: 1, ease: 'none', scrollTrigger: { trigger: lw, start: 'top 58%', end: 'bottom 58%', scrub: .5 }, onUpdate: () => { v.style.setProperty('--p', o.p.toFixed(4)); lit(o.p); } });
+  gsap.to(o, { p: 1, ease: 'none', scrollTrigger: { trigger: lw, start: 'top 58%', end: 'bottom 58%', scrub: .5 }, onUpdate: () => { v.style.setProperty('--p', o.p.toFixed(4)); lit(o.p); sync(); } });
 }
 function contactos(m){
   const map = { caminhada: 'Caminhada Noturna', socios: 'Sócios e quotas', memoria: 'Partilhar uma memória' };
@@ -631,7 +748,7 @@ function mount(firstLoad){
 }
 const boot = () => {
   $$('svg[viewBox="0 0 268 298"]').forEach(s => s.setAttribute('viewBox', '0 0 292 298')); { const lr = $('.loader_rect'); lr && lr.setAttribute('width', 300); }
-  dots(); menuInit(); drawer();
+  dots(); menuInit(); drawer(); propBar();
   gsap.set([pa, pb], { y: 0, yPercent: 101 });
   const ldOn = html.classList.contains('ld-on');
   if (!ldOn) { gsap.set(pb, { yPercent: 0 }); gsap.set(pc, { autoAlpha: 1, y: 0 }); pt.classList.add('on'); stop(); }
