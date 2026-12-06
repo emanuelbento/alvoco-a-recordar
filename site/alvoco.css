@@ -1353,3 +1353,4 @@ html.prop .home-index_name{font:800 var(--fs-h2)/var(--lh-h2) var(--exo);letter-
 html.prop .home-index_role{font-size:var(--fs-small);color:var(--t-2);text-align:right}
 @media (hover:hover){html.prop .home-index_list:hover .home-index_name{color:var(--t-3)}html.prop .home-index_link:hover .home-index_name{color:var(--v);transform:translateX(var(--sp-4))}}
 @media (max-width:767px){html.prop .home-index_link{grid-template-columns:64px minmax(0,1fr);align-items:center;gap:var(--sp-4)}html.prop .home-index_thumb{display:block;width:64px;aspect-ratio:1;border-radius:var(--r-2);overflow:hidden}html.prop .home-index_thumb img{width:100%;height:100%;object-fit:cover}html.prop .home-index_role{grid-column:2;text-align:left;margin-top:calc(var(--sp-2) * -1)}html.prop .home-index_name{font-size:var(--fs-h3)}}
+@media (min-width:992px){html.prop .cd{display:flex;flex-direction:column;align-items:flex-end;text-align:right}html.prop .cd_l{text-align:right}}
