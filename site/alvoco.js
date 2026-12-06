@@ -378,6 +378,25 @@ function dropzone(scope){
   dz.addEventListener('drop', e => show(e.dataTransfer.files)); inp.addEventListener('change', () => show(inp.files));
 }
 
+/* ---------- cookies: três escolhas com o mesmo peso. Hoje o site só usa o essencial, por isso nenhuma bloqueia nada.
+   A escolha fica em window.ALV_CONSENT: se um dia entrar estatística, só corre com 'aceitar'. ---------- */
+const CK = 'alv-cookies';
+function cookieBar(){
+  const saved = (() => { try { return JSON.parse(ls.get(CK) || 'null'); } catch(e){ return null; } })();
+  window.ALV_CONSENT = saved ? saved.v : null;
+  const bar = document.createElement('div'); bar.className = 'cookie_component'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-modal', 'false'); bar.setAttribute('aria-labelledby', 'cookie-title'); bar.hidden = true;
+  bar.innerHTML = '<p class="cookie_title" id="cookie-title">Cookies neste site</p>' +
+    '<p class="cookie_text">Guardamos só o que o site precisa para funcionar, como um pedido de sócio a meio. Não há publicidade nem estatística. <a class="cookie_link" href="/cookies">Saber mais</a></p>' +
+    '<div class="cookie_actions"><button type="button" data-ck="recusar">Recusar</button><button type="button" data-ck="essenciais">Só essenciais</button><button type="button" data-ck="aceitar">Aceitar</button></div>';
+  document.body.appendChild(bar);
+  const show = () => { bar.hidden = false; if (!RM) gsap.fromTo(bar, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, ease: 'out' }); };
+  const hide = () => { if (RM) { bar.hidden = true; return; } gsap.to(bar, { y: 16, autoAlpha: 0, duration: .4, ease: 'power2.in', onComplete: () => { bar.hidden = true; } }); };
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; window.ALV_CONSENT = b.dataset.ck; ls.set(CK, JSON.stringify({ v: b.dataset.ck, d: new Date().toISOString().slice(0, 10) })); hide(); });
+  /* "Mudar a escolha de cookies": qualquer ligação para #cookies-escolha volta a abrir o aviso */
+  document.addEventListener('click', e => { const a = e.target.closest('a[href$="#cookies-escolha"], [data-cookies-open]'); if (!a) return; e.preventDefault(); show(); $('button', bar).focus({ preventScroll: true }); });
+  if (!saved) setTimeout(show, document.documentElement.classList.contains('ld-on') ? 5600 : 1400);
+}
+
 /* ---------- sócio drawer (outside <main>, survives navigation) ---------- */
 const KEY = 'alv-socio';
 const draft = add => { let d = {}; try { d = JSON.parse(ss.get(KEY) || '{}'); } catch(e){} if (add) { Object.assign(d, add); ss.set(KEY, JSON.stringify(d)); } return d; };
@@ -1227,7 +1246,7 @@ function mount(firstLoad){
 }
 const boot = () => {
   $$('svg[viewBox="0 0 268 298"]').forEach(s => s.setAttribute('viewBox', '0 0 292 298')); { const lr = $('.loader_rect'); lr && lr.setAttribute('width', 300); }
-  dots(); menuInit(); drawer(); propNav(); propMenu();
+  dots(); menuInit(); drawer(); propNav(); propMenu(); cookieBar();
   gsap.set([pa, pb], { y: 0, yPercent: 101 });
   const ldOn = html.classList.contains('ld-on');
   if (!ldOn) { gsap.set(pb, { yPercent: 0 }); gsap.set(pc, { autoAlpha: 1, y: 0 }); pt.classList.add('on'); stop(); }
