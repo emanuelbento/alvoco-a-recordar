@@ -194,7 +194,7 @@ function somarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDat
 
 function emailAtivo(s) {
   const prox = cobertoPelaJoia(s, anoAtual() + 1) ? anoAtual() + 2 : anoAtual() + 1;
-  return molde(s, 'A tua inscrição no Alvôco a Recordar está ativa', [
+  return molde(s, 'A tua inscrição está ativa', [
     'Olá, ' + s.proprio + '.',
     'Recebemos a joia. A partir de hoje fazes parte do Alvôco a Recordar, com o número de sócio <b>' + n3(s.numero) + '</b>. O recibo segue em anexo.',
     'Vamos dar-te notícias da Caminhada Noturna, dos encontros e das outras atividades da associação.',

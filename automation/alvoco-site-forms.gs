@@ -165,7 +165,7 @@ function boasVindas(proprio, numero, completo) {
     (livre || ('Para concluir a inscrição, falta a joia, de 10 €, que inclui a quota do ano em que entras. Nos anos seguintes, a quota é de 5 €. Podes pagar de uma destas formas:\n\n' + formas.map(([k, v]) => k + ': ' + v.replace('<br>', ', ')).join('\n') +
     '\n\nNa descrição do pagamento, indica por favor o número de sócio, ' + String(numero).padStart(3, '0') + '.')) +
     '\n\nA joia paga-se até 30 dias depois do pedido. Quando a recebermos, confirmamos por email e enviamos o recibo.\n\nObrigado por caminhares connosco.\n\n' + NOME + '\nAlvoco das Várzeas';
-  return { assunto: 'O n.º ' + numero + ' do Alvôco a Recordar é teu', texto, html };
+  return { assunto: 'O teu número de sócio é o ' + String(numero).padStart(3, '0'), texto, html };
 }
 
 /** Run this from the editor to see the welcome email in your own inbox. No record in Notion. */
