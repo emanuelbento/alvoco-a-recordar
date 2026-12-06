@@ -1245,9 +1245,9 @@ html.prop .rx .rosto_title{font-size:clamp(3rem,7.4vw,10rem)}
 @media (max-width:991px){html.prop .rx{grid-template-columns:1fr}html.prop .rx .rosto_portrait{position:relative;height:auto;padding:calc(var(--nav) + var(--s2)) var(--gx) 0}html.prop .rx .rosto_image-wrap{aspect-ratio:4/5;flex:none}html.prop .rx .rosto_header{min-height:0;padding-top:var(--s5)}html.prop .rx .rosto_header-meta{position:static;margin-bottom:var(--s4);padding-inline:0}html.prop .rx .rosto_title{font-size:15vw}}
 
 /* ---------- proposta: perfil do caminho nos cabeçalhos ---------- */
-html.prop .has-ph{position:relative}
+html.prop .has-ph{position:relative;padding-bottom:calc(var(--s4) + clamp(84px,12vh,130px))!important}
 html.prop .has-ph>:not(.ph){position:relative;z-index:1}
-html.prop .ph{position:absolute;left:0;right:0;bottom:0;height:clamp(110px,18vh,200px);pointer-events:none;opacity:0;transition:opacity .8s}
+html.prop .ph{position:absolute;left:0;right:0;bottom:0;height:clamp(84px,12vh,130px);pointer-events:none;opacity:0;transition:opacity .8s}
 html.prop .ph.on{opacity:1}
 html.prop .ph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 html.prop .ph_g{fill:rgb(12 21 16 / .28)}
