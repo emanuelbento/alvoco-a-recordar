@@ -2536,71 +2536,26 @@
         .add(openGate, 0.45);
     });
   }
-  function rostoProp(m) {
-    const h = $(".rosto_header", m),
-      p = $(".rosto_portrait", m);
-    if (!h || !p) return;
-    const top = document.createElement("div");
-    top.className = "rosto-hero_component";
-    top.dataset.tema = "claro";
-    h.before(top);
-    const meta = $(".rosto_header-meta", h);
-    if (meta) {
-      top.append(meta);
-      /* voltar: uma seta clara à esquerda, o nome da série à direita */
-      const back = $("a", meta),
-        lab = $("span", meta);
-      if (back) {
-        back.className = "rosto_back";
-        back.innerHTML =
-          '<span class="rosto_back-icon" aria-hidden="true"></span><span class="rosto_back-text">Voltar a todos os rostos</span>';
-        meta.prepend(back);
-        if (lab) meta.append(lab);
-      }
-    }
-    top.append(p, h);
-  }
-
-  /* ---------- proposta: retrato e legenda, como na parede de um museu ---------- */
-  const MEMORIA = ["jose-lobo"]; /* protótipo: no Webflow passa a ler o campo em-memoria */
-  function rostoFrame(m, slug, n, idade, credit, ld) {
+  /* ---------- retrato e legenda, como na parede de um museu: a estrutura e o campo em-memoria vêm do Webflow ---------- */
+  function rostoFrame(m, ld) {
     const top = $(".rosto-hero_component", m),
-      h = $(".rosto_header", m),
-      body = $(".rosto_body", m);
-    if (!top || !h) return;
-    top.classList.add("is-frame");
-    if (body) body.classList.add("is-read");
+      foto = $(".rosto_fact-foto", m);
     /* a série é do Emanuel Bento e isso já se diz no fim da página: só se nomeia quem fotografou quando é outra pessoa */
-    const foto = /Emanuel Bento/i.test(credit) ? "" : credit.replace(/^Fotografia de\s+/i, "");
-    const rows = [
-      ["Idade", idade ? idade + ", à data do registo" : ""],
-      ["Fotografia", foto],
-    ].filter((r) => r[1]);
-    const side = document.createElement("div");
-    side.className = "rosto_aside";
-    side.innerHTML =
-      (MEMORIA.includes(slug)
-        ? '<p class="rosto_memory"><span class="rosto_memory-dot" aria-hidden="true"></span>Em memória</p>'
-        : "") +
-      '<dl class="rosto_facts">' +
-      rows.map((r) => "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("") +
-      "</dl>";
-    h.append(side);
+    if (foto) {
+      const t = foto.textContent.trim();
+      if (!t || /Emanuel Bento/i.test(t)) foto.closest(".rosto_fact")?.remove();
+      else $("div", foto).textContent = t.replace(/^Fotografia de\s+/i, "");
+    }
     /* o texto de abertura lê-se calmo: entra inteiro, sem palavra a palavra */
     if (ld) ld.dataset.r = "fade";
-    const im = $(".rosto_image-wrap img", top);
+    const im = top && $(".rosto_image-wrap img", top);
     /* quem chega pelo retrato já teve a entrada (a moldura que cresce): sem zoom por cima, senão a imagem salta no fim */
     if (!RM && im) {
       if (!(fx && fx.el)) gsap.fromTo(im, { scale: 1.08 }, { scale: 1, duration: 1.8, ease: "out" });
       gsap.to(im, {
         yPercent: 10,
         ease: "none",
-        scrollTrigger: {
-          trigger: top,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
+        scrollTrigger: { trigger: top, start: "top top", end: "bottom top", scrub: true },
       });
     }
   }
@@ -3361,7 +3316,6 @@
     }
   }
   function rosto(m) {
-    rostoProp(m);
     const slug = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop());
     const n = $(".rosto_title", m).textContent.trim(),
       f = first(n);
@@ -3387,7 +3341,7 @@
         '? Uma alcunha, um ofício, uma casa, uma tarde que ficou. Conta-nos e ajudas a completar este registo.</p><p><a class="button is-outline" href="/contactos#memoria">Contar uma memória</a></p>';
     }
     if (!q.textContent.trim()) q.remove();
-    rostoFrame(m, slug, n, $(".rosto_header", m).dataset.idade, cr.textContent.trim(), ld);
+    rostoFrame(m, ld);
     /* the collection list holds every face: only the one after this page stays */
     const its = $$(".rosto-next_item", m),
       at = its.findIndex((x) => $(".rosto-next_component", x).dataset.slug === slug),
@@ -3397,7 +3351,6 @@
     });
     if (nx) {
       const a = $(".rosto-next_component", nx);
-      a.setAttribute("href", "/rosto/" + a.dataset.slug);
       a.dataset.pt = first($(".rosto-next_title", a).textContent.trim());
     }
     dots(m);

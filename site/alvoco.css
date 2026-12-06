@@ -4812,6 +4812,14 @@ html:is(.prop, .wf-design-mode) .rosto_facts > div {
   display: contents;
 }
 html:is(.prop, .wf-design-mode)
+  .rosto_facts
+  > div:has(dd > div:empty, .w-dyn-bind-empty) {
+  display: none;
+}
+html:is(.prop, .wf-design-mode) .rosto_facts dd > div {
+  display: inline;
+}
+html:is(.prop, .wf-design-mode)
   .nav_component:is(
     [data-tema="claro"],
     :where(
