@@ -642,6 +642,46 @@ const loadScript = src => new Promise((res, rej) => { const s = document.createE
 let threeP = null;
 const three = () => threeP || (threeP = (window.THREE ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js')).then(() => window.AlvHero ? null : loadScript(BASE + 'hero3d.js')).catch(() => { threeP = null; }));
 
+
+/* ---------- início: a subida real ao Colcurinho, em 3D ---------- */
+let ascP = null;
+const ascLoad = () => ascP || (ascP = Promise.all([three().then(() => window.AlvAscent ? null : loadScript(BASE + 'ascent.js')), fetch(BASE + 'alvoco-terreno.json').then(r => r.json())]).then(r => r[1]).catch(e => { ascP = null; throw e; }));
+function ascentHome(m){
+  const hero = $('.section_home-hero', m), ts = $('.section_home-trail', m); if (!hero) return null;
+  const tx = (el, s) => ((el && $(s, el)) || {}).textContent || '';
+  const beats = ts ? $$('.home-trail_item', ts).map(b => ({ k: tx(b, '.home-trail_kicker'), h: tx(b, '.home-trail_heading'), p: tx(b, '.home-trail_paragraph') })) : [];
+  const title = tx(hero, '.home-hero_title').trim() || 'Continuamos cá, juntos.', text = tx(hero, '.home-hero_text');
+  const s = document.createElement('section'); s.className = 'asc'; s.dataset.tema = 'claro'; s.setAttribute('aria-label', 'A subida ao Colcurinho');
+  s.innerHTML = '<div class="asc_st"><div class="asc_sky"><i class="asc_dawn"></i><i class="asc_sun"></i></div><canvas class="asc_cv" aria-hidden="true"></canvas>'
+    + '<div class="asc_in padding-global"><p class="asc_eb">Associação cultural de Alvoco das Várzeas, Serra do Açor</p><h1 class="asc_t">São 02h30.<br>Sobe connosco<br>ao Colcurinho.</h1><p class="asc_hint">Desce a página e sobes a serra. <a href="#" class="asc_skip">Saltar a subida</a></p></div>'
+    + beats.map(b => '<div class="asc_beat padding-global"><span>' + b.k + '</span><h2>' + b.h + '</h2><p>' + b.p + '</p></div>').join('')
+    + '<div class="asc_end padding-global"><p class="asc_eb2">06h38. Colcurinho, 1236 m.</p><h2 class="asc_big">' + title + '</h2><p class="asc_tx">' + text + '</p><div class="asc_btns"><a class="button is-light" href="/sobre">Conhecer a associação</a><a class="button is-outline" href="/caminhada">A Caminhada</a></div></div>'
+    + '<div class="asc_hud padding-global"><div><small>Hora</small><b class="h_t">02h30</b></div><div><small>Altitude</small><b class="h_e">293<i>m</i></b></div><div><small>Percorrido</small><b class="h_k">0,0<i>km</i></b></div></div></div>';
+  hero.before(s); [hero, $('.section_picture', m), ts, $('.section_home-night', m)].forEach(x => { if (x) x.hidden = true; });
+  dots(s);
+  const cv = $('.asc_cv', s), inn = $('.asc_in', s), bs = $$('.asc_beat', s), end = $('.asc_end', s), dawn = $('.asc_dawn', s), sun = $('.asc_sun', s), hud = $('.asc_hud', s);
+  const hT = $('.h_t', s), hE = $('.h_e', s).firstChild, hK = $('.h_k', s).firstChild;
+  let api = null, dead = false, last = -1;
+  const fmt = mm => String(Math.floor(mm / 60)).padStart(2, '0') + 'h' + String(Math.floor(mm % 60)).padStart(2, '0');
+  const show = (el, a) => { el.style.opacity = a; el.style.visibility = a > .01 ? 'visible' : 'hidden'; };
+  const upd = p => { if (p === last) return; last = p;
+    const t = Math.min(1, Math.max(0, (p - .05) / .83));
+    const d = api ? api.set(t) : { km: 0, ele: 293 };
+    hT.textContent = fmt(150 + t * 248); hE.nodeValue = Math.round(d.ele); hK.nodeValue = d.km.toFixed(1).replace('.', ',');
+    show(inn, 1 - Math.min(1, p / .05));
+    bs.forEach((b, i) => { const c = .12 + i * (.66 / Math.max(1, bs.length - 1)), q = 1 - Math.min(1, Math.abs(t - c) / .055); show(b, Math.max(0, q * 1.6 - .3)); b.style.transform = 'translateY(' + ((c - t) * 260).toFixed(1) + 'px)'; });
+    const dw = Math.min(1, Math.max(0, (t - .72) / .26)); dawn.style.opacity = dw; sun.style.opacity = Math.max(0, (t - .86) / .14);
+    sun.style.transform = 'translateY(' + ((1 - dw) * 18) + 'vh)';
+    const ea = Math.min(1, Math.max(0, (p - .9) / .05)); show(end, ea); hud.style.opacity = 1 - ea; };
+  on($('.asc_skip', s), 'click', e => { e.preventDefault(); const y = s.offsetTop + s.offsetHeight - innerHeight; lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y, behavior: 'smooth' }); });
+  if (RM) { s.classList.add('is-rm'); }
+  else ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', onUpdate: st => upd(st.progress), onRefresh: st => { last = -1; upd(st.progress); } });
+  upd(RM ? 1 : 0);
+  if (!RM) { gsap.set([$('.asc_t', s), $('.asc_eb', s), $('.asc_hint', s), hud], { opacity: 0, y: 30 }); gate.then(() => gsap.to([$('.asc_eb', s), $('.asc_t', s), $('.asc_hint', s), hud], { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .3 })); }
+  cleanups.push(() => { dead = true; api && api.destroy(); });
+  return ascLoad().then(D => { if (dead) return; api = window.AlvAscent && AlvAscent(cv, D, { reduced: RM }); if (api) { s.classList.add('gl'); last = -1; upd(RM ? 1 : ScrollTrigger.getAll().find(x => x.trigger === s)?.progress || 0); } }).catch(() => {});
+}
+
 function hero(m){
   const h = $('.section_home-hero', m), cv = $('.home-hero_canvas', h); let api = null, dead = false;
   const ready = three().then(() => { if (dead || !window.AlvHero) return; api = AlvHero(cv, { root: h, reduced: RM, tags: { top: $('[data-tag=top]', h), base: $('[data-tag=base]', h) } }); if (api) h.classList.add('gl'); });
@@ -746,9 +786,9 @@ function memory(m){
   io.observe(s); cleanups.push(() => { io.disconnect(); clearTimeout(t); });
 }
 function home(m, firstLoad){
-  const ready = PROP ? null : hero(m);
+  const ready = PROP ? ascentHome(m) : hero(m);
   trail(m); night(m); strip(m); memory(m); PROP ? yearRuler(m) : nextTag(m);
-  if (PROP) { heroNew(m); flick(m); }
+  if (PROP) flick(m);
   return ready;
 }
 

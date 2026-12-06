@@ -1149,3 +1149,45 @@ html.prop .fk_c{position:absolute;inset:0;border-radius:var(--rad);overflow:hidd
 html.prop .fk_c:active{cursor:grabbing}
 html.prop .fk_c img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;pointer-events:none}
 @media (max-width:991px){html.prop .fk{grid-template-columns:1fr}html.prop .fk_stack{order:-1}html.prop .fk_count{font-size:64px}}
+/* ===== início: a subida em 3D ===== */
+html.prop .asc{position:relative;height:900svh;background:#03070a;color:var(--w)}
+html.prop .asc_st{position:sticky;top:0;height:100svh;min-height:560px;overflow:clip}
+html.prop .asc_sky{position:absolute;inset:0;background:linear-gradient(180deg,#020507 0%,#061009 55%,#0c1912 100%)}
+html.prop .asc_dawn{position:absolute;inset:0;background:linear-gradient(180deg,#14283a 0%,#4f5a70 34%,#b6764f 62%,#dda06c 80%,#e9c08f 100%);opacity:0}
+html.prop .asc_sun{position:absolute;right:6%;top:30%;width:60vmax;height:60vmax;margin:-30vmax;border-radius:50%;background:radial-gradient(circle,rgb(255 240 210/.95) 0,rgb(255 226 166/.55) 5%,rgb(255 226 166/.12) 22%,transparent 50%);opacity:0}
+html.prop .asc_cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s}
+html.prop .asc.gl .asc_cv{opacity:1}
+html.prop .asc_in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--s6) + 64px);pointer-events:none}
+html.prop .asc_in a{pointer-events:auto}
+html.prop .asc_eb{position:absolute;top:calc(var(--nav) + var(--s3));left:var(--gx);margin:0;font-size:16px;color:rgb(246 248 243 / .72)}
+html.prop .asc_t{margin:0;font:800 clamp(2.9rem,7.6vw,11.5rem)/.9 var(--exo);letter-spacing:-.055em;text-wrap:balance;text-shadow:0 2px 40px rgb(0 0 0/.5)}
+html.prop .asc_hint{margin:var(--s3) 0 0;font-size:18px;color:rgb(246 248 243 / .82)}
+html.prop .asc_skip{margin-left:12px;color:var(--lamp);text-underline-offset:4px;display:inline-block;padding-block:10px}
+html.prop .asc_beat{position:absolute;left:0;bottom:calc(var(--s6) + 64px);max-width:min(700px,100vw);visibility:hidden;opacity:0;will-change:transform,opacity}
+html.prop .asc_beat span{display:block;font-size:16px;font-weight:600;color:var(--lamp);margin-bottom:12px}
+html.prop .asc_beat h2{margin:0 0 14px;font:800 clamp(34px,4.4vw,80px)/.92 var(--exo);letter-spacing:-.05em;text-shadow:0 2px 30px rgb(0 0 0/.55)}
+html.prop .asc_beat p{margin:0;font-size:clamp(18px,1.3vw,21px);line-height:1.5;color:rgb(246 248 243 / .86);max-width:40ch;text-shadow:0 1px 18px rgb(0 0 0/.6)}
+html.prop .asc_end{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;visibility:hidden;opacity:0}
+html.prop .asc_eb2{margin:0 0 var(--s3);font-size:17px;font-weight:600;color:#1b2a1f}
+html.prop .asc_big{margin:0;font:800 clamp(3.4rem,11vw,17rem)/.86 var(--exo);letter-spacing:-.065em;color:#f6f8f3;text-shadow:0 4px 60px rgb(60 30 10/.35);max-width:12ch}
+html.prop .asc_tx{margin:var(--s4) 0 0;max-width:42ch;font-size:clamp(18px,1.35vw,22px);line-height:1.45;color:#1b2a1f}
+html.prop .asc_btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s4)}
+html.prop .asc_end .button.is-outline{color:#1b2a1f}
+html.prop .asc_hud{position:absolute;left:0;right:0;bottom:var(--s3);display:flex;gap:clamp(22px,4vw,72px);align-items:flex-end;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .4s}
+html.prop .asc_hud div{display:grid;gap:6px}
+html.prop .asc_hud small{font-size:14px;color:rgb(246 248 243 / .6)}
+html.prop .asc_hud b{font:800 clamp(28px,3vw,52px)/.9 var(--exo);letter-spacing:-.03em}
+html.prop .asc_hud b i{font-style:normal;font-size:.45em;margin-left:.15em;color:rgb(246 248 243 / .6)}
+html.prop .asc.is-rm{height:auto}
+html.prop .asc.is-rm .asc_st{position:relative}
+html.prop .asc.is-rm .asc_in,html.prop .asc.is-rm .asc_beat,html.prop .asc.is-rm .asc_hud{display:none}
+@media (max-width:767px){
+html.prop .asc_t{font-size:13.6vw}
+html.prop .asc_in,html.prop .asc_beat{bottom:auto;padding-bottom:calc(var(--s5) + 70px)}
+html.prop .asc_beat{bottom:calc(var(--s5) + 60px)}
+html.prop .asc_beat h2{font-size:34px}
+html.prop .asc_beat p{font-size:17px}
+html.prop .asc_hud b{font-size:26px}
+html.prop .asc_hud small{font-size:13px}
+html.prop .asc_big{font-size:16vw}
+}
