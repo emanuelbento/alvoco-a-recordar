@@ -780,7 +780,7 @@ function agendaProp(m){
     let left = ''; if (nx && d) { const n = Math.ceil((new Date(+i.dataset.y, mm, d) - now) / 864e5); left = n > 1 ? 'Faltam ' + n + ' dias' : n === 1 ? 'Falta 1 dia' : 'É hoje'; }
     const a = $('.agenda_link', i);
     return { m: mm + (d ? (d - 1) / 31 : .5), label: tx1(i, '.agenda_date-label') + (left ? '. ' + left + '.' : ''), title: tx1(i, 'h3'), text: tx1(i, 'p'), extra: a ? '<a class="link-underline" href="' + a.getAttribute('href') + '">' + a.textContent.trim() + '</a>' : '' }; });
-  const r = yearRing(host, items, { today }); if (r) host.insertBefore(r, host.children[1] || null);
+  const r = yearRing(host, items, { today }); if (r) host.insertBefore(r, host.firstChild);
 }
 function caminhadaProp(m){
   const it = $('.section_walk-intro', m); if (!it) return;
