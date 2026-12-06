@@ -1428,3 +1428,6 @@ html.prop .section_page-header>.text-style-label{margin-bottom:0}
 html.prop .section_page-header .heading-style-h1,html.prop .section_page-header .heading-style-h2{margin-top:var(--s6)}
 html.prop .walk-history_picture,html.prop .section_walk-history blockquote{margin-top:var(--s5)}
 }
+/* caminhada: as lanternas distinguem-se do caminho. Núcleo claro com halo, o rasto fica mais fino */
+html.prop .walk-scene_walker{fill:#fff8e6;filter:drop-shadow(0 0 4px rgb(255 226 166 / .95)) drop-shadow(0 0 12px rgb(255 226 166 / .55))}
+html.prop .section_walk-scene #trail{stroke-width:2}
