@@ -240,3 +240,17 @@ Rules that came out of the feedback: no lines over text, no device that resemble
 - Trail starts in the village and ends at the chapel door. `#summit` moved to 988 418 so the sun rises behind the chapel.
 - Phone: `.walk-scene_land` is 92% tall from 767 down so village and chapel both fit the width. That class exists only inside the embed, so the stylesheet rule is enough.
 - Embed `f9241822-2a8c-0995-c335-bcbe89a59fa8` on /caminhada replaced. Site files at commit 32752a74340ebbf0b53bf17ab82ce20338c9dda0 (head, footer, Global Styles embed).
+
+## Animation review (6 Dec 2026)
+
+Emanuel asked for a deep review and approved publishing everything to webflow.io. Shipped at commit 1d9ab147d91e97152fc7b81ca7e49fce96d86921 (head, footer and the Global / Styles embed):
+
+- Home year list: the hovered row stays at 100%, the others go to 50%. The old rule `.home-year_list:hover .home-year_link{opacity:.34}` beat `.home-year_link:hover` on specificity, so every row dimmed.
+- Home faces strip: no gradient or quote over the photo, 4:5 cards (`home-rostos_item` 23vw, max 400px), full name under the nickname, mandatory snap, hover is a 3.5% zoom and the name turns green.
+- Trail and agenda: steps not yet reached sit at 50% instead of 22% and 26%.
+- Nav theme change in .22s (the .5s cross-fade showed a washed grey bar with the button almost gone).
+- Line reveals .95s with .06 stagger, triggered at top 96%. Image reveals start at `top bottom` with `out` easing.
+- Caminhada on phones: the intro no longer fills the screen under 767px.
+- Native classes updated to match: home-rostos_item, _row, _image, _quote, _meta, _role, _name, home-trail_text, agenda_text, home-year_link, nav_bar, section_walk-intro (small).
+- The Global / Styles embed was still on 6ee2b41 while head and footer were on e128688. The embed's @import loads after the head stylesheet, so an older embed hash silently overrides any rule that changed. Always move all three together.
+- Staging URL is https://alvocoarecordar.webflow.io (the older alvoco-a-recordar-website subdomain above is out of date).
