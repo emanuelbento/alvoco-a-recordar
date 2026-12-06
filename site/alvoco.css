@@ -1497,3 +1497,15 @@ html.prop .is-rail .chapter_component p{margin:var(--s2) 0 0;color:inherit;opaci
 html.prop .is-rail .chapter_component a{color:inherit}
 html.prop .is-rail .chapter_text>a,html.prop .is-rail .chapter_text>p>a{display:inline-block;margin-top:var(--s3)}
 }
+/* Terceira ronda */
+html.prop .is-index .home-rostos_nav{display:none}
+html.prop .is-rail .about-years_year{display:flex}
+html.prop .is-rail .about-years_slot{display:inline-grid;overflow:clip;padding:.12em 0 .08em;margin:-.12em 0 -.08em}
+html.prop .is-rail .about-years_slot>.about-years_char{grid-area:1/1}
+html.prop .rosto-hero_component>.rosto_header-meta{align-items:center}
+html.prop .rosto_back{display:inline-flex;align-items:center;gap:var(--s2);color:var(--w);text-decoration:none}
+html.prop .rosto_back-icon{position:relative;flex:none;width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(246 248 243 / .6);transition:background-color .4s var(--out),box-shadow .4s var(--out)}
+html.prop .rosto_back-icon::before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -3px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg);transition:transform .5s var(--out)}
+html.prop .rosto_back:hover .rosto_back-icon{background:var(--w);box-shadow:none;color:var(--v)}
+html.prop .rosto_back:hover .rosto_back-icon::before{transform:translateX(-3px) rotate(45deg)}
+html.prop .rosto_back:focus-visible{outline:2px solid var(--w);outline-offset:4px;border-radius:30px}

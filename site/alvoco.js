@@ -644,7 +644,11 @@ function fxUncover(){ return new Promise(res => {
 }); }
 function rostoProp(m){
   const h = $('.rosto_header', m), p = $('.rosto_portrait', m); if (!h || !p) return;
-  const top = document.createElement('div'); top.className = 'rosto-hero_component'; top.dataset.tema = 'claro'; h.before(top); const meta = $('.rosto_header-meta', h); if (meta) top.append(meta); top.append(p, h);
+  const top = document.createElement('div'); top.className = 'rosto-hero_component'; top.dataset.tema = 'claro'; h.before(top); const meta = $('.rosto_header-meta', h); if (meta) { top.append(meta);
+    /* voltar: uma seta clara à esquerda, o nome da série à direita */
+    const back = $('a', meta), lab = $('span', meta);
+    if (back) { back.className = 'rosto_back'; back.innerHTML = '<span class="rosto_back-icon" aria-hidden="true"></span><span class="rosto_back-text">Voltar a todos os rostos</span>'; meta.prepend(back); if (lab) meta.append(lab); } }
+  top.append(p, h);
 }
 
 /* ---------- proposta: cada página é um ponto do caminho ---------- */
@@ -755,15 +759,20 @@ function sobreChapters(m){
       const ar = () => { if (im.naturalWidth) w.style.setProperty('--ar', Math.min(2.35, Math.max(1.25, im.naturalWidth / im.naturalHeight)).toFixed(3)); };
       ar(); if (!im.complete) im.addEventListener('load', () => { ar(); ScrollTrigger.refresh(); }, { once: true }); });
     const yearBox = $('.about-years_year', aside);
-    let cur = -1;
-    const set = i => { if (i === cur) return; const down = i > cur; cur = i; const c = chs[i];
-      const txt = tx1(c, '.chapter_year');
+    /* conta-quilómetros: cada posição é uma janela; só rola o algarismo que muda, todos ao mesmo tempo */
+    let cur = -1, shown = '';
+    const slot = () => { const e = document.createElement('span'); e.className = 'about-years_slot'; yearBox.appendChild(e); return e; };
+    const set = i => { if (i === cur) return; const down = i > cur; cur = i; const c = chs[i], txt = tx1(c, '.chapter_year');
       sec.classList.toggle('is-dark', c.classList.contains('background-color-dark'));
-      const old = $$('.about-years_word', yearBox), w = document.createElement('span'); w.className = 'about-years_word';
-      w.innerHTML = [...txt].map(ch => '<span class="about-years_char">' + ch + '</span>').join(''); yearBox.appendChild(w);
-      if (RM) { old.forEach(o => o.remove()); return; }
-      old.forEach(o => { gsap.killTweensOf($$('.about-years_char', o)); gsap.to($$('.about-years_char', o), { yPercent: down ? -110 : 110, duration: .6, ease: 'expo.in', stagger: .03, onComplete: () => o.remove() }); });
-      gsap.fromTo($$('.about-years_char', w), { yPercent: down ? 110 : -110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .05, delay: old.length ? .25 : 0 }); };
+      let slots = $$('.about-years_slot', yearBox); while (slots.length < txt.length) slots.push(slot());
+      slots.forEach((sl, k) => { const ch = txt[k] || '', was = shown[k] || '';
+        if (ch === was && sl.firstChild) return;
+        const old = $$('.about-years_char', sl), n = document.createElement('span'); n.className = 'about-years_char'; n.textContent = ch || '\u00a0'; sl.appendChild(n);
+        if (RM || !old.length) { old.forEach(o => o.remove()); if (!ch) sl.remove(); return; }
+        const d = .9, dl = k * .04;
+        old.forEach(o => { gsap.killTweensOf(o); gsap.to(o, { yPercent: down ? -100 : 100, duration: d, ease: 'expo.inOut', delay: dl, onComplete: () => o.remove() }); });
+        gsap.fromTo(n, { yPercent: down ? 100 : -100 }, { yPercent: 0, duration: d, ease: 'expo.inOut', delay: dl, onComplete: () => { if (!ch) sl.remove(); } }); });
+      shown = txt; };
     const sts = chs.map((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 55%', end: 'bottom 55%', onToggle: self => { if (self.isActive) set(i); } }));
     set(0);
     if (!RM) chs.forEach(c => { const f = $('.chapter_image', c); if (f) gsap.fromTo(f, { clipPath: 'inset(12% 0% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', ease: 'none', scrollTrigger: { trigger: c, start: 'top 95%', end: 'top 45%', scrub: .6 } }); });
@@ -982,9 +991,10 @@ function strip(m){
 function memory(m){
   const s = $('.section_home-memory', m); if (!s) return; stars($('.stars-canvas', s), 240, true);
   const b = $('.home-memory_star', s), set = v => { s.classList.toggle('on', v); b.setAttribute('aria-expanded', v); };
-  on(b, 'click', () => set(!s.classList.contains('on')));
+  /* o nome aparece mal a secção entra: quem passa depressa também a vê. Depois de aceso, fica */
+  on(b, 'click', () => set(true));
   if (FINE) on(b, 'pointerenter', () => set(true));
-  let t; const io = new IntersectionObserver(([e]) => { clearTimeout(t); if (e.intersectionRatio > .6) t = setTimeout(() => set(true), 3200); }, { threshold: [0, .6] });
+  let t; const io = new IntersectionObserver(([e]) => { if (e.intersectionRatio > .25 && !t) t = setTimeout(() => { set(true); io.disconnect(); }, 500); }, { threshold: [0, .25] });
   io.observe(s); cleanups.push(() => { io.disconnect(); clearTimeout(t); });
 }
 function home(m, firstLoad){
