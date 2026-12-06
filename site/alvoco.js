@@ -728,44 +728,50 @@ const tx1 = (el, s) => { const e = $(s, el); return e ? e.textContent.trim() : '
 /* ---------- proposta: sobre, capítulos sem sobreposição ---------- */
 function sobreChapters(m){
   const sec = $('.section_about-chapters', m), chs = sec ? $$('.chapter_component', sec) : [];
+  if (!sec || chs.length < 2) return;
+  /* a cor muda sozinha de capítulo para capítulo: a secção toma a cor do capítulo que se lê, sem cortes */
+  const lum = c => { const v = (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); return (v[0] * .299 + v[1] * .587 + v[2] * .114) / 255; };
+  const cols = chs.map(c => { const cs = getComputedStyle(c); return { bg: cs.backgroundColor, fg: cs.color }; });
+  let tc = -1; const tint = i => { if (i === tc) return; tc = i; sec.style.backgroundColor = cols[i].bg; sec.style.color = cols[i].fg; sec.classList.toggle('is-dark', lum(cols[i].fg) > .5); };
+  sec.classList.add('is-tint'); tint(0);
+  const tsts = chs.map((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 55%', end: 'bottom 55%', onToggle: st => { if (st.isActive) tint(i); } }));
+  cleanups.push(() => { tsts.forEach(t => t.kill()); sec.classList.remove('is-tint'); sec.style.backgroundColor = ''; sec.style.color = ''; });
   /* telemóvel: cada capítulo com o seu ano */
   const perChapter = () => { const sps = [];
     chs.forEach(c => { const y = $('.chapter_year', c); if (!y || RM) return;
-      const sp = SplitText.create(y, { type: 'lines,chars', mask: 'lines' }); sps.push(sp);
-      gsap.set(sp.chars, { yPercent: 110 });
-      when(c, () => gsap.to(sp.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .06 }), 'top 70%'); });
+      const sp = SplitText.create(y, { type: 'lines', mask: 'lines' }); sps.push(sp);
+      gsap.set(sp.lines, { yPercent: 110 });
+      when(c, () => gsap.to(sp.lines, { yPercent: 0, duration: 1.1, ease: 'expo.out' }), 'top 70%'); });
     return () => sps.forEach(sp => sp.revert()); };
-  if (!sec || chs.length < 2) return;
-  /* computador: a história é uma subida. O ano fica fixo à esquerda e rola quando muda o capítulo; as fotografias passam à direita, inteiras */
+  /* computador: o ano do capítulo fica fixo à esquerda, grande; por baixo, todos os anos, para saber onde estás e saltar */
   const mm = gsap.matchMedia(); cleanups.push(() => mm.revert());
   mm.add('(min-width: 992px)', () => {
-    const aside = document.createElement('div'); aside.className = 'about-years_aside'; aside.setAttribute('aria-hidden', 'true');
-    aside.innerHTML = '<div class="about-years_sticky"><div class="about-years_year"></div></div>';
+    const years = chs.map(c => tx1(c, '.chapter_year'));
+    chs.forEach((c, i) => { if (!c.id) c.id = 'capitulo-' + (i + 1); });
+    const aside = document.createElement('div'); aside.className = 'about-years_aside';
+    aside.innerHTML = '<div class="about-years_sticky"><p class="about-years_year" aria-hidden="true"><span></span></p><nav class="about-years_nav" aria-label="Anos da história"><ol>'
+      + years.map((y, i) => '<li><a href="#' + chs[i].id + '">' + y + '</a></li>').join('') + '</ol></nav></div>';
     const col = document.createElement('div'); col.className = 'about-years_chapters';
     sec.classList.add('is-rail'); sec.prepend(aside); aside.after(col); chs.forEach(c => col.appendChild(c));
     chs.forEach(c => { const im = $('img', c), w = $('.image-wrapper', c); if (!im || !w) return;
       const ar = () => { if (im.naturalWidth) w.style.setProperty('--ar', Math.min(2.35, Math.max(1.25, im.naturalWidth / im.naturalHeight)).toFixed(3)); };
       ar(); if (!im.complete) im.addEventListener('load', () => { ar(); ScrollTrigger.refresh(); }, { once: true }); });
-    const yearBox = $('.about-years_year', aside);
-    /* conta-quilómetros: cada posição é uma janela; só rola o algarismo que muda, todos ao mesmo tempo */
-    let cur = -1, shown = '';
-    const slot = () => { const e = document.createElement('span'); e.className = 'about-years_slot'; yearBox.appendChild(e); return e; };
-    const set = i => { if (i === cur) return; const down = i > cur; cur = i; const c = chs[i], txt = tx1(c, '.chapter_year');
-      sec.classList.toggle('is-dark', c.classList.contains('background-color-dark'));
-      let slots = $$('.about-years_slot', yearBox); while (slots.length < txt.length) slots.push(slot());
-      slots.forEach((sl, k) => { const ch = txt[k] || '', was = shown[k] || '';
-        if (ch === was && sl.firstChild) return;
-        const old = $$('.about-years_char', sl), n = document.createElement('span'); n.className = 'about-years_char'; n.textContent = ch || '\u00a0'; sl.appendChild(n);
-        if (RM || !old.length) { old.forEach(o => o.remove()); if (!ch) sl.remove(); return; }
-        const d = .9, dl = k * .04;
-        old.forEach(o => { gsap.killTweensOf(o); gsap.to(o, { yPercent: down ? -100 : 100, duration: d, ease: 'expo.inOut', delay: dl, onComplete: () => o.remove() }); });
-        gsap.fromTo(n, { yPercent: down ? 100 : -100 }, { yPercent: 0, duration: d, ease: 'expo.inOut', delay: dl, onComplete: () => { if (!ch) sl.remove(); } }); });
-      shown = txt; };
+    const big = $('.about-years_year span', aside), links = $$('.about-years_nav a', aside);
+    links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); const y = chs[i].getBoundingClientRect().top + scrollY - innerHeight * .3; lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: 'smooth' }); }));
+    /* o ano troca inteiro: o anterior sai, só depois entra o novo. Nunca há dois anos ao mesmo tempo */
+    let cur = -1;
+    const set = i => { if (i === cur) return; const down = i > cur; cur = i;
+      links.forEach((a, k) => { a.classList.toggle('is-current', k === i); k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); });
+      if (RM || !big.textContent) { big.textContent = years[i]; return; }
+      gsap.killTweensOf(big);
+      gsap.timeline().to(big, { yPercent: down ? -30 : 30, opacity: 0, duration: .22, ease: 'power2.in' })
+        .add(() => { big.textContent = years[i]; })
+        .fromTo(big, { yPercent: down ? 30 : -30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: 'expo.out' }); };
     const sts = chs.map((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 55%', end: 'bottom 55%', onToggle: self => { if (self.isActive) set(i); } }));
     set(0);
     if (!RM) chs.forEach(c => { const f = $('.chapter_image', c); if (f) gsap.fromTo(f, { clipPath: 'inset(12% 0% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', ease: 'none', scrollTrigger: { trigger: c, start: 'top 95%', end: 'top 45%', scrub: .6 } }); });
     requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => { sts.forEach(t => t.kill()); chs.forEach(c => sec.appendChild(c)); aside.remove(); col.remove(); sec.classList.remove('is-rail', 'is-dark'); };
+    return () => { sts.forEach(t => t.kill()); chs.forEach(c => sec.appendChild(c)); aside.remove(); col.remove(); sec.classList.remove('is-rail'); };
   });
   mm.add('(max-width: 991px)', perChapter);
 }
