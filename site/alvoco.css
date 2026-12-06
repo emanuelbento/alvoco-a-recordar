@@ -5174,3 +5174,11 @@ html.wf-design-mode .cal_month > * {
   opacity: 1;
   translate: none;
 }
+
+/* sem idade no CMS, a linha de baixo diz de onde é a pessoa ou que o registo ainda falta */
+.rostos-library_alias:not(.w-dyn-bind-empty) ~ :is(.is-escrito, .is-pendente),
+.rostos-library_card:is(:not([data-escrito]), [data-escrito=""]) .is-escrito,
+.rostos-library_card[data-escrito]:not([data-escrito=""]) .is-pendente,
+.home-index_role:not(.w-dyn-bind-empty) ~ .is-fallback {
+  display: none;
+}

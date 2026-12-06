@@ -2854,20 +2854,14 @@
 
   /* ---------- proposta: início, os rostos como um índice de nomes ---------- */
   function rostosIndex(m) {
-    /* a lista do CMS já é o índice: aqui só se liga cada nome ao seu rosto */
+    /* a lista do CMS já é o índice, com as ligações: aqui só entra o seguidor da fotografia */
     const ul = $(".home-index_list", m);
     if (!ul) return;
     $$(".home-index_link", ul).forEach((a) => {
       const n = $(".home-index_name", a).textContent.trim(),
-        re = $(".home-index_role", a),
         im = $("img", a);
       a.dataset.pt = first(n);
-      if (a.dataset.slug) a.setAttribute("href", "/rosto/" + a.dataset.slug);
       if (im) a.dataset.img = im.currentSrc || im.src;
-      if (!re.textContent.trim()) {
-        re.classList.remove("w-dyn-bind-empty");
-        re.textContent = "Alvoco das Várzeas";
-      }
     });
     follower(ul);
     if (!RM) {
@@ -3308,19 +3302,13 @@
     const sh = $(".rostos-library_shelf", m),
       recs = $$(".rostos-library_card", sh);
     recs.forEach((c) => {
-      const ne = $(".rostos-library_name", c),
-        ae = $(".rostos-library_alias", c),
-        n = ne.textContent.trim(),
-        age = c.dataset.idade,
+      const n = $(".rostos-library_name", c).textContent.trim(),
         im = $("img", c);
       c.dataset.pt = first(n);
-      if (c.dataset.slug) c.setAttribute("href", "/rosto/" + c.dataset.slug);
       if (im) {
         c.dataset.img = im.currentSrc || im.src;
         if (!im.alt) im.alt = "Retrato de " + n;
       }
-      ae.classList.remove("w-dyn-bind-empty");
-      ae.textContent = age || (c.dataset.escrito ? "Alvoco das Várzeas" : "Registo por escrever");
     });
     $(".rostos-library_count", m).textContent = recs.length + " rostos";
     const btns = $$(".rostos-library_toggle button", m),
