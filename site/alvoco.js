@@ -559,8 +559,9 @@ function propMenu(){
   function build(){
     const r = box.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
     if (!W || !H) return false; cv.width = W; cv.height = H;
-    const ar = D.w / D.h, pad = .08; let fw = W * (1 - pad * 2), fh = fw / ar; if (fh > H * (1 - pad * 2)) { fh = H * (1 - pad * 2); fw = fh * ar; }
-    fit = { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh };
+    let bx = 1, by = 1, ex = 0, ey = 0; trk.forEach(p => { bx = Math.min(bx, p[0]); by = Math.min(by, p[1]); ex = Math.max(ex, p[0]); ey = Math.max(ey, p[1]); });
+    const k = Math.min(W * .72 / ((ex - bx) * D.w), H * .74 / ((ey - by) * D.h)), fw = D.w * k, fh = D.h * k;
+    fit = { x: W / 2 - (bx + ex) / 2 * fw, y: H / 2 - (by + ey) / 2 * fh, w: fw, h: fh };
     cont = document.createElement('canvas'); cont.width = W; cont.height = H; const c = cont.getContext('2d');
     const minor = new Path2D(), major = new Path2D(), s = 1 / (N - 1);
     for (let lv = 240; lv < 1240; lv += 20) { const P = lv % 100 === 0 ? major : minor;
@@ -573,8 +574,7 @@ function propMenu(){
     c.lineCap = 'round'; c.strokeStyle = 'rgba(207,217,203,.16)'; c.lineWidth = dpr * .8; c.stroke(minor);
     c.strokeStyle = 'rgba(207,217,203,.34)'; c.lineWidth = dpr * 1.2; c.stroke(major);
     /* a luz não chega às margens: o mapa apaga-se para fora do caminho */
-    let bx = 1, by = 1, ex = 0, ey = 0; trk.forEach(p => { bx = Math.min(bx, p[0]); by = Math.min(by, p[1]); ex = Math.max(ex, p[0]); ey = Math.max(ey, p[1]); });
-    const cx = xy((bx + ex) / 2, (by + ey) / 2), rad = Math.max((ex - bx) * fit.w, (ey - by) * fit.h) * .62 + 60 * dpr;
+    const cx = xy((bx + ex) / 2, (by + ey) / 2), rad = Math.max((ex - bx) * fit.w, (ey - by) * fit.h) * .7 + 60 * dpr;
     const vg = c.createRadialGradient(cx[0], cx[1], rad * .35, cx[0], cx[1], rad * 1.25); vg.addColorStop(0, '#000'); vg.addColorStop(1, 'rgba(0,0,0,0)');
     c.globalCompositeOperation = 'destination-in'; c.fillStyle = vg; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
     return true;
@@ -603,7 +603,7 @@ function propMenu(){
     if (open && (Math.abs(tgt - lit) > .0005 || rev < 1 || (act >= 0 && !RM))) raf = requestAnimationFrame(draw); else raf = 0;
   }
   const kick = () => { if (!raf && open && cont) raf = requestAnimationFrame(draw); };
-  const pick = i => { act = i; cap.textContent = i >= 0 ? label(i) : ''; cap.classList.toggle('is-on', i >= 0); kick(); };
+  const pick = i => { act = i; links.forEach((a, j) => a.classList.toggle('is-lit', j === i)); cap.textContent = i >= 0 ? label(i) : ''; cap.classList.toggle('is-on', i >= 0); kick(); };
   const current = () => { const f = fileOf(location); const cur = '/' + ({ rosto: 'rostos' }[f] ?? f); return links.findIndex(a => a.getAttribute('href') === cur); };
   links.forEach((a, i) => { a.addEventListener('pointerenter', () => pick(i)); a.addEventListener('focus', () => pick(i)); });
   $('.menu_list', m).addEventListener('pointerleave', () => pick(current()));

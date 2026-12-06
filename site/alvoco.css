@@ -1204,6 +1204,7 @@ html.prop .mm_cap.is-on{opacity:1}
 html.prop .menu_component.mm-on>:not(.mm){position:relative;z-index:1}
 html.prop .menu_component.mm-on .menu_link{transition:color .3s,opacity .3s}
 @media (hover:hover){html.prop .menu_component.mm-on .menu_list:hover .menu_link:not(:hover){opacity:.45}html.prop .menu_component.mm-on .menu_link:hover{color:var(--lamp)}}
+html.prop .menu_component.mm-on .menu_link.is-lit{color:var(--lamp)}
 @media (max-width:767px){html.prop .mm{width:100%;opacity:.5}html.prop .mm_cap{display:none}}
 html.prop .transition_cover{background:var(--v-n);color:var(--w)}
 html.prop .transition_cover.is-lamp{--r:-200px;background:radial-gradient(circle at var(--at),rgb(255 226 166/.7) var(--r),var(--v-n) calc(var(--r) + 190px));--at:50% 58%;-webkit-mask:radial-gradient(circle at var(--at),transparent var(--r),#000 calc(var(--r) + 140px));mask:radial-gradient(circle at var(--at),transparent var(--r),#000 calc(var(--r) + 140px))}
