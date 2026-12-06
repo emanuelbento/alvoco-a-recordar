@@ -62,7 +62,7 @@ window.AlvAscent = function (canvas, D, opt) {
   lgeo.setAttribute('position', new T.BufferAttribute(lpos, 3)); lgeo.setAttribute('aS', new T.BufferAttribute(lsz, 1));
   const lamps = new T.Points(lgeo, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: 'attribute float aS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aS*(6./-mv.z);gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'uniform float uDawn;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=(exp(-d*d*60.)+.28*exp(-d*d*12.))*smoothstep(.5,.22,d);gl_FragColor=vec4(1.,.9,.7,a*(1.-uDawn*.8));}' }));
+    fragmentShader: 'uniform float uDawn;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=(exp(-d*d*26.)+.45*exp(-d*d*7.))*smoothstep(.5,.12,d);gl_FragColor=vec4(1.,.9,.7,a*(1.-uDawn*.8));}' }));
   lamps.frustumCulled = false; scene.add(lamps);
 
   /* estrelas */
