@@ -359,7 +359,7 @@ function liveForm(form){
     i.addEventListener('input', () => { if (fl.classList.contains('bad') || fl.classList.contains('ok')) validate(fl, form); });
     if (i.dataset.v === 'cp') { const loc = form.querySelector('[name=localidade]'), hn = loc && $('.form_field-hint', loc.closest('.form_field')), ps = form.querySelector('[name=pais]');
       const shape = () => { const c = CPF[(ps || {}).value || 'Portugal']; i.placeholder = c ? c.ex : ''; i.inputMode = c && c.num ? 'numeric' : 'text'; i.maxLength = c ? c.ex.length + (c === CPF['Estados Unidos'] ? 5 : 0) : 20;
-        if (c && i.value) i.value = c.fmt(i.value); if (i.value.trim()) validate(fl, form); if (form._syncTel) form._syncTel((ps || {}).value); };
+        if (i.value.trim()) validate(fl, form); if (form._syncTel) form._syncTel((ps || {}).value); };
       if (ps) { ps.addEventListener('change', shape); shape(); }
       i.addEventListener('focus', cpLoad, { once: true });
       i.addEventListener('input', () => { const p = (ps || {}).value || 'Portugal', c = CPF[p]; if (c) { const at = i.value.length === i.selectionStart; i.value = c.fmt(i.value); if (!at) return; }
