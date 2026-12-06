@@ -31,16 +31,16 @@ window.AlvAscent = function (canvas, D, opt) {
       'float iso(float s){float f=vE/s;float w=fwidth(f);return 1.-smoothstep(0.,w*1.4,abs(fract(f-.5)-.5));}',
       'void main(){',
       ' vec3 sun=normalize(vec3(.9,.35,-.3));float sh=clamp(dot(normalize(vN),sun),0.,1.);',
-      ' vec3 night=vec3(.024,.045,.033)+vec3(.02,.035,.026)*sh;',
+      ' vec3 night=vec3(.03,.055,.04)+vec3(.035,.06,.045)*sh;',
       ' vec3 day=mix(vec3(.11,.17,.12),vec3(.36,.45,.33),sh);',
       ' vec3 c=mix(night,day,uDawn);',
       ' float d=distance(vP,uLamp);float lit=exp(-d*d/18.)+.55*exp(-d*d/220.);',
       ' float l=max(iso(50.)*.55,iso(250.));',
       ' vec3 lc=mix(vec3(.62,.70,.61),vec3(1.,.886,.651),clamp(lit*1.4,0.,1.));',
-      ' c+=l*lc*(.12+lit*.9)*(1.-uDawn*.55);',
+      ' c+=l*lc*(.2+lit*1.2)*(1.-uDawn*.5);',
       ' c+=vec3(1.,.886,.651)*lit*.05*(1.-uDawn);',
       ' float fd=distance(vP,uCam);vec3 fog=mix(vec3(.03,.055,.045),vec3(.62,.58,.52),uDawn);',
-      ' c=mix(c,fog,smoothstep(18.,75.,fd)*.85);',
+      ' c=mix(c,fog,smoothstep(24.,95.,fd)*.8);',
       ' gl_FragColor=vec4(c,1.);}'].join('\n') }));
   scene.add(terrain);
 
@@ -58,7 +58,7 @@ window.AlvAscent = function (canvas, D, opt) {
 
   /* lanternas: a nossa e as de quem vai à frente */
   const NL = 14, lgeo = new T.BufferGeometry(), lpos = new Float32Array(NL * 3), lsz = new Float32Array(NL);
-  for (let i = 0; i < NL; i++) lsz[i] = i ? 26 - i * .9 : 46;
+  for (let i = 0; i < NL; i++) lsz[i] = i ? 40 - i * 1.4 : 72;
   lgeo.setAttribute('position', new T.BufferAttribute(lpos, 3)); lgeo.setAttribute('aS', new T.BufferAttribute(lsz, 1));
   const lamps = new T.Points(lgeo, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: 'attribute float aS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aS*(6./-mv.z);gl_Position=projectionMatrix*mv;}',

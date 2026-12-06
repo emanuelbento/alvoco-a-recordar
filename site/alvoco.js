@@ -669,7 +669,7 @@ function ascentHome(m){
     const d = api ? api.set(t) : { km: 0, ele: 293 };
     hT.textContent = fmt(150 + t * 248); hE.nodeValue = Math.round(d.ele); hK.nodeValue = d.km.toFixed(1).replace('.', ',');
     show(inn, 1 - Math.min(1, p / .05));
-    bs.forEach((b, i) => { const c = .12 + i * (.66 / Math.max(1, bs.length - 1)), q = 1 - Math.min(1, Math.abs(t - c) / .055); show(b, Math.max(0, q * 1.6 - .3)); b.style.transform = 'translateY(' + ((c - t) * 260).toFixed(1) + 'px)'; });
+    bs.forEach((b, i) => { const c = .1 + i * (.68 / Math.max(1, bs.length - 1)), q = 1 - Math.min(1, Math.abs(t - c) / .075); show(b, Math.max(0, q * 1.6 - .3)); b.style.transform = 'translateY(' + ((c - t) * 260).toFixed(1) + 'px)'; });
     const dw = Math.min(1, Math.max(0, (t - .72) / .26)); dawn.style.opacity = dw; sun.style.opacity = Math.max(0, (t - .86) / .14);
     sun.style.transform = 'translateY(' + ((1 - dw) * 18) + 'vh)';
     const ea = Math.min(1, Math.max(0, (p - .9) / .05)); show(end, ea); hud.style.opacity = 1 - ea; };
