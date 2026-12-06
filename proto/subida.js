@@ -13,7 +13,7 @@ const st=document.createElement('style');st.textContent=[
 '.sb_hud b{font:800 clamp(34px,3.6vw,64px)/.9 var(--exo);letter-spacing:-.02em}',
 '.sb_hud b i{font-style:normal;font-size:.42em;letter-spacing:0;margin-left:.15em;color:rgb(246 248 243 / .55)}',
 '.sb_mark{position:absolute;font:500 12px/1.35 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:rgb(246 248 243 / .5);white-space:nowrap;transform:translate(0,14px)}',
-'.sb_mark.is-top{transform:translate(-100%,-150%);text-align:right}',
+'.sb_mark.is-top{transform:translate(-100%,16px);text-align:right}',
 '.sb_mark strong{display:block;font-weight:600;color:var(--lamp)}',
 '@media (max-width:899px){.sb_hud,.sb_mark,.sb_ground{display:none}}'].join('\n');
 document.head.appendChild(st);
@@ -36,15 +36,16 @@ function build(){
  ground.setAttribute('d',d+' L'+W+' '+H+' L0 '+H+' Z');
  beats.forEach(b=>{b.classList.remove('is-up');b.classList.add('is-down')});
  xs=beats.map(b=>{const x=b.offsetLeft,f=Math.min(1,Math.max(0,(x-X0)/(X1-X0)));b.style.setProperty('--y',yOf(eAt(f))+'px');return x});
- end.style.setProperty('--ye',(yOf(eAt(Math.min(1,(end.offsetLeft+70-X0)/(X1-X0))))+36)+'px');
+ end.style.setProperty('--ye',(yOf(eAt(Math.min(1,(end.offsetLeft+70-X0)/(X1-X0))))+84)+'px');
  m0.style.left=X0+'px';m0.style.top=yOf(293)+'px';m1.style.left=X1+'px';m1.style.top=yOf(1236)+'px';
  dist=Math.max(0,W-vw);sec.style.height=(H+dist)+'px';
 }
 build();
 const tl=gsap.timeline({defaults:{ease:'none',duration:1}}).to(track,{x:()=>-dist},0).fromTo(prog,{drawSVG:'0%'},{drawSVG:'100%'},0).to(lamp,{motionPath:{path:prog,align:prog,alignOrigin:[.5,.5]}},0);
 ScrollTrigger.create({trigger:sec,start:'top top',end:'bottom bottom',scrub:.5,animation:tl,invalidateOnRefresh:true,onRefreshInit:build,
- onUpdate:()=>{const lx=gsap.getProperty(lamp,'x');beats.forEach((b,i)=>b.classList.toggle('on',lx>=xs[i]-10));
-  const f=Math.min(1,Math.max(0,(lx-X0)/(X1-X0)));altEl.firstChild.nodeValue=Math.round(eAt(f));kmEl.firstChild.nodeValue=(f*KM).toFixed(1).replace('.',',');}});
+});
+tl.eventCallback('onUpdate',()=>{const lx=gsap.getProperty(lamp,'x');beats.forEach((b,i)=>b.classList.toggle('on',lx>=xs[i]-10));
+  const f=Math.min(1,Math.max(0,(lx-X0)/(X1-X0)));altEl.firstChild.nodeValue=Math.round(eAt(f));kmEl.firstChild.nodeValue=(f*KM).toFixed(1).replace('.',',');});
 ScrollTrigger.refresh();
 window.__sb={sec};
 })();
