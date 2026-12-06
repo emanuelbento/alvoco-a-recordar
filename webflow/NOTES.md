@@ -254,3 +254,10 @@ Emanuel asked for a deep review and approved publishing everything to webflow.io
 - Native classes updated to match: home-rostos_item, _row, _image, _quote, _meta, _role, _name, home-trail_text, agenda_text, home-year_link, nav_bar, section_walk-intro (small).
 - The Global / Styles embed was still on 6ee2b41 while head and footer were on e128688. The embed's @import loads after the head stylesheet, so an older embed hash silently overrides any rule that changed. Always move all three together.
 - Staging URL is https://alvocoarecordar.webflow.io (the older alvoco-a-recordar-website subdomain above is out of date).
+
+## Proposal preview mode (6 Dec 2026)
+
+- `?proposta` sets sessionStorage `alvProp` and adds `html.prop`; `?atual` clears it. Without the flag nothing changes.
+- Under the flag: home trail uses the real elevation profile from the 15 Aug 2026 GPX (`SUBIDA`, 200 points) with an altimeter and km counter; home year list becomes a 365-day ruler with a detail panel; Agenda gets a compact ruler index in the sticky column (sticky under the nav on phones) and loses the lantern line.
+- Ruler labels are placed by a small search so no label overlaps another and no stem crosses a label (rule: no lines over text).
+- Head and footer at 298c041899fd574c121f12c9127bd4ed42f125f6. Global / Styles embed still at 1d9ab14: safe because the CSS diff only adds rules. Move it when the proposal is approved.
