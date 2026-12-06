@@ -394,80 +394,25 @@ function nextTag(m){
    Ativa-se com ?proposta e desliga-se com ?atual. Sem a flag,
    nada disto corre. */
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], DIM = [31,28,31,30,31,30,31,31,30,31,30,31];
-const yPos = (m, d) => { let t = 0; for (let i = 0; i < m - 1; i++) t += DIM[i]; return (t + d - 1) / 365 * 100; };
 const evDay = (m, txt, dia) => { if (+dia) return +dia; const dm = /(\d{1,2}) de/.exec(txt); return dm ? +dm[1] : / ou /.test(txt) ? DIM[m - 1] : 15; };
-function ruler(evs, compact){
-  const w = document.createElement('div'), now = new Date(), tx = yPos(now.getMonth() + 1, now.getDate());
-  w.className = 'yr' + (compact ? ' is-compact' : '');
-  w.innerHTML = '<div class="yr_scroll"><div class="yr_ruler" role="tablist" aria-label="Atividades ao longo do ano"><div class="yr_weeks"></div>'
-    + MESES.map((n, i) => '<i class="yr_month" style="left:' + yPos(i + 1, 1) + '%"><span>' + n + '</span></i>').join('')
-    + '<div class="yr_today' + (tx > 85 ? ' is-r' : '') + '" style="left:' + tx + '%"><span>Hoje</span></div>'
-    + evs.map(e => '<button type="button" class="yr_pin' + (e.x > 80 ? ' is-r' : '') + '" role="tab" aria-selected="false" aria-label="' + e.title + ', ' + e.date + '" style="left:' + e.x + '%"><b>' + e.title + '</b></button>').join('')
-    + '<div class="yr_needle"></div></div></div>';
-  const pins = $$('.yr_pin', w), nd = $('.yr_needle', w), ru = $('.yr_ruler', w), sc = $('.yr_scroll', w);
-  const r = { el: w, pins, ru, sc, cur: -1, tx,
-    layout(){ if (compact) return; const W = ru.offsetWidth, P = pins.map((p, i) => ({ x: evs[i].x / 100 * W, w: $('b', p).offsetWidth })), res = [];
-      const span = (q, o) => o.r ? [q.x + 8, q.x + 8 + q.w] : [q.x - 8 - q.w, q.x - 8];
-      /* no label may overlap another, and no stem may cross a label below it */
-      const ok = (i, o) => { const [a, z] = span(P[i], o); if (a < -2 || z > W + 2) return false;
-        for (let j = 0; j < i; j++) { const oj = res[j], [aj, zj] = span(P[j], oj);
-          if (oj.l === o.l && a < zj + 12 && z > aj - 12) return false;
-          if (oj.l < o.l && P[i].x > aj - 6 && P[i].x < zj + 6) return false;
-          if (oj.l > o.l && P[j].x > a - 6 && P[j].x < z + 6) return false; } return true; };
-      const opts = []; for (let l = 0; l < 4; l++) opts.push({ l, r: true }, { l, r: false });
-      const dfs = i => { if (i === P.length) return true; for (const o of opts) if (ok(i, o)) { res[i] = o; if (dfs(i + 1)) return true; } return false; };
-      if (!dfs(0)) P.forEach((_, i) => { res[i] = res[i] || { l: i % 3, r: true }; });
-      pins.forEach((p, i) => { p.style.setProperty('--lane', res[i].l); p.classList.toggle('is-r', !res[i].r); });
-      if (r.cur > -1) nd.style.top = (ru.offsetHeight - pins[r.cur].offsetHeight) + 'px'; },
-    set(k, o = {}){ if (k === r.cur) return; r.cur = k; const e = evs[k];
-      pins.forEach((p, i) => { p.classList.toggle('is-on', i === k); p.setAttribute('aria-selected', i === k); });
-      const top = compact ? 0 : ru.offsetHeight - pins[k].offsetHeight;
-      if (o.instant || RM) { nd.style.left = e.x + '%'; nd.style.top = top + 'px'; } else gsap.to(nd, { left: e.x + '%', top, duration: .9, ease: 'expo.out', overwrite: 'auto' });
-      if (!o.noScroll && sc.scrollWidth > sc.clientWidth + 2) sc.scrollTo({ left: ru.offsetWidth * e.x / 100 - sc.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
-      r.onSet && r.onSet(k, o); },
-    intro(to){ if (RM) return; const wk = $('.yr_weeks', w), ms = $$('.yr_month', w);
-      gsap.set(wk, { scaleX: 0 }); gsap.set(ms, { scaleY: 0 }); gsap.set(pins, { opacity: 0, y: 10 }); gsap.set(nd, { left: tx + '%', opacity: 0 });
-      const io = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; io.disconnect(); gate.then(play); }, { rootMargin: '0px 0px -18% 0px' }); io.observe(w); cleanups.push(() => io.disconnect());
-      const play = () => gsap.timeline().to(wk, { scaleX: 1, duration: 1.4, ease: 'expo.inOut' })
-        .to(ms, { scaleY: 1, duration: .6, ease: 'expo.out', stagger: .05 }, '<.2')
-        .to(pins, { opacity: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06, clearProps: 'opacity,transform' }, '<.3')
-        .to(nd, { opacity: 1, duration: .2 }, '<.2').to(nd, { left: () => evs[r.cur].x + '%', duration: 1.2, ease: 'expo.inOut' }, '<'); } };
-  on(ru, 'keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); pins[(r.cur + (e.key === 'ArrowRight' ? 1 : -1) + evs.length) % evs.length].focus(); });
-  return r;
-}
 function yearRuler(m){
+  /* o ano como lista: mês, encontro, data. O próximo fica aceso, com os dias que faltam. */
   const sec = $('.section_home-year', m), list = sec && $('.home-year_list', sec); if (!list) return nextTag(m);
+  const MN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const now = new Date(); now.setHours(0, 0, 0, 0);
   const evs = $$('.home-year_item', list).map(i => { const date = $('.home-year_date', i).textContent.trim(), mo = +i.dataset.mes, d = evDay(mo, date);
-    return { x: yPos(mo, d), date, title: $('.home-year_title', i).textContent.trim(), desc: $('.home-year_description', i).textContent.trim(), href: $('a', i).getAttribute('href') }; });
-  const r = ruler(evs), nx = Math.max(0, evs.findIndex(e => e.x > r.tx));
-  const det = document.createElement('div'); det.className = 'yr_detail'; det.setAttribute('role', 'tabpanel'); det.setAttribute('aria-live', 'polite');
-  det.innerHTML = '<div class="yr_date"></div><h3 class="yr_title"><span></span></h3><div class="yr_side"><p class="yr_desc"></p><a class="yr_link" href="/agenda">Ver na agenda</a></div>';
-  r.el.appendChild(det); list.after(r.el); list.hidden = true; r.layout(); on(window, 'resize', () => r.layout());
-  const D = { date: $('.yr_date', det), t: $('.yr_title span', det), desc: $('.yr_desc', det), a: $('.yr_link', det) };
-  let last = -1;
-  r.onSet = (k, o) => { const e = evs[k], dir = k > last ? 1 : -1; last = k;
-    const fill = () => { D.date.textContent = e.date + (k === nx ? '  ·  a seguir' : ''); D.t.textContent = e.title; D.desc.textContent = e.desc; D.a.href = e.href; };
-    if (o.instant || RM) return fill();
-    gsap.timeline({ overwrite: true }).to([D.t, D.date, D.desc], { yPercent: -dir * 40, opacity: 0, duration: .18, ease: 'power2.in' }).add(fill)
-      .fromTo(D.t, { yPercent: dir * 100, opacity: 1 }, { yPercent: 0, duration: .7, ease: 'expo.out' })
-      .fromTo([D.date, D.desc], { yPercent: dir * 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: 'expo.out', stagger: .04 }, '<.05'); };
-  r.pins.forEach((p, i) => { on(p, 'click', () => r.set(i)); on(p, 'focus', () => r.set(i)); });
-  if (FINE) on(r.ru, 'pointermove', e => { const b = r.ru.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 100; let k = 0, bd = 1e9; evs.forEach((v, i) => { const d = Math.abs(v.x - x); if (d < bd) { bd = d; k = i; } }); r.set(k); });
-  let st = 0; on(r.sc, 'scroll', () => { clearTimeout(st); st = setTimeout(() => { if (r.sc.scrollWidth <= r.sc.clientWidth + 2) return; const c = (r.sc.scrollLeft + r.sc.clientWidth / 2) / r.ru.offsetWidth * 100; let k = 0, bd = 1e9; evs.forEach((v, i) => { const d = Math.abs(v.x - c); if (d < bd) { bd = d; k = i; } }); r.set(k, { noScroll: true }); }, 90); }, { passive: true });
-  r.set(nx, { instant: true, noScroll: true }); r.intro(nx);
-}
-function agendaRuler(m, ord){
-  const st = $('.agenda_sticky', m), lw = $('.agenda_list-wrap', m); if (!st || !lw) return () => {};
-  const cal = [...ord].sort((a, b) => (+a.dataset.mes - +b.dataset.mes) || (+a.dataset.dia || 15) - (+b.dataset.dia || 15));
-  const evs = cal.map(i => { const mo = +i.dataset.mes, date = $('.agenda_date-label', i).textContent.trim(); return { x: yPos(mo, evDay(mo, date, i.dataset.dia)), date, title: $('h3', i).textContent.trim(), it: i }; });
-  const r = ruler(evs, true); r.el.classList.add('is-agenda');
-  const cap = document.createElement('p'); cap.className = 'yr_cap'; cap.setAttribute('aria-hidden', 'true'); r.el.appendChild(cap);
-  const place = () => { (matchMedia('(max-width: 991px)').matches ? lw.parentNode.insertBefore(r.el, lw) : st.appendChild(r.el)); };
-  place(); on(window, 'resize', place);
-  r.onSet = k => { cap.textContent = evs[k].title; };
-  r.pins.forEach((p, i) => on(p, 'click', () => { const y = evs[i].it.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(html).getPropertyValue('--nav')) || 68) - 140; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' }); }));
-  r.set(evs.findIndex(e => e.it === ord[0]), { instant: true, noScroll: true }); r.intro(evs.findIndex(e => e.it === ord[0]));
-  return () => { const on_ = ord.filter(i => i.classList.contains('on')), k = evs.findIndex(e => e.it === on_[on_.length - 1]); if (k > -1) r.set(k); };
+    return { mo, d, date, title: $('.home-year_title', i).textContent.trim(), href: ($('a', i) && $('a', i).getAttribute('href')) || '/agenda' }; }).sort((a, b) => a.mo - b.mo || a.d - b.d);
+  if (!evs.length) return;
+  const dateOf = e => { const t = new Date(now.getFullYear(), e.mo - 1, e.d); if (t < now) t.setFullYear(t.getFullYear() + 1); return t; };
+  let nx = 0; evs.forEach((e, k) => { if (dateOf(e) < dateOf(evs[nx])) nx = k; });
+  const left = Math.round((dateOf(evs[nx]) - now) / 864e5);
+  const ul = document.createElement('ul'); ul.className = 'home-year_rows'; ul.setAttribute('role', 'list');
+  ul.innerHTML = evs.map((e, k) => '<li class="home-year_row' + (k === nx ? ' is-next' : '') + '"><a class="home-year_row-link" href="' + e.href + '">'
+    + '<span class="home-year_row-month">' + MN[e.mo - 1] + '</span>'
+    + '<span class="home-year_row-title">' + e.title + '</span>'
+    + '<span class="home-year_row-date">' + (k === nx ? (left === 0 ? 'Hoje' : left === 1 ? 'Amanhã' : 'Daqui a ' + left + ' dias') : e.date) + '</span></a></li>').join('');
+  list.after(ul); list.hidden = true;
+  if (!RM) { gsap.set($$('.home-year_row', ul), { opacity: 0, y: 24 }); when(ul, () => gsap.to($$('.home-year_row', ul), { opacity: 1, y: 0, duration: .9, ease: 'out', stagger: .05, clearProps: 'all' }), 'top 85%'); }
 }
 const SUBIDA = [[0.0,293],[0.0068,302],[0.0139,307],[0.0214,312],[0.0289,315],[0.0361,317],[0.0447,322],[0.0517,328],[0.0594,335],[0.0604,339],[0.0636,338],[0.0699,339],[0.0763,345],[0.0821,358],[0.09,374],[0.0971,388],[0.1048,398],[0.1109,404],[0.1176,408],[0.1257,412],[0.1269,414],[0.1282,414],[0.1293,414],[0.1297,415],[0.1304,417],[0.1319,422],[0.1382,428],[0.1462,435],[0.1528,442],[0.1593,450],[0.1673,459],[0.1755,467],[0.1833,475],[0.19,482],[0.1964,489],[0.2042,496],[0.2115,503],[0.2183,510],[0.2261,517],[0.2325,525],[0.2402,533],[0.2469,542],[0.2537,550],[0.2616,557],[0.2683,565],[0.275,573],[0.2834,583],[0.2906,594],[0.2989,603],[0.3058,612],[0.3129,618],[0.3206,622],[0.3252,623],[0.3256,623],[0.3258,623],[0.3261,623],[0.3268,623],[0.3272,623],[0.3277,624],[0.3283,624],[0.329,624],[0.3296,624],[0.33,624],[0.3305,624],[0.3325,625],[0.3393,629],[0.3463,636],[0.3549,646],[0.3622,658],[0.3692,669],[0.3778,678],[0.3852,684],[0.3935,690],[0.401,698],[0.4078,706],[0.413,713],[0.4206,719],[0.4275,726],[0.435,735],[0.4417,744],[0.4493,754],[0.4558,763],[0.4632,772],[0.4712,781],[0.4758,786],[0.4762,790],[0.4765,791],[0.4768,791],[0.4784,790],[0.4787,790],[0.4841,790],[0.4935,790],[0.5024,792],[0.5103,796],[0.5191,801],[0.5267,807],[0.5352,814],[0.5424,821],[0.5497,828],[0.558,835],[0.5651,842],[0.5725,850],[0.5812,855],[0.5845,859],[0.5863,861],[0.5869,863],[0.5873,864],[0.588,865],[0.5887,865],[0.5892,866],[0.5895,867],[0.5897,868],[0.5946,869],[0.603,869],[0.6115,869],[0.6214,868],[0.6296,870],[0.6378,871],[0.6475,873],[0.6558,875],[0.6654,876],[0.6738,877],[0.6819,878],[0.69,882],[0.6945,891],[0.7009,904],[0.7078,919],[0.7143,930],[0.7227,937],[0.7247,941],[0.7248,942],[0.725,942],[0.7258,943],[0.7262,944],[0.7292,946],[0.7366,949],[0.7445,953],[0.7519,957],[0.7595,961],[0.7674,965],[0.7741,968],[0.7811,972],[0.7899,978],[0.7974,984],[0.8066,990],[0.8136,997],[0.8206,1003],[0.8283,1008],[0.8354,1011],[0.8418,1015],[0.8499,1018],[0.8567,1022],[0.8648,1026],[0.8731,1030],[0.8807,1033],[0.8885,1037],[0.895,1040],[0.9008,1042],[0.9039,1044],[0.9043,1044],[0.9045,1044],[0.9046,1044],[0.905,1044],[0.9054,1044],[0.9065,1044],[0.907,1044],[0.9075,1047],[0.9101,1052],[0.9149,1061],[0.9199,1071],[0.924,1080],[0.9292,1089],[0.9338,1097],[0.9387,1104],[0.9445,1113],[0.949,1120],[0.9527,1130],[0.9565,1139],[0.9607,1149],[0.9636,1161],[0.9677,1172],[0.9712,1184],[0.9753,1196],[0.979,1206],[0.9849,1217],[0.9898,1225],[0.991,1230],[0.9912,1233],[0.9913,1233],[0.9914,1234],[0.9921,1234],[0.9937,1235],[0.9948,1236],[0.9955,1236],[0.9961,1236],[0.9981,1236],[0.9986,1236],[0.9992,1236],[0.9994,1236],[0.9998,1236],[1.0,1236],[1,1236]];
 function subida(sec, stg, track, svg, base, prog, lamp, beats, end){
@@ -1070,7 +1015,8 @@ function caminhada(m){
     const d = gsap.utils.clamp(0, 1, (p - .02) / .9); km.textContent = (d * 9).toFixed(1).replace('.', ','); gsap.set(bar, { scaleX: d }); tks.forEach((t, i) => t.classList.toggle('on', d >= [0, .5, .99][i])); };
   const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: upd });
   tl.to(S, { t: 1, duration: 1 }, 0).fromTo(trail_, { drawSVG: '0%' }, { drawSVG: '100%', duration: .9 }, .02);
-  q('.walk-scene_walker').forEach((w, i) => tl.set(w, { opacity: 1 }, .02 + i * .014).to(w, { motionPath: { path: trail_, align: trail_, alignOrigin: [.5, .5] }, duration: .9 }, .02 + i * .014));
+  /* cada caminhante pára no seu lugar da fila: chegam ao topo em fila, nunca uns por cima dos outros */
+  q('.walk-scene_walker').forEach((w, i) => { const e = .975 - i * .04; tl.set(w, { opacity: 1 }, .02 + i * .014).to(w, { motionPath: { path: trail_, align: trail_, alignOrigin: [.5, .5], end: e }, duration: .9 * e }, .02 + i * .014); });
   tl.to(q('.walk-scene_sky .walk-scene_sky-1'), { opacity: 1, duration: .2 }, .3).to(q('.walk-scene_sky .walk-scene_sky-2'), { opacity: 1, duration: .22 }, .52).to(q('.walk-scene_sky .walk-scene_sky-3'), { opacity: 1, duration: .14 }, .84)
     .to(q('.walk-scene_stars'), { opacity: 0, duration: .3 }, .4).to(q('.walk-scene_moon'), { y: '42vh', opacity: 0, duration: .5 }, .2).to(q('.walk-scene_lights'), { opacity: 0, duration: .2 }, .55).to(q('.walk-scene_lamps'), { opacity: 0, duration: .08 }, .92);
   [['#r4', '#8e8b98', '#a8b5bf'], ['#r3', '#6a6972', '#7e8e8e'], ['#r2, .vil, .r2c', '#4a4a47', '#566550'], ['.chp', '#34332f', '#3e4a38'], ['#r1', '#2b2d27', '#3d4c36'], ['#r0', '#151a14', '#253120']]
@@ -1097,7 +1043,7 @@ function agenda(m){
   $('.agenda-next_title', m).textContent = $('h3', nx).textContent;
   $('.agenda-next_date', m).textContent = $('.agenda_date-label', nx).textContent + '. ' + left + '.';
   const lit = p => { const h = lw.offsetHeight; ord.forEach((i, k) => i.classList.toggle('on', !k || i.offsetTop + 14 <= p * h)); };
-  const sync = agendaRuler(m, ord);
+  const sync = () => {};
   if (RM) { v.style.setProperty('--p', 1); lit(2); return; }
   const o = { p: 0 }; lit(0);
   gsap.to(o, { p: 1, ease: 'none', scrollTrigger: { trigger: lw, start: 'top 58%', end: 'bottom 58%', scrub: .5 }, onUpdate: () => { v.style.setProperty('--p', o.p.toFixed(4)); lit(o.p); sync(); } });
@@ -1116,6 +1062,8 @@ function contactos(m){
   on(f, 'submit', e => { e.preventDefault(); const bad = $$('.form_field', f).filter(fl => !validate(fl, f)); if (bad.length) { $('input,textarea', bad[0]).focus(); ok.textContent = ''; return; }
     ok.textContent = 'Mensagem enviada. Respondemos por email.'; f.reset(); $$('.form_field', f).forEach(fl => fl.classList.remove('ok')); $('.form_thumbs', f).innerHTML = ''; pick(); });
   const mp = $('.contact-map_component', m);
+  /* o texto do mapa nunca fica abaixo de 15 px no ecrã, seja qual for a escala do SVG */
+  if (mp) { const svg = $('svg', mp); const fit = () => { const k = (svg && svg.getScreenCTM() && svg.getScreenCTM().a) || 1; $$('text, tspan', svg).forEach(t => { t.style.fontSize = ((t.classList.contains('contact-map_name') ? 17 : 15) / k) + 'px'; }); }; fit(); on(window, 'resize', fit); }
   if (mp && !RM) { const outl = $('.contact-map_outline', mp), ls_ = $$('.contact-map_route', mp), cs = $$('.contact-map_city circle, .contact-map_city text, .contact-map_name, .contact-map_pin', mp);
     gsap.set(outl, { drawSVG: '0%' }); gsap.set(ls_, { drawSVG: '0%' }); gsap.set(cs, { opacity: 0 });
     when(mp, () => gsap.timeline().to(outl, { drawSVG: '100%', duration: 2.2, ease: 'power2.inOut' }, .2).to($$('.contact-map_pin, .contact-map_name', mp), { opacity: 1, duration: .8 }, 1.3)

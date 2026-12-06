@@ -876,42 +876,6 @@ html :where(.footer_title){font-size:12vw}
 
 /* ================= PROPOSTA (html.prop, só com ?proposta) ================= */
 html.prop .home-year_list{display:none}
-.yr{margin-top:var(--s5)}
-.yr_scroll{overflow:visible}
-.yr_ruler{position:relative;height:clamp(150px,13vw,200px);border-bottom:1.5px solid currentColor;margin-bottom:44px;touch-action:pan-y}
-.yr_weeks{position:absolute;left:0;right:0;bottom:0;height:9px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px calc(100%/52));opacity:.28;transform-origin:0 50%}
-.yr_month{position:absolute;bottom:0;width:0;height:22px;border-left:1px solid currentColor;transform-origin:50% 100%}
-.yr_month span{position:absolute;top:calc(100% + 12px);left:0;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.66;white-space:nowrap}
-.yr_pin{all:unset;position:absolute;bottom:0;width:0;cursor:pointer;height:calc(48px + var(--lane,0)*46px)}
-.yr_pin::before{content:"";position:absolute;left:-.75px;bottom:0;top:0;width:1.5px;background:currentColor;opacity:.4;transition:opacity .3s,background-color .3s}
-.yr_pin::after{content:"";position:absolute;left:-12px;right:-12px;top:-30px;bottom:0;width:24px}
-.yr_pin b{position:absolute;bottom:calc(100% - 13px);left:8px;font:800 clamp(12px,.9vw,15px)/1 var(--exo);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;opacity:.5;transition:opacity .3s,color .3s}
-.yr_pin.is-r b{left:auto;right:8px}
-.yr_pin:hover b{opacity:.85}
-.yr_pin.is-on::before{opacity:1;background:var(--yr-c,var(--v))}
-.yr_pin.is-on b{opacity:1;color:var(--yr-c,var(--v))}
-.yr_pin:focus-visible{outline:none}.yr_pin:focus-visible b{outline:2px solid var(--yr-c,var(--v));outline-offset:4px}
-.yr_needle{position:absolute;left:0;bottom:-6px;top:0;width:0;pointer-events:none}
-.yr_needle::before{content:"";position:absolute;left:-1.5px;top:0;bottom:0;width:3px;background:var(--yr-c,var(--v))}
-.yr_needle::after{content:"";position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:var(--yr-c,var(--v))}
-.yr_today{position:absolute;bottom:0;width:0;height:100%;pointer-events:none}
-.yr_today::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px dashed currentColor;opacity:.35}
-.yr_today span{position:absolute;top:0;left:8px;font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.5;white-space:nowrap}
-.yr_today.is-r span{left:auto;right:8px}
-.yr_detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr) minmax(0,4fr);gap:var(--gap);align-items:end}
-.yr_date{font:800 clamp(15px,1.25vw,21px)/1.1 var(--exo);text-transform:uppercase;color:var(--v);align-self:start;padding-top:.6em}
-.yr_title{font:800 clamp(40px,5.4vw,100px)/.94 var(--exo);text-transform:uppercase;letter-spacing:-.025em;margin:0;overflow:hidden;padding:.1em 0 .14em;min-height:calc(2*.94em + .24em);display:flex;align-items:flex-end}
-.yr_title span{display:block}
-.yr_side{display:grid;gap:18px;justify-items:start}
-.yr_desc{font-size:16px;line-height:1.5;color:var(--t-2);margin:0;max-width:40ch}
-.yr_link{font:600 15px/1 var(--sans);color:inherit;text-decoration:none;border-bottom:1.5px solid currentColor;padding:14px 0 4px}
-/* agenda: régua compacta como índice do ano */
-.yr.is-compact{--yr-c:var(--v-s);margin-top:var(--s4)}
-.yr.is-compact .yr_ruler{height:64px;margin-bottom:36px}
-.yr.is-compact .yr_pin{height:28px}
-.yr.is-compact .yr_pin b{display:none}
-.yr.is-compact .yr_month span{font-size:11px}
-.yr_cap{margin:0;font:800 clamp(18px,1.4vw,24px)/1 var(--exo);text-transform:uppercase;color:var(--yr-c)}
 html.prop .agenda_line,html.prop .agenda_dot{display:none}
 html.prop .agenda_list-wrap{padding-left:0}
 /* subida */
@@ -940,7 +904,6 @@ html.prop footer .link-underline{display:inline-block;padding-block:10px}
  .yr.is-agenda .yr_cap{display:none}
 }
 @media (max-width:899px){.sb_hud,.sb_mark,.sb_ground{display:none}}
-@media (prefers-reduced-motion:reduce){.yr *{transition:none!important}}
 /* ================= REDESENHO (html.prop) =================
    Sistema: Exo em caixa de frase, apertada e grande. Corpo maior.
    Cabeçalhos de página em campo verde. A fotografia abre como
@@ -1040,9 +1003,6 @@ html.prop .home-rostos_item:nth-child(even){margin-top:clamp(40px,6vw,110px)}
 html.prop .home-rostos_arrow{width:60px;height:60px}
 html.prop .home-night_clock{letter-spacing:-.06em}
 html.prop .home-memory_name{letter-spacing:-.03em}
-html.prop .yr_title{letter-spacing:-.045em}
-html.prop .yr_pin b{letter-spacing:-.01em;font-size:clamp(13px,1vw,16px)}
-html.prop .yr_month span,html.prop .yr_today span{letter-spacing:0;font-size:13px}
 html.prop .sb_hud small,html.prop .sb_mark{letter-spacing:0;font-size:13px}
 /* SOBRE: capítulos empilhados como fichas */
 html.prop .chapter_component{border-radius:var(--rad) var(--rad) 0 0;box-shadow:0 -24px 60px -30px rgb(12 21 16 / .45)}
@@ -1361,7 +1321,7 @@ html.prop .heading-style-h3,html.prop .text-size-xlarge,html.prop .home-manifest
 html.prop .heading-style-h2,html.prop .home-ascent_beat h2,html.prop .home-index_name,html.prop .fk_count{font-size:var(--fs-h2);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 html.prop .heading-style-h1,html.prop .home-ascent_title,html.prop .rosto-hero_component .rosto_title{font-size:var(--fs-h1);line-height:var(--lh-h1);letter-spacing:var(--ls-h1)}
 html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html.prop .rosto_title,html.prop .home-hero_title,html.prop .hx .home-hero_title,html.prop .home-ascent_end-title,html.prop .memory-sky_name,html.prop .chapter_year{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display)}
-html.prop .text-style-label,html.prop .section_page-header>.text-style-label,html.prop .home-hero_eyebrow,html.prop .home-ascent_eyebrow,html.prop .home-ascent_hud small,html.prop .memory-sky_hint,html.prop .memory-sky_eyebrow,html.prop .memory-sky_beat small,html.prop .menu-map_caption,html.prop .page-profile_caption,html.prop .walk-timer_note,html.prop .walk-timer_list small,html.prop .picture_caption,html.prop .home-manifesto_label,html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-index_role,html.prop .home-memory_role,html.prop .home-memory_link,html.prop .home-memory_hint,html.prop .rl-anos small,html.prop .rostos-library_bar,html.prop .rostos-library_toggle button,html.prop .rosto_header-meta,html.prop .rosto_caption,html.prop .rosto_credit,html.prop .yr_month span,html.prop .yr_today span,html.prop .yr_pin b,html.prop .sb_hud small,html.prop .sb_mark,html.prop .documents_status,html.prop .documents_title span,html.prop .agenda_date,html.prop .agenda_item.nx .agenda_date::before,html.prop .walk-intro_facts dt,html.prop .walk-scene_kicker,html.prop .walk-scene_ticks,html.prop .walk-scene_km small,html.prop .section_walk-info dt,html.prop .memory-quote_author,html.prop .home-manifesto_note,html.prop .about-board_list dt,html.prop .chapter_component.is-quote .chapter_year,html.prop blockquote.text-size-large footer,html.prop .menu_footer,html.prop .home-hero_tag,html.prop .home-hero_hint,html.prop .home-trail_paragraph,html.prop .home-trail_kicker,html.prop .tag,html.prop .join_label,html.prop .join_price-label,html.prop .join_note,html.prop .form_label,html.prop .form_legend,html.prop .form_field>label,html.prop .form_field>legend,html.prop .form_field-hint,html.prop .form_field-error,html.prop .form_checkbox,html.prop .form_group-error,html.prop .form_note,html.prop .contact_copy,html.prop .contact-map_coords,html.prop .legal_nav a,html.prop .legal_note,html.prop .legal_table table,html.prop .legal_table th,html.prop .drawer_label,html.prop .drawer_fee,html.prop .drawer_step-count,html.prop .drawer_review dt,html.prop .drawer_review button,html.prop .footer_heading,html.prop .footer_bottom,html.prop .fk_hint,html.prop .fk_b,html.prop .fk_count span,html.prop .hx_cap,html.prop .loader_bottom{font-size:var(--fs-small);line-height:var(--lh-small);letter-spacing:var(--ls-small);font-weight:500}
+html.prop .text-style-label,html.prop .section_page-header>.text-style-label,html.prop .home-hero_eyebrow,html.prop .home-ascent_eyebrow,html.prop .home-ascent_hud small,html.prop .memory-sky_hint,html.prop .memory-sky_eyebrow,html.prop .memory-sky_beat small,html.prop .menu-map_caption,html.prop .page-profile_caption,html.prop .walk-timer_note,html.prop .walk-timer_list small,html.prop .picture_caption,html.prop .home-manifesto_label,html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-index_role,html.prop .home-memory_role,html.prop .home-memory_link,html.prop .home-memory_hint,html.prop .rl-anos small,html.prop .rostos-library_bar,html.prop .rostos-library_toggle button,html.prop .rosto_header-meta,html.prop .rosto_caption,html.prop .rosto_credit,html.prop .sb_hud small,html.prop .sb_mark,html.prop .documents_status,html.prop .documents_title span,html.prop .agenda_date,html.prop .agenda_item.nx .agenda_date::before,html.prop .walk-intro_facts dt,html.prop .walk-scene_kicker,html.prop .walk-scene_ticks,html.prop .walk-scene_km small,html.prop .section_walk-info dt,html.prop .memory-quote_author,html.prop .home-manifesto_note,html.prop .about-board_list dt,html.prop .chapter_component.is-quote .chapter_year,html.prop blockquote.text-size-large footer,html.prop .menu_footer,html.prop .home-hero_tag,html.prop .home-hero_hint,html.prop .home-trail_paragraph,html.prop .home-trail_kicker,html.prop .tag,html.prop .join_label,html.prop .join_price-label,html.prop .join_note,html.prop .form_label,html.prop .form_legend,html.prop .form_field>label,html.prop .form_field>legend,html.prop .form_field-hint,html.prop .form_field-error,html.prop .form_checkbox,html.prop .form_group-error,html.prop .form_note,html.prop .contact_copy,html.prop .contact-map_coords,html.prop .legal_nav a,html.prop .legal_note,html.prop .legal_table table,html.prop .legal_table th,html.prop .drawer_label,html.prop .drawer_fee,html.prop .drawer_step-count,html.prop .drawer_review dt,html.prop .drawer_review button,html.prop .footer_heading,html.prop .footer_bottom,html.prop .fk_hint,html.prop .fk_b,html.prop .fk_count span,html.prop .hx_cap,html.prop .loader_bottom{font-size:var(--fs-small);line-height:var(--lh-small);letter-spacing:var(--ls-small);font-weight:500}
 /* títulos nos papéis grandes: Mona Sans, equilíbrio de linhas */
 html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html.prop .rosto_title,html.prop .home-hero_title,html.prop .hx .home-hero_title,html.prop .home-ascent_end-title,html.prop .memory-sky_name,html.prop .chapter_year,html.prop .heading-style-h1,html.prop .home-ascent_title,html.prop .rosto-hero_component .rosto_title,html.prop .heading-style-h2,html.prop .home-ascent_beat h2,html.prop .home-index_name,html.prop .walk-timer_list b,html.prop .fk_count,html.prop .heading-style-h3,html.prop .rostos-library_shelf.is-list .rostos-library_name,html.prop .documents_heading,html.prop .chapter_component h3,html.prop .home-ascent_hud b,html.prop .fk_name{font-family:var(--exo);font-weight:800;text-wrap:balance}
 /* números que contam: algarismos tabulares */
@@ -1382,3 +1342,67 @@ html.prop .section_home-ascent .home-ascent_end .button.is-outline{color:var(--w
    ========================================================= */
 html.prop{--exo:"Mona Sans","Arial Black",Arial,sans-serif;--ls-display:-.045em;--ls-h1:-.04em;--ls-h2:-.035em;--ls-h3:-.025em;--ls-h4:-.015em}
 html.prop .section_page-header .heading-style-h1,html.prop .transition_name,html.prop .rosto_title,html.prop .home-hero_title,html.prop .home-ascent_end-title,html.prop .memory-sky_name,html.prop .chapter_year,html.prop .heading-style-h1,html.prop .home-ascent_title,html.prop .heading-style-h2,html.prop .home-ascent_beat h2,html.prop .home-index_name{font-stretch:112%}
+/* =========================================================
+   RITMO: regras de espaço, decididas uma vez e aplicadas a tudo.
+   Escala: --s1 8, --s2 16, --s3 20 a 28, --s4 28 a 44, --s5 40 a 72,
+   --s6 56 a 112, --s7 80 a 136, --sec 96 a 184 (secções).
+   1. Etiqueta e valor (dt e dd, legenda e número): --s1.
+   2. Texto seguido (parágrafo, data, título, descrição, ligação): --s2.
+   3. Campos de formulário, itens de lista, colunas: --s3.
+   4. Título de bloco e conteúdo: --s5. Blocos dentro da mesma secção: --s6.
+   5. Secções: --sec em cima e em baixo. O cabeçalho de página nunca encosta ao conteúdo.
+   6. Controlos: 56 px (botão e campo), 48 px (pequenos).
+   ========================================================= */
+html.prop{--profile-h:clamp(96px,12vh,128px);--ctl:56px;--ctl-s:48px}
+/* 5. depois do cabeçalho verde, o conteúdo respira uma secção inteira */
+html.prop .section_page-header+.padding-section-bottom,html.prop .section_page-header+section:not(.section_picture):not([class*=chapters]){padding-top:var(--sec)}
+html.prop .has-profile{padding-bottom:calc(var(--profile-h) + var(--s5))!important}
+html.prop .page-profile_component{height:var(--profile-h)}
+html.prop .section_page-header .heading-style-h1{margin-top:var(--s5)}
+html.prop .section_page-header .page-header_meta{margin-top:var(--s5);padding-top:var(--s3)}
+/* 1. etiqueta e valor */
+html.prop .walk-intro_facts dd,html.prop .home-ascent_hud b,html.prop .contact-map_text,html.prop .contact-map_coords,html.prop .agenda-next_title,html.prop .agenda-next_date{margin-top:var(--s1)}
+html.prop .home-ascent_hud small,html.prop .walk-timer_list small{display:block;margin:0}
+html.prop .home-ascent_hud small{margin-bottom:var(--s1)}
+html.prop .home-ascent_hud b{margin-top:0}
+html.prop .walk-timer_list div{gap:var(--s1)}
+html.prop .walk-timer_list{gap:var(--s4)}
+html.prop .walk-timer_note{margin-top:var(--s2)}
+html.prop .contact-map_footer .text-style-label{margin:0}
+html.prop .form_label,html.prop .form_legend,html.prop .form_field>label,html.prop .form_field>legend,html.prop .join_label{margin:0 0 var(--s1)}
+html.prop .form_field-error,html.prop .form_group-error{margin-top:var(--s1);min-height:22px}
+/* 2. texto seguido */
+html.prop .agenda_date{margin:0 0 var(--s1)}
+html.prop .agenda_text h3{margin:0}
+html.prop .agenda_description{margin:var(--s2) 0 0}
+html.prop .agenda_text .text-style-link{margin-top:var(--s2)}
+html.prop .legal_body section>*{margin-top:0;margin-bottom:0}
+html.prop .legal_body section>*+*{margin-top:var(--s2)}
+html.prop .walk-scene_bar{margin-top:var(--s2)}
+html.prop .join_row{gap:var(--s2)}
+/* 3. listas, colunas, controlos */
+html.prop .home-rostos_nav{gap:var(--s1)}
+html.prop .footer_legal{gap:var(--s3)}
+html.prop .form_chips{gap:var(--s1);margin-top:0}
+html.prop .form_chips span{height:var(--ctl-s)}
+html.prop .form_field input:not([type=radio]):not([type=checkbox]),html.prop .form_field select,html.prop .join_input{height:var(--ctl)}
+/* 4. blocos */
+html.prop .year-ring_component{margin-top:var(--s6)}
+html.prop .walk-history_title{margin:var(--s6) 0 0}
+html.prop .section_walk-history blockquote{margin:var(--s5) 0 0}
+html.prop .section_walk-history{padding-top:var(--sec)}
+html.prop .section_home-memory{padding-bottom:var(--s6)}
+/* contactos: o formulário acompanha o mapa enquanto se desce */
+@media (min-width:992px){html.prop .contact_grid{align-items:start}html.prop .contact_grid form,html.prop .contact_grid .form_grid{position:sticky;top:calc(var(--nav) + var(--s5))}}
+/* início: o ano como lista */
+html.prop .home-year_rows{list-style:none;margin:var(--s6) 0 0;padding:0;border-top:1px solid var(--ln)}
+html.prop .home-year_row{border-bottom:1px solid var(--ln)}
+html.prop .home-year_row-link{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:baseline;padding-block:var(--s3);color:inherit;text-decoration:none}
+html.prop .home-year_row-month{grid-column:1/span 2;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--t-2)}
+html.prop .home-year_row-title{grid-column:3/span 7;font:800 var(--fs-h3)/var(--lh-h3) var(--exo);letter-spacing:var(--ls-h3);transition:color .35s var(--out)}
+html.prop .home-year_row-date{grid-column:10/span 3;text-align:right;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--t-2)}
+html.prop .home-year_row.is-next .home-year_row-title{color:var(--v)}
+html.prop .home-year_row.is-next .home-year_row-date{color:var(--v);font-weight:600}
+@media (hover:hover){html.prop .home-year_row-link:hover .home-year_row-title{color:var(--v)}}
+html.prop .home-year_row-link:focus-visible{outline:2px solid var(--v);outline-offset:4px}
+@media (max-width:767px){html.prop .home-year_row-link{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--s1)}html.prop .home-year_row-month{grid-column:1/-1}html.prop .home-year_row-title{grid-column:1}html.prop .home-year_row-date{grid-column:2}}

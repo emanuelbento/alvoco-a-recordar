@@ -58,11 +58,11 @@ window.AlvAscent = function (canvas, D, opt) {
 
   /* lanternas: a nossa e as de quem vai à frente */
   const NL = 14, lgeo = new T.BufferGeometry(), lpos = new Float32Array(NL * 3), lsz = new Float32Array(NL);
-  for (let i = 0; i < NL; i++) lsz[i] = i ? 40 - i * 1.4 : 72;
+  for (let i = 0; i < NL; i++) lsz[i] = i ? 58 - i * 2 : 96;
   lgeo.setAttribute('position', new T.BufferAttribute(lpos, 3)); lgeo.setAttribute('aS', new T.BufferAttribute(lsz, 1));
   const lamps = new T.Points(lgeo, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: 'attribute float aS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aS*(6./-mv.z);gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'uniform float uDawn;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=(exp(-d*d*26.)+.45*exp(-d*d*7.))*smoothstep(.5,.12,d);gl_FragColor=vec4(1.,.9,.7,a*(1.-uDawn*.8));}' }));
+    fragmentShader: 'uniform float uDawn;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float core=smoothstep(.11,.05,d);float glow=exp(-d*d*20.)*.95+exp(-d*d*6.)*.4;float a=min(1.,core+glow)*smoothstep(.5,.32,d);vec3 c=mix(vec3(1.,.86,.6),vec3(1.,.98,.92),core);gl_FragColor=vec4(c,a*(1.-uDawn*.6));}' }));
   lamps.frustumCulled = false; scene.add(lamps);
 
   /* estrelas */
