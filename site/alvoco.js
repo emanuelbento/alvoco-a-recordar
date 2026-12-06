@@ -1115,7 +1115,7 @@ function rostos(m){
   btns.forEach(b => on(b, 'click', () => { if (b.getAttribute('aria-pressed') !== 'true') set(b.dataset.v, true); }));
   if (ls.get('alv-vista') === 'list') set('list', false);
   if (!RM) { gsap.set($$('.rostos-library_card', sh), { opacity: 0, y: 44 }); when(sh, () => gsap.to($$('.rostos-library_card', sh), { opacity: 1, y: 0, duration: 1.1, ease: 'out', stagger: .06, clearProps: 'transform,opacity' }), 'top 98%'); }
-  follower(sh, () => sh.classList.contains('is-list'));
+  if (!PROP) follower(sh, () => sh.classList.contains('is-list'));
 }
 function rosto(m){
   if (PROP) rostoProp(m);
