@@ -1115,3 +1115,37 @@ html.prop .about-activities_item p{font-size:17px}
 html.prop .home-rostos_role,html.prop .rostos-library_alias,html.prop .home-memory_role,html.prop .home-memory_link{font-size:16px}
 html.prop .section_page-header :is(p,span,small,cite,footer,figcaption,em,blockquote):not(.button *):not(.agenda-next_title){color:rgb(233 236 228 / .84)}
 html.prop .section_page-header .text-size-large{color:var(--p)!important}
+/* ===== início novo: título com fotografias, ponte que cresce, monte de rostos ===== */
+html.prop .section_home-hero.hx{height:240svh;min-height:0;display:block}
+html.prop .hx .home-hero_content{position:sticky;top:0;height:100svh;min-height:560px;padding-bottom:var(--s4);justify-content:flex-end;overflow:clip}
+html.prop .hx .home-hero_eyebrow{position:absolute;top:calc(var(--nav) + var(--s3));left:var(--gx)}
+html.prop .hx .home-hero_title{font-size:clamp(2.7rem,8.7vw,14rem);line-height:.98;letter-spacing:-.055em;margin:0 0 var(--s4);color:var(--v);text-wrap:wrap}
+html.prop .hx_m{display:inline-block;overflow:clip;vertical-align:top;padding:.04em .06em .14em;margin:-.04em -.06em -.14em}
+html.prop .hx_w{display:inline-block}
+html.prop .hx_ph{display:inline-block;width:1.6em;height:.74em;border-radius:.37em;overflow:hidden;vertical-align:-.02em;background:var(--v-l);position:relative}
+html.prop .hx_ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+html.prop .hx .home-hero_footer{width:auto;max-width:44ch}
+html.prop .hx_zoom{position:absolute;z-index:5;overflow:hidden;visibility:hidden;pointer-events:none}
+html.prop .hx_zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.prop .hx_cap{position:absolute;left:var(--gx);right:var(--gx);bottom:var(--s4);display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;color:var(--w);font-size:16px;font-weight:500;text-shadow:0 1px 12px rgb(0 0 0/.4)}
+html.prop .section_home-hero.hx+.section_picture{margin-top:0}
+@media (prefers-reduced-motion:reduce){html.prop .section_home-hero.hx{height:auto}html.prop .hx .home-hero_content{position:relative}}
+@media (max-width:767px){html.prop .hx .home-hero_title{font-size:13.4vw;line-height:1.02}html.prop .hx_ph{width:1.4em}}
+/* rostos em monte */
+html.prop .fk-on .home-rostos_row,html.prop .fk-on .home-rostos_footer,html.prop .fk-on .w-dyn-list,html.prop .fk-on .home-rostos_list{display:none}
+html.prop .fk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap);align-items:center;padding-block:var(--s5) var(--s6)}
+html.prop .fk_side{display:grid;gap:14px;justify-items:start;align-content:center}
+html.prop .fk_count{display:flex;align-items:baseline;gap:.4em;font:800 clamp(64px,8vw,140px)/.8 var(--exo);letter-spacing:-.06em;color:var(--v);font-variant-numeric:tabular-nums}
+html.prop .fk_count span{font:500 18px var(--sans);letter-spacing:0;color:var(--t-2)}
+html.prop .fk_name{font:800 clamp(30px,3.2vw,56px)/.95 var(--exo);letter-spacing:-.045em;margin-top:var(--s3)}
+html.prop .fk_role{font-size:18px;color:var(--t-2)}
+html.prop .fk_btns{display:flex;gap:10px;margin-top:var(--s3)}
+html.prop .fk_b{height:60px;padding:0 28px;border-radius:999px;border:0;cursor:pointer;font:600 17px var(--sans);background:transparent;color:var(--t);box-shadow:inset 0 0 0 1.5px currentColor;transition:background .3s,color .3s}
+html.prop .fk_b.is-next{background:var(--v);color:var(--w);box-shadow:none}
+@media (hover:hover){html.prop .fk_b:hover{background:var(--v-dd);color:var(--w);box-shadow:none}}
+html.prop .fk_hint{margin:0;font-size:15px;color:var(--t-2)}
+html.prop .fk_stack{position:relative;justify-self:center;width:min(440px,74vw);aspect-ratio:4/5;touch-action:pan-y}
+html.prop .fk_c{position:absolute;inset:0;border-radius:var(--rad);overflow:hidden;background:var(--v-l);box-shadow:0 30px 60px -30px rgb(12 21 16/.55);cursor:grab;user-select:none;-webkit-user-select:none}
+html.prop .fk_c:active{cursor:grabbing}
+html.prop .fk_c img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;pointer-events:none}
+@media (max-width:991px){html.prop .fk{grid-template-columns:1fr}html.prop .fk_stack{order:-1}html.prop .fk_count{font-size:64px}}
