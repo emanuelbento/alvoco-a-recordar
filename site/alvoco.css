@@ -1299,3 +1299,5 @@ html.prop .cd_n div{display:grid;gap:4px}
 html.prop .cd_n b{font:800 clamp(3rem,7vw,8.5rem)/.9 var(--exo);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 html.prop .cd_n small{font-size:15px;opacity:.7}
 @media (min-width:992px){html.prop .section_walk-intro{position:relative}html.prop .cd{position:absolute;right:var(--gx);top:calc(var(--nav) + var(--s6));margin:0;text-align:right}html.prop .cd_n{justify-content:flex-end;gap:clamp(16px,2vw,36px)}html.prop .cd_n b{font-size:clamp(2.6rem,4.6vw,5.6rem)}}
+html.prop .cd,html.prop .cd_n b{color:var(--w)}
+@media (min-width:992px){html.prop .cd_n div{justify-items:end}html.prop .cd_l{max-width:none}}
