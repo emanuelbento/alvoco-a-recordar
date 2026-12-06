@@ -1680,7 +1680,7 @@ html.prop .walk-scene_km small{margin-top:4px}
 /* enquanto o círculo está visível, ele é o cursor: a seta do sistema saía por cima do "Ver rosto" */
 html.is-cursor,html.is-cursor *{cursor:none!important}
 /* Em memória em telemóvel: as frases que vão aparecendo contam a partir do fundo visível (acima da barra do Safari), não do fundo do ecrã grande */
-@media (max-width:767px){html.prop .memory-sky_beat{bottom:calc(100lvh - 100svh + 12svh)}}
+@media (max-width:767px){html.prop .memory-sky_beat{bottom:calc(100lvh - 100svh + 17svh)}}
 /* Vídeo sem consentimento: o pedido aparece no lugar do botão, dentro da capa */
 .video_consent{position:absolute;left:var(--s3);bottom:var(--s3);z-index:2;max-width:min(440px,calc(100% - 2 * var(--s3)));padding:var(--s3);border-radius:16px;background:rgb(12 21 16 / .72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--w)}
 .video_consent p{margin:0 0 var(--s2);font:400 15px/1.45 var(--sans)}
