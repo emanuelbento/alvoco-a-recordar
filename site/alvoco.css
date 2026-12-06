@@ -1663,3 +1663,12 @@ html.prop .dh.is-in>:last-child{translate:calc(var(--s3) * -1) 0}
 .footer_component .footer_cookie-button::after{content:"";position:absolute;inset:-12px -6px}
 /* Caminhada: as caixas da cena (texto em cima, contador em baixo) com as mesmas margens que o resto da página; em telemóvel ocupam a largura toda entre margens */
 @media (max-width:767px){html.prop .walk-scene_captions{left:var(--gx);right:var(--gx);width:auto}}
+/* Caminhada em telemóvel: contador compacto, numa faixa baixa, para a aldeia e o início do caminho ficarem à vista */
+@media (max-width:767px){
+html.prop .walk-scene_hud{padding:var(--s2);row-gap:12px;column-gap:var(--s2);bottom:calc(var(--s2) + var(--vb,0px))}
+html.prop .walk-scene_progress .text-style-label{display:none}
+html.prop .walk-scene_progress{padding-bottom:0}
+html.prop .walk-scene_clock{font-size:44px;line-height:.82}
+html.prop .walk-scene_km{font-size:24px;padding-bottom:2px}
+html.prop .walk-scene_km small{margin-top:4px}
+}
