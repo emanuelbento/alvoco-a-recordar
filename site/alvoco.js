@@ -579,8 +579,8 @@ function propMenu(){
     c.globalCompositeOperation = 'destination-in'; c.fillStyle = vg; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
     return true;
   }
-  function draw(now){
-    const c = cv.getContext('2d'), tgt = act < 0 ? 0 : spots[act];
+  function draw(){
+    const now = performance.now(), c = cv.getContext('2d'), tgt = act < 0 ? 0 : spots[act];
     lit += (tgt - lit) * (RM ? 1 : .09); rev = RM ? 1 : Math.max(0, Math.min(1, (now - t0) / 1500));
     c.clearRect(0, 0, W, H);
     const o = xy(trk[0][0], trk[0][1]), R = Math.hypot(W, H) * (1 - Math.pow(1 - rev, 3));
