@@ -572,14 +572,20 @@ function propMenu(){
         for (let q = 0; q < seg.length; q += 2) { const p1 = xy(e[seg[q]][0] * s, e[seg[q]][1] * s), p2 = xy(e[seg[q + 1]][0] * s, e[seg[q + 1]][1] * s); P.moveTo(p1[0], p1[1]); P.lineTo(p2[0], p2[1]); } } }
     c.lineCap = 'round'; c.strokeStyle = 'rgba(207,217,203,.16)'; c.lineWidth = dpr * .8; c.stroke(minor);
     c.strokeStyle = 'rgba(207,217,203,.34)'; c.lineWidth = dpr * 1.2; c.stroke(major);
+    /* a luz não chega às margens: o mapa apaga-se para fora do caminho */
+    let bx = 1, by = 1, ex = 0, ey = 0; trk.forEach(p => { bx = Math.min(bx, p[0]); by = Math.min(by, p[1]); ex = Math.max(ex, p[0]); ey = Math.max(ey, p[1]); });
+    const cx = xy((bx + ex) / 2, (by + ey) / 2), rad = Math.max((ex - bx) * fit.w, (ey - by) * fit.h) * .62 + 60 * dpr;
+    const vg = c.createRadialGradient(cx[0], cx[1], rad * .35, cx[0], cx[1], rad * 1.25); vg.addColorStop(0, '#000'); vg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = vg; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
     return true;
   }
   function draw(now){
     const c = cv.getContext('2d'), tgt = act < 0 ? 0 : spots[act];
-    lit += (tgt - lit) * (RM ? 1 : .09); rev = RM ? 1 : Math.min(1, (now - t0) / 1500);
+    lit += (tgt - lit) * (RM ? 1 : .09); rev = RM ? 1 : Math.max(0, Math.min(1, (now - t0) / 1500));
     c.clearRect(0, 0, W, H);
     const o = xy(trk[0][0], trk[0][1]), R = Math.hypot(W, H) * (1 - Math.pow(1 - rev, 3));
     c.save(); c.drawImage(cont, 0, 0); c.globalCompositeOperation = 'destination-in';
+    if (R < 2) { raf = open ? requestAnimationFrame(draw) : 0; return; }
     const g = c.createRadialGradient(o[0], o[1], 0, o[0], o[1], R + 1); g.addColorStop(0, '#000'); g.addColorStop(Math.max(0, 1 - 160 * dpr / (R + 1)), '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
     /* o caminho: apagado, e aceso até à lanterna escolhida */
