@@ -218,17 +218,17 @@ function follower(list, active = () => true){
   const xT = gsap.quickTo(fol, 'x', { duration: .6, ease: 'power3' }), yT = gsap.quickTo(fol, 'y', { duration: .6, ease: 'power3' });
   const dX = gsap.quickTo(dot, 'x', { duration: .3, ease: 'power3' }), dY = gsap.quickTo(dot, 'y', { duration: .3, ease: 'power3' });
   let cur = null, shown = false;
-  const hide = () => { if (!shown) return; shown = false; cur = null; gsap.to(fol, { scale: 0, autoAlpha: 0, duration: .4, overwrite: true }); gsap.to(dot, { scale: 0, autoAlpha: 0, duration: .3, overwrite: true }); };
+  const hide = () => { if (!shown) return; shown = false; cur = null; document.documentElement.classList.remove('is-cursor'); gsap.to(fol, { scale: 0, autoAlpha: 0, duration: .4, overwrite: true }); gsap.to(dot, { scale: 0, autoAlpha: 0, duration: .3, overwrite: true }); };
   const show = (e, it) => { if (!active()) return hide(); const src = it.dataset.img;
     let im = [...fol.children].find(i => i.dataset.src === src); if (!im) { im = new Image(); im.src = src; im.alt = ''; im.dataset.src = src; }
     if (!shown) { shown = true; gsap.set(fol, { x: e.clientX + 32, y: e.clientY - fol.offsetHeight / 2 }); gsap.to(fol, { scale: 1, autoAlpha: 1, duration: .5, ease: 'out', overwrite: true });
-      gsap.set(dot, { x: e.clientX, y: e.clientY }); gsap.to(dot, { scale: 1, autoAlpha: 1, duration: .45, ease: 'out', overwrite: true }); }
+      document.documentElement.classList.add('is-cursor'); gsap.set(dot, { x: e.clientX, y: e.clientY }); gsap.to(dot, { scale: 1, autoAlpha: 1, duration: .45, ease: 'out', overwrite: true }); }
     if (cur === im) return; cur = im; fol.appendChild(im); gsap.fromTo(im, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'out' }); };
   on(list, 'pointermove', e => { if (!shown) return; dX(e.clientX); dY(e.clientY); xT(Math.min(e.clientX + 32, innerWidth - fol.offsetWidth - 16)); yT(e.clientY - fol.offsetHeight / 2); });
   on(list, 'pointerleave', hide);
   on(window, 'scroll', () => { if (shown && !list.matches(':hover')) hide(); }, { passive: true });
   $$('[data-img]', list).forEach(it => on(it, 'pointerenter', e => show(e, it)));
-  cleanups.push(() => { gsap.killTweensOf([fol, dot]); gsap.set([fol, dot], { scale: 0, autoAlpha: 0 }); });
+  cleanups.push(() => { document.documentElement.classList.remove('is-cursor'); gsap.killTweensOf([fol, dot]); gsap.set([fol, dot], { scale: 0, autoAlpha: 0 }); });
 }
 function stars(cv, count, full){
   if (!cv) return;
