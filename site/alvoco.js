@@ -407,11 +407,23 @@ function ruler(evs, compact){
     + '<div class="yr_needle"></div></div></div>';
   const pins = $$('.yr_pin', w), nd = $('.yr_needle', w), ru = $('.yr_ruler', w), sc = $('.yr_scroll', w);
   const r = { el: w, pins, ru, sc, cur: -1, tx,
-    layout(){ if (compact) return; pins.forEach(p => p.style.setProperty('--lane', 0)); const occ = [];
-      pins.forEach(p => { const b = $('b', p).getBoundingClientRect(), a = b.left - 12, z = b.right + 12; let l = 0; while (occ.some(o => o.l === l && a < o.z && z > o.a)) l++; occ.push({ l, a, z }); p.style.setProperty('--lane', l); }); },
+    layout(){ if (compact) return; const W = ru.offsetWidth, P = pins.map((p, i) => ({ x: evs[i].x / 100 * W, w: $('b', p).offsetWidth })), res = [];
+      const span = (q, o) => o.r ? [q.x + 8, q.x + 8 + q.w] : [q.x - 8 - q.w, q.x - 8];
+      /* no label may overlap another, and no stem may cross a label below it */
+      const ok = (i, o) => { const [a, z] = span(P[i], o); if (a < -2 || z > W + 2) return false;
+        for (let j = 0; j < i; j++) { const oj = res[j], [aj, zj] = span(P[j], oj);
+          if (oj.l === o.l && a < zj + 12 && z > aj - 12) return false;
+          if (oj.l < o.l && P[i].x > aj - 6 && P[i].x < zj + 6) return false;
+          if (oj.l > o.l && P[j].x > a - 6 && P[j].x < z + 6) return false; } return true; };
+      const opts = []; for (let l = 0; l < 4; l++) opts.push({ l, r: true }, { l, r: false });
+      const dfs = i => { if (i === P.length) return true; for (const o of opts) if (ok(i, o)) { res[i] = o; if (dfs(i + 1)) return true; } return false; };
+      if (!dfs(0)) P.forEach((_, i) => { res[i] = res[i] || { l: i % 3, r: true }; });
+      pins.forEach((p, i) => { p.style.setProperty('--lane', res[i].l); p.classList.toggle('is-r', !res[i].r); });
+      if (r.cur > -1) nd.style.top = (ru.offsetHeight - pins[r.cur].offsetHeight) + 'px'; },
     set(k, o = {}){ if (k === r.cur) return; r.cur = k; const e = evs[k];
       pins.forEach((p, i) => { p.classList.toggle('is-on', i === k); p.setAttribute('aria-selected', i === k); });
-      if (o.instant || RM) nd.style.left = e.x + '%'; else gsap.to(nd, { left: e.x + '%', duration: .9, ease: 'expo.out', overwrite: 'auto' });
+      const top = compact ? 0 : ru.offsetHeight - pins[k].offsetHeight;
+      if (o.instant || RM) { nd.style.left = e.x + '%'; nd.style.top = top + 'px'; } else gsap.to(nd, { left: e.x + '%', top, duration: .9, ease: 'expo.out', overwrite: 'auto' });
       if (!o.noScroll && sc.scrollWidth > sc.clientWidth + 2) sc.scrollTo({ left: ru.offsetWidth * e.x / 100 - sc.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
       r.onSet && r.onSet(k, o); },
     intro(to){ if (RM) return; const wk = $('.yr_weeks', w), ms = $$('.yr_month', w);

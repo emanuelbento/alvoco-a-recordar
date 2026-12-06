@@ -885,8 +885,8 @@ html.prop .home-year_list{display:none}
 .yr_pin{all:unset;position:absolute;bottom:0;width:0;cursor:pointer;height:calc(48px + var(--lane,0)*46px)}
 .yr_pin::before{content:"";position:absolute;left:-.75px;bottom:0;top:0;width:1.5px;background:currentColor;opacity:.4;transition:opacity .3s,background-color .3s}
 .yr_pin::after{content:"";position:absolute;left:-12px;right:-12px;top:-30px;bottom:0;width:24px}
-.yr_pin b{position:absolute;bottom:calc(100% + 8px);left:-1px;font:800 clamp(12px,.9vw,15px)/1 var(--exo);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;opacity:.5;transition:opacity .3s,color .3s}
-.yr_pin.is-r b{left:auto;right:-1px}
+.yr_pin b{position:absolute;bottom:calc(100% - 13px);left:8px;font:800 clamp(12px,.9vw,15px)/1 var(--exo);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;opacity:.5;transition:opacity .3s,color .3s}
+.yr_pin.is-r b{left:auto;right:8px}
 .yr_pin:hover b{opacity:.85}
 .yr_pin.is-on::before{opacity:1;background:var(--yr-c,var(--v))}
 .yr_pin.is-on b{opacity:1;color:var(--yr-c,var(--v))}
