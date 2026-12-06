@@ -1679,3 +1679,7 @@ html.prop .walk-scene_km small{margin-top:4px}
 .rostos-cursor span{font:600 15px/1.1 var(--sans);letter-spacing:-.005em;text-align:center;white-space:nowrap}
 /* enquanto o círculo está visível, ele é o cursor: a seta do sistema saía por cima do "Ver rosto" */
 html.is-cursor,html.is-cursor *{cursor:none!important}
+/* Menu fora do topo: o logótipo entra numa cápsula escura igual à dos links, para nunca se misturar com títulos e fotografias */
+html.prop .nav_component .site-logo{border-radius:999px;transition:color .5s,background-color .45s var(--ease),padding .45s var(--ease),box-shadow .45s var(--ease)}
+html.prop .nav_component.is-away .site-logo{width:auto;padding:9px 18px;background:rgb(27 42 31 / .9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--w);box-shadow:0 10px 30px -12px rgb(12 21 16 / .5)}
+html.prop .nav_component.is-away .site-logo svg{width:64px;display:block}
