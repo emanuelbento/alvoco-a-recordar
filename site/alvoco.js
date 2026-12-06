@@ -411,7 +411,7 @@ function ruler(evs, compact){
       pins.forEach(p => { const b = $('b', p).getBoundingClientRect(), a = b.left - 12, z = b.right + 12; let l = 0; while (occ.some(o => o.l === l && a < o.z && z > o.a)) l++; occ.push({ l, a, z }); p.style.setProperty('--lane', l); }); },
     set(k, o = {}){ if (k === r.cur) return; r.cur = k; const e = evs[k];
       pins.forEach((p, i) => { p.classList.toggle('is-on', i === k); p.setAttribute('aria-selected', i === k); });
-      if (o.instant || RM) nd.style.left = e.x + '%'; else gsap.to(nd, { left: e.x + '%', duration: .9, ease: 'expo.out', overwrite: true });
+      if (o.instant || RM) nd.style.left = e.x + '%'; else gsap.to(nd, { left: e.x + '%', duration: .9, ease: 'expo.out', overwrite: 'auto' });
       if (!o.noScroll && sc.scrollWidth > sc.clientWidth + 2) sc.scrollTo({ left: ru.offsetWidth * e.x / 100 - sc.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' });
       r.onSet && r.onSet(k, o); },
     intro(to){ if (RM) return; const wk = $('.yr_weeks', w), ms = $$('.yr_month', w);
