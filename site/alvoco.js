@@ -266,7 +266,7 @@ const RULES = {
     if (ind === '+351') return d.length !== 9 ? 'Em Portugal o número tem 9 algarismos.' : /^[29]/.test(d) ? '' : 'Confirma o número: em Portugal começa por 9 ou por 2.';
     return d.length < 6 || d.length > 15 ? 'Confirma o número, sem o indicativo do país.' : ''; },
   cp: (v, f) => { if (!v.trim()) return 'Falta o código postal.'; const c = CPF[(f.querySelector('[name=pais]') || {}).value || 'Portugal']; if (!c) return '';
-    return c.re.test(v.trim()) ? '' : 'Confirma o código postal. ' + c.em + ' escreve-se assim: ' + c.ex + '.'; },
+    return c.re.test(v.trim()) ? '' : c.em + ' o código postal é assim: ' + c.ex + '.'; },
   nif: v => !v.trim() || /^\d{9}$/.test(v.replace(/\s/g, '')) ? '' : 'O NIF tem 9 dígitos.'
 };
 function dobCheck(fs){
@@ -324,11 +324,11 @@ function suggest(i, only){
   const mark = k => { at = k; [...ul.children].forEach((li, n) => li.setAttribute('aria-selected', n === k)); if (k > -1) i.setAttribute('aria-activedescendant', id + '-' + k); };
   const pick = k => { i.value = list[k]; close(); i.dispatchEvent(new Event('input', { bubbles: true })); validate(fl, i.form); };
   const run = () => { if (only && !only()) return close(); const q = fold(i.value.trim()); if (q.length < 2 || !LOCS) return close();
-    const a = [], b = []; for (const n of LOCS) { const f = fold(n); if (f.startsWith(q)) a.push(n); else if (f.includes(' ' + q)) b.push(n); if (a.length >= 6) break; }
-    list = a.concat(b).slice(0, 6); if (!list.length || (list.length === 1 && fold(list[0]) === q)) return close();
+    const a = [], b = []; for (const n of LOCS) { const f = fold(n); if (f.startsWith(q)) a.push(n); else if (f.includes(' ' + q)) b.push(n); }
+    list = a.concat(b); const k0 = list.indexOf('Alvoco das Várzeas'); if (k0 > 0) list.unshift(list.splice(k0, 1)[0]); list = list.slice(0, 6); if (!list.length || (list.length === 1 && fold(list[0]) === q)) return close();
     ul.innerHTML = list.map((n, k) => { const f = fold(n), s = f.startsWith(q) ? 0 : f.indexOf(' ' + q) + 1; return '<li role="option" id="' + id + '-' + k + '" aria-selected="false">' + esc_(n.slice(0, s)) + '<b>' + esc_(n.slice(s, s + q.length)) + '</b>' + esc_(n.slice(s + q.length)) + '</li>'; }).join('');
     ul.hidden = false; i.setAttribute('aria-expanded', 'true'); mark(-1); };
-  i.addEventListener('focus', () => cpLoad().then(() => { if (CP && !LOCS) LOCS = [...new Set(CP.n)].sort((x, y) => x.localeCompare(y, 'pt')); }), { once: true });
+  i.addEventListener('focus', () => cpLoad().then(() => { if (CP && !LOCS) LOCS = [...new Set(CP.n)].sort((x, y) => x.localeCompare(y, 'pt')); if (document.activeElement === i) run(); }), { once: true });
   i.addEventListener('input', e => { if (e.isTrusted !== false) run(); });
   i.addEventListener('keydown', e => { if (ul.hidden) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); mark((at + 1) % list.length); }
