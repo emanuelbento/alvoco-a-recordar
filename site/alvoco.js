@@ -740,14 +740,15 @@ function rostoProp(m){
 /* ---------- proposta: retrato e legenda, como na parede de um museu ---------- */
 const MEMORIA = ['jose-lobo']; /* protótipo: no Webflow passa a ler o campo em-memoria */
 function rostoFrame(m, slug, n, idade, credit, ld){
-  const top = $('.rosto-hero_component', m), h = $('.rosto_header', m), al = $('.rosto_header-alias', m), body = $('.rosto_body', m); if (!top || !h) return;
+  const top = $('.rosto-hero_component', m), h = $('.rosto_header', m), body = $('.rosto_body', m); if (!top || !h) return;
   top.classList.add('is-frame'); if (body) body.classList.add('is-read');
-  const alcunha = (al && al.textContent.split(',')[0].trim()) || '', foto = credit.replace(/^Fotografia de\s+/i, '');
-  const rows = [[ 'Idade', idade ? idade + ', à data do registo' : '' ], [ 'Conhecido por', alcunha ], [ 'Fotografia', foto ]].filter(r => r[1]);
+  /* a série é do Emanuel Bento e isso já se diz no fim da página: só se nomeia quem fotografou quando é outra pessoa */
+  const foto = /Emanuel Bento/i.test(credit) ? '' : credit.replace(/^Fotografia de\s+/i, '');
+  const rows = [[ 'Idade', idade ? idade + ', à data do registo' : '' ], [ 'Fotografia', foto ]].filter(r => r[1]);
   const side = document.createElement('div'); side.className = 'rosto_aside';
   side.innerHTML = (MEMORIA.includes(slug) ? '<p class="rosto_memory"><span class="rosto_memory-dot" aria-hidden="true"></span>Em memória</p>' : '') +
     '<dl class="rosto_facts">' + rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
-  if (al) al.remove(); h.append(side);
+  h.append(side);
   /* o texto de abertura lê-se calmo: entra inteiro, sem palavra a palavra */
   if (ld) ld.dataset.r = 'fade';
   const im = $('.rosto_image-wrap img', top);
@@ -1035,10 +1036,10 @@ function night(m){
 }
 function strip(m){
   const row = $('.home-rostos_row', m); if (!row) return;
-  $$('.home-rostos_card', row).forEach(c => { const ne = $('.home-rostos_name', c), re = $('.home-rostos_role', c), n = ne.textContent.trim(), a = re.textContent.trim(), age = c.dataset.idade;
+  $$('.home-rostos_card', row).forEach(c => { const ne = $('.home-rostos_name', c), re = $('.home-rostos_role', c), n = ne.textContent.trim(), age = c.dataset.idade;
     c.dataset.pt = first(n); if (c.dataset.slug) c.setAttribute('href', '/rosto/' + c.dataset.slug); c.draggable = false; const im = $('img', c); if (im) im.draggable = false;
     re.classList.remove('w-dyn-bind-empty');
-    re.textContent = a ? a + (age ? ', ' + age : '') : age || 'Alvoco das Várzeas'; });
+    re.textContent = age || 'Alvoco das Várzeas'; });
   if (!$('.home-rostos_card', row)) return;
   let down = false, sx = 0, sl = 0, moved = 0, vx = 0, lx = 0, lt = 0;
   on(row, 'pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; down = true; sx = lx = e.clientX; sl = row.scrollLeft; moved = 0; vx = 0; lt = performance.now(); gsap.killTweensOf(row); });
@@ -1083,10 +1084,10 @@ function sobre(m){
 }
 function rostos(m){
   const sh = $('.rostos-library_shelf', m), recs = $$('.rostos-library_card', sh);
-  recs.forEach(c => { const ne = $('.rostos-library_name', c), ae = $('.rostos-library_alias', c), n = ne.textContent.trim(), a = ae.textContent.trim(), age = c.dataset.idade, im = $('img', c);
+  recs.forEach(c => { const ne = $('.rostos-library_name', c), ae = $('.rostos-library_alias', c), n = ne.textContent.trim(), age = c.dataset.idade, im = $('img', c);
     c.dataset.pt = first(n); if (c.dataset.slug) c.setAttribute('href', '/rosto/' + c.dataset.slug);
     if (im) { c.dataset.img = im.currentSrc || im.src; if (!im.alt) im.alt = 'Retrato de ' + n; }
-    ae.classList.remove('w-dyn-bind-empty'); ae.textContent = a ? a + (age ? ', ' + age : '') : c.dataset.escrito ? 'Alvoco das Várzeas' : 'Registo por escrever'; });
+    ae.classList.remove('w-dyn-bind-empty'); ae.textContent = age || (c.dataset.escrito ? 'Alvoco das Várzeas' : 'Registo por escrever'); });
   $('.rostos-library_count', m).textContent = recs.length + ' rostos';
   const btns = $$('.rostos-library_toggle button', m), mark = v => btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   const set = (v, anim) => { mark(v); const list = v === 'list'; ls.set('alv-vista', v);
@@ -1103,8 +1104,6 @@ function rosto(m){
   const slug = decodeURIComponent(location.pathname.replace(/\/+$/, '').split('/').pop());
   const n = $('.rosto_title', m).textContent.trim(), f = first(n); document.title = n + ', Rostos Alvocenses';
   const fill = (e, t) => { e.classList.remove('w-dyn-bind-empty'); e.textContent = t; };
-  const al = $('.rosto_header-alias', m), alias = [al.textContent.trim(), al.dataset.idade ? al.dataset.idade + ' à data do registo' : ''].filter(Boolean).join(', ');
-  if (alias) fill(al, alias); else al.remove();
   fill($('.rosto_caption-name', m), n + ', Alvoco das Várzeas');
   const cr = $('.rosto_caption-credit', m); if (!cr.textContent.trim()) fill(cr, 'Fotografia de Emanuel Bento');
   const im = $('.rosto_image-wrap img', m); if (im && !im.alt) im.alt = 'Retrato de ' + n;
@@ -1112,13 +1111,34 @@ function rosto(m){
   if (!ld.textContent.trim()) { fill(ld, 'O registo de ' + f + ' ainda está por escrever.'); col.classList.remove('w-dyn-bind-empty');
     col.innerHTML = '<p>Conheces a história de ' + f + '? Uma alcunha, um ofício, uma casa, uma tarde que ficou. Conta-nos e ajudas a completar este registo.</p><p><a class="button is-outline" href="/contactos#memoria">Contar uma memória</a></p>'; }
   if (!q.textContent.trim()) q.remove();
-  rostoFrame(m, slug, n, al.dataset.idade, cr.textContent.trim(), ld);
+  rostoFrame(m, slug, n, $('.rosto_header', m).dataset.idade, cr.textContent.trim(), ld);
   /* the collection list holds every face: only the one after this page stays */
   const its = $$('.rosto-next_item', m), at = its.findIndex(x => $('.rosto-next_component', x).dataset.slug === slug), nx = its[(at + 1) % its.length];
   its.forEach(x => { if (x !== nx) x.remove(); });
   if (nx) { const a = $('.rosto-next_component', nx); a.setAttribute('href', '/rosto/' + a.dataset.slug); a.dataset.pt = first($('.rosto-next_title', a).textContent.trim()); }
   dots(m);
   if (!RM && nx) gsap.fromTo($('.rosto-next_image img', nx), { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: nx, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+}
+/* ---------- vídeo: a fotografia fica como capa e o leitor da Bunny só carrega quando alguém carrega em "Ver o vídeo" ----------
+   No Webflow: na figura, atributo data-video="ID-DA-BIBLIOTECA/ID-DO-VIDEO" (Bunny Stream, separador Embed).
+   Opcionais: data-video-titulo (nome lido por leitores de ecrã) e data-video-duracao (ex. 3:12). Sem um ID válido, a figura fica só fotografia. */
+const VID = /^(\d+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+function filme(m){
+  $$('[data-video]', m).forEach(fig => {
+    const v = (fig.dataset.video || '').trim().match(VID); if (!v || fig._vid) return; fig._vid = 1;
+    const t = fig.dataset.videoTitulo || 'Vídeo da Caminhada Noturna', d = (fig.dataset.videoDuracao || '').trim();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'video_play'; b.setAttribute('aria-label', 'Ver o vídeo: ' + t + (d ? ', ' + d : ''));
+    b.innerHTML = '<span class="video_play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 6.5v11l9-5.5z"/></svg></span><span class="video_play-text" aria-hidden="true">Ver o vídeo' + (d ? '<span class="video_play-time">' + d + '</span>' : '') + '</span>';
+    fig.classList.add('is-video'); fig.append(b);
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = 'https://player.mediadelivery.net/embed/' + v[1] + '/' + v[2] + '?autoplay=true&preload=true&rememberSettings=false';
+      f.title = t; f.className = 'video_frame'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      const h0 = fig.offsetHeight; fig.classList.add('is-playing'); const h1 = fig.offsetHeight; b.remove(); fig.append(f); f.focus();
+      if (RM || Math.abs(h1 - h0) < 2) return ScrollTrigger.refresh();
+      gsap.fromTo(fig, { height: h0 }, { height: h1, duration: .9, ease: 'io', onComplete: () => { gsap.set(fig, { clearProps: 'height' }); ScrollTrigger.refresh(); } });
+    });
+  });
 }
 function caminhada(m){
   stars($('.walk-scene_stars', m), 320, true);
@@ -1203,7 +1223,7 @@ function mount(firstLoad){
   propPrep(m);
   const ready = ({ home, sobre, rostos, rosto, caminhada, agenda, contactos, graca })[page]?.(m, firstLoad);
   join(m);
-  propAfter(m); legalSpy(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
+  propAfter(m); legalSpy(m); filme(m); ({ sobre: sobreProp, agenda: agendaProp, caminhada: caminhadaProp })[page]?.(m);
   reveal(m);
   navInit(m.dataset.tema || '');
   footer();

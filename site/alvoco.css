@@ -508,7 +508,6 @@ html :where(.rostos-library_shelf){grid-template-columns:1fr}
 html :where(.rosto_header){padding-top:calc(var(--nav) + var(--s5))}
 html :where(.rosto_header-meta){display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2);font-size:14px;color:var(--t-2);padding-bottom:14px;border-bottom:1px solid var(--ln);margin-bottom:var(--s4)}
 html :where(.rosto_title){color:var(--v)}
-html :where(.rosto_header-alias){display:block;margin-top:var(--s3);font:500 clamp(18px,1.6vw,26px)/1.2 var(--sans);letter-spacing:-.01em;color:var(--t-2)}
 html :where(.rosto_portrait){margin-top:var(--s5)}
 html :where(.rosto_figure){margin:0}
 html :where(.rosto_image-wrap){aspect-ratio:3/2;max-height:92svh;margin-inline:auto;border-radius:4px}
@@ -1036,7 +1035,6 @@ html.prop .rl-anos small{font:500 16px/1.3 var(--sans);letter-spacing:0;color:va
 html.prop .rosto_header{background:var(--v);color:var(--p);padding-bottom:calc(var(--s6) + 18svh)}
 html.prop .rosto_title{color:var(--p);font-size:clamp(3.2rem,11vw,13rem);letter-spacing:-.06em}
 html.prop .rosto_header-meta{color:rgb(233 236 228 / .74);border-color:rgb(233 236 228 / .24);font-size:15px}
-html.prop .rosto_header-alias{color:rgb(233 236 228 / .82)}
 html.prop .rosto_portrait{margin-top:-18svh;position:relative;z-index:1}
 html.prop .rosto_image-wrap{border-radius:var(--rad)}
 html.prop .rosto_quote{letter-spacing:-.045em}
@@ -1407,7 +1405,6 @@ html.prop .rosto-hero_component .rosto_figure{height:auto;width:min(100%,calc((1
 html.prop .rosto-hero_component .rosto_image-wrap{flex:none;aspect-ratio:16/9;width:100%;height:auto}
 html.prop .rosto-hero_component .rosto_image-wrap img{object-position:50% 50%}
 html.prop .rosto-hero_component .rosto_header{min-height:0;justify-content:flex-start;padding-top:var(--s6);padding-bottom:var(--s6)}
-html.prop .rosto-hero_component .rosto_header-alias{margin-top:var(--s2)}
 @media (max-width:991px){html.prop .rosto-hero_component .rosto_portrait{padding:0 var(--gx)}
 html.prop .rosto-hero_component .rosto_image-wrap{aspect-ratio:16/9}
 html.prop .rosto-hero_component .rosto_figure{width:100%}
@@ -1418,7 +1415,6 @@ html.prop .rosto-hero_component>.rosto_header-meta{width:var(--rf);margin-inline
 html.prop .rosto-hero_component .rosto_portrait{padding:0}
 html.prop .rosto-hero_component .rosto_figure{width:var(--rf)}
 html.prop .rosto-hero_component .rosto_header{width:var(--rf);margin-inline:auto;padding-inline:0}
-html.prop .rosto-hero_component .rosto_header-alias{margin-top:var(--s3)}
 @media (max-width:991px){html.prop .rosto-hero_component{--rf:calc(100% - 2 * var(--gx))}html.prop .rosto-hero_component .rosto_figure{width:var(--rf)}}
 /* Sobre: a história como subida. Ano fixo à esquerda (5 colunas), capítulos à direita (7 colunas), fotografias inteiras */
 @media (min-width:992px){
@@ -1643,3 +1639,19 @@ html.prop .documents_list li,html.prop .documents_list li:first-child,html.prop 
 html.prop .dh.is-in>:first-child{translate:var(--s3) 0}
 html.prop .dh.is-in>:last-child{translate:calc(var(--s3) * -1) 0}
 @media (max-width:767px){html.prop .dh.is-in>:last-child{translate:var(--s3) 0}}
+
+/* Vídeo: a fotografia é a capa; o leitor só entra quando se carrega em "Ver o vídeo". Ao tocar, a moldura abre para 16:9 */
+.is-video{position:relative}
+.is-video.is-playing{aspect-ratio:16/9!important;background:var(--v-n)}
+.is-video.is-playing img{opacity:0;transition:opacity .4s var(--ease)}
+.video_frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.video_play{position:absolute;left:var(--s3);bottom:var(--s3);z-index:2;display:inline-flex;align-items:center;gap:12px;padding:8px 20px 8px 8px;border:0;border-radius:999px;background:rgb(12 21 16 / .42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:var(--w);font:500 16px/1 var(--sans);letter-spacing:-.005em;cursor:pointer;transition:background .4s var(--ease)}
+.video_play::after{content:"";position:absolute;inset:-100vmax;z-index:-1}
+.is-video{isolation:isolate}
+.video_play-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(246 248 243 / .14);transition:background .4s var(--ease),transform .5s var(--out)}
+.video_play-icon svg{width:18px;height:18px;fill:currentColor;transition:fill .4s var(--ease)}
+.video_play-time{margin-left:12px;color:rgb(246 248 243 / .7);font-variant-numeric:tabular-nums}
+.video_play:hover .video_play-icon,.video_play:focus-visible .video_play-icon{background:var(--lamp);transform:scale(1.06)}
+.video_play:hover .video_play-icon svg,.video_play:focus-visible .video_play-icon svg{fill:var(--v-n)}
+.video_play:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+@media (max-width:479px){.video_play{left:var(--s2);bottom:var(--s2);padding:6px 16px 6px 6px;font-size:15px}.video_play-icon{width:40px;height:40px}}
