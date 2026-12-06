@@ -2596,18 +2596,13 @@
     if (cal) calMark(cal);
   }
   function caminhadaProp(m) {
-    const it = $(".section_walk-intro", m);
-    if (!it) return;
-    const y = (it.textContent.match(/15 de agosto de (\d{4})/) || [])[1];
+    const it = $(".section_walk-intro", m),
+      box = it && $(".walk-timer_component", it);
+    if (!box) return;
+    /* a contagem e a nota vêm do Webflow: o ano lê-se da nota, aqui só correm os números */
+    const y = (box.textContent.match(/15 de agosto de (\d{4})/) || [])[1];
     if (!y) return;
-    const t = new Date(+y, 7, 15, 1, 30),
-      box = document.createElement("div");
-    box.className = "walk-timer_component";
-    box.innerHTML =
-      '<div class="walk-timer_list"><div><b></b><small>dias</small></div><div><b></b><small>horas</small></div><div><b></b><small>minutos</small></div><div><b></b><small>segundos</small></div></div><p class="walk-timer_note">Até 15 de agosto de ' +
-      y +
-      ", 01h30, na Ponte Medieval. É sempre nesta madrugada, salvo imprevisto.</p>";
-    it.appendChild(box);
+    const t = new Date(+y, 7, 15, 1, 30);
     const bs = $$("b", box),
       tick = () => {
         let s = Math.max(0, Math.floor((t - new Date()) / 1000));
