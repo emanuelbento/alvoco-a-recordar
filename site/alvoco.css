@@ -1503,7 +1503,7 @@ html.prop .home-ascent_beat{bottom:calc(var(--s5) + 120px + var(--vb,0px))}
 html.prop .home-ascent_skip{color:var(--lamp);font-weight:600}
 /* caminhada: texto e barra com fundo próprio, legíveis por cima da aldeia */
 html.prop .walk-scene_captions{top:calc(var(--nav) + var(--s2))}
-html.prop .walk-scene_captions>div{padding:var(--s3);margin-left:calc(var(--s3) * -1);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.prop .walk-scene_captions>div{padding:var(--s3);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html.prop .walk-scene_hud{left:var(--gx);right:var(--gx);padding:var(--s2) var(--s3);border-radius:16px;background:rgb(12 21 16 / .62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html.prop :is(.walk-scene_captions,.walk-scene_hud){color:var(--w)!important}
 /* homenagem: a caixa do nome usa a largura que precisa */
@@ -1661,3 +1661,5 @@ html.prop .dh.is-in>:last-child{translate:calc(var(--s3) * -1) 0}
 .footer_component .footer_cookie-button.w-button{display:inline-block;position:relative;padding:10px 0;border:0;border-radius:0;color:inherit;font:inherit;line-height:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 10px)/0 1px no-repeat;transition:background-size .6s var(--ease);cursor:pointer}
 .footer_component .footer_cookie-button.w-button:is(:hover,:focus-visible){background-size:100% 1px}
 .footer_component .footer_cookie-button::after{content:"";position:absolute;inset:-12px -6px}
+/* Caminhada: as caixas da cena (texto em cima, contador em baixo) com as mesmas margens que o resto da página; em telemóvel ocupam a largura toda entre margens */
+@media (max-width:767px){html.prop .walk-scene_captions{left:var(--gx);right:var(--gx);width:auto}}
