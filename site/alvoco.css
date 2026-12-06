@@ -1183,11 +1183,14 @@ html.prop .asc.is-rm .asc_st{position:relative}
 html.prop .asc.is-rm .asc_in,html.prop .asc.is-rm .asc_beat,html.prop .asc.is-rm .asc_hud{display:none}
 @media (max-width:767px){
 html.prop .asc_t{font-size:13.6vw}
-html.prop .asc_in,html.prop .asc_beat{bottom:auto;padding-bottom:calc(var(--s5) + 70px)}
-html.prop .asc_beat{bottom:calc(var(--s5) + 60px)}
+html.prop .asc_in{padding-bottom:calc(var(--s5) + 120px)}
+html.prop .asc_beat{padding-bottom:0;bottom:calc(var(--s5) + 120px);padding-right:var(--gx)}
+html.prop .asc_hud{bottom:64px}
+html.prop .asc_end .button.is-outline{background:rgb(246 248 243 / .88);border-color:transparent}
+html.prop .asc_hint{font-size:17px}
 html.prop .asc_beat h2{font-size:34px}
 html.prop .asc_beat p{font-size:17px}
 html.prop .asc_hud b{font-size:26px}
 html.prop .asc_hud small{font-size:13px}
-html.prop .asc_big{font-size:16vw}
+html.prop .asc_big{font-size:15vw;letter-spacing:-.05em;word-spacing:.1em}
 }
