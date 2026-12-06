@@ -1271,14 +1271,13 @@
         ),
       ),
     );
-    bar.hidden = true;
     const show = () => {
-      bar.hidden = false;
+      gsap.set(bar, { display: "block" });
       if (!RM) gsap.fromTo(bar, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "out" });
     };
     const hide = () => {
       if (RM) {
-        bar.hidden = true;
+        gsap.set(bar, { display: "none" });
         return;
       }
       gsap.to(bar, {
@@ -1287,7 +1286,7 @@
         duration: 0.4,
         ease: "power2.in",
         onComplete: () => {
-          bar.hidden = true;
+          gsap.set(bar, { display: "none" });
         },
       });
     };
@@ -3293,12 +3292,6 @@
     );
   }
   function propPrep(m) {
-    $$(".section_page-header, .rosto_header, .section_legal-header", m).forEach((s) => {
-      s.dataset.tema = "claro";
-    });
-    $$(".section_home-hero", m).forEach((s) => {
-      s.dataset.tema = "";
-    });
     $$(".picture_figure[data-r]", m).forEach((f) => f.removeAttribute("data-r"));
     nav.classList.remove("is-hidden");
   }

@@ -312,12 +312,34 @@ html.js:not(.app) [data-r] {
     color: var(--w);
   }
 }
-.nav_component[data-tema="claro"] .nav_bar {
+.nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
+  .nav_bar {
   color: var(--w);
   background: rgb(12 21 16 / 0.4);
   box-shadow: inset 0 -1px 0 rgb(246 248 243 / 0.12);
 }
-.nav_component[data-tema="claro"] .site-logo {
+.nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
+  .site-logo {
   color: var(--w);
 }
 .site-logo svg {
@@ -335,7 +357,10 @@ html.js:not(.app) [data-r] {
   transform: scaleX(0);
   transform-origin: right;
 }
-.nav_link[aria-current="page"]::after {
+.nav_link:is(
+    [aria-current="page"],
+    :where(html.wf-design-mode .w--current)
+  )::after {
   transform: scaleX(1);
   transform-origin: left;
 }
@@ -345,14 +370,36 @@ html.js:not(.app) [data-r] {
     transform-origin: left;
   }
 }
-.nav_component[data-tema="claro"] .button {
+.nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
+  .button {
   background: var(--w);
   color: var(--v-dd);
 }
 .nav_component .button {
   transition-duration: 0.22s;
 }
-.nav_component[data-tema="claro"] .nav_burger {
+.nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
+  .nav_burger {
   background: rgb(246 248 243 / 0.16);
 }
 .nav_burger-line:first-child {
@@ -1874,27 +1921,6 @@ html:not(.js) .home-trail_text {
   opacity: 1;
   transform: none;
 }
-html:not(.js) .page-wrapper:has(.main-wrapper[data-tema="claro"]) .nav_bar {
-  color: var(--w);
-  background: rgb(12 21 16 / 0.4);
-  box-shadow: inset 0 -1px 0 rgb(246 248 243 / 0.12);
-}
-html:not(.js)
-  .page-wrapper:has(.main-wrapper[data-tema="claro"])
-  .nav_component
-  .site-logo {
-  color: var(--w);
-}
-html:not(.js)
-  .page-wrapper:has(.main-wrapper[data-tema="claro"])
-  .nav_component
-  .button {
-  background: var(--w);
-  color: var(--v-dd);
-}
-html:not(.js) .page-wrapper:has(.main-wrapper[data-tema="claro"]) .nav_burger {
-  background: rgb(246 248 243 / 0.16);
-}
 html.wf-design-mode .wf-empty[class*="_"],
 html.wf-design-mode :is(i, b, s, span, em, button, canvas).wf-empty {
   padding-right: 0;
@@ -2130,19 +2156,32 @@ html:is(.prop, .wf-design-mode) .button.is-outline::before {
 html:is(.prop, .wf-design-mode) .nav_component.is-hidden .nav_bar {
   transform: translateY(-120%);
 }
-html:is(.prop, .wf-design-mode) .nav_component[data-tema="claro"] .nav_links {
+html:is(.prop, .wf-design-mode)
+  .nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
+  .nav_links {
   background: rgb(233 236 228 / 0.14);
   box-shadow: inset 0 0 0 1px rgb(246 248 243 / 0.14);
 }
 html:is(.prop, .wf-design-mode) .nav_link::after {
   display: none;
 }
-html:is(.prop, .wf-design-mode) .nav_link[aria-current="page"] {
+html:is(.prop, .wf-design-mode)
+  .nav_link:is([aria-current="page"], :where(html.wf-design-mode .w--current)) {
   color: var(--v-dd);
 }
 html:is(.prop, .wf-design-mode)
   .nav_links.is-hover
-  .nav_link[aria-current="page"] {
+  .nav_link:is([aria-current="page"], :where(html.wf-design-mode .w--current)) {
   color: var(--p);
 }
 html:is(.prop, .wf-design-mode) .nav_links.is-hover .nav_link.is-hover {
@@ -4162,17 +4201,41 @@ html:is(.prop, .wf-design-mode) .background-color-green .button.is-light:hover {
   color: var(--v-dd);
 }
 html:is(.prop, .wf-design-mode)
-  .nav_component[data-tema="claro"]
+  .nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
   .button::before {
   background: var(--v-l);
 }
 html:is(.prop, .wf-design-mode)
-  .nav_component[data-tema="claro"]
+  .nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
   .button:hover {
   background: var(--w);
   color: var(--v-dd);
 }
-html:is(.prop, .wf-design-mode) .nav_link[aria-current="page"]::before {
+html:is(.prop, .wf-design-mode)
+  .nav_link:is(
+    [aria-current="page"],
+    :where(html.wf-design-mode .w--current)
+  )::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -4183,7 +4246,11 @@ html:is(.prop, .wf-design-mode) .nav_link[aria-current="page"]::before {
   border-radius: 50%;
   background: currentColor;
 }
-html:is(.prop, .wf-design-mode) .menu_link[aria-current="page"] {
+html:is(.prop, .wf-design-mode)
+  .menu_link:is(
+    [aria-current="page"],
+    :where(html.wf-design-mode .w--current)
+  ) {
   color: var(--lamp);
 }
 html:is(.prop, .wf-design-mode) :is(.text-style-link, main .link-underline) {
@@ -4752,7 +4819,19 @@ html:is(.prop, .wf-design-mode) .rosto_facts {
 html:is(.prop, .wf-design-mode) .rosto_facts > div {
   display: contents;
 }
-html:is(.prop, .wf-design-mode) .nav_component[data-tema="claro"] .nav_links {
+html:is(.prop, .wf-design-mode)
+  .nav_component:is(
+    [data-tema="claro"],
+    :where(
+      html:not(.js)
+        .page-wrapper:is(
+          :has(.main-wrapper > :first-child[data-tema="claro"]),
+          :has(.main-wrapper[data-tema="claro"] > :first-child:not([data-tema]))
+        )
+        .nav_component
+    )
+  )
+  .nav_links {
   background: rgb(12 21 16 / 0.42);
   box-shadow: inset 0 0 0 1px rgb(246 248 243 / 0.12);
 }
@@ -5073,4 +5152,18 @@ html:is(.prop, .wf-design-mode) .walk-timer_list b {
 .home-hero_hint-dot,
 .home-memory_star-dot {
   animation: flk 3.4s ease-in-out infinite;
+}
+
+/* Designer only: the pill is placed by the script, so the current link carries it */
+html.wf-design-mode .nav_pill {
+  display: none;
+}
+html.wf-design-mode .nav_link.w--current {
+  background: var(--p);
+  border-radius: 999px;
+}
+/* split lines: a flex column stops the masks' negative margins from collapsing, so splitting never changes the height */
+html :where([data-r="lines"]:has(> .sl-mask)) {
+  display: flex;
+  flex-direction: column;
 }
