@@ -668,8 +668,8 @@ function profileHead(m){
     const ele = Math.round(pt(at * L)), lamp = $('.page-profile_lamp', box), cap = $('.page-profile_caption', box);
     cap.textContent = ele + ' m, ao km ' + (at * L / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' da Caminhada';
     const place = () => { const r = box.getBoundingClientRect(), x = at * r.width, yy = y(ele) / H * r.height;
-      lamp.style.transform = 'translate(' + x + 'px,' + yy + 'px)'; cap.style.transform = 'translate(' + Math.min(x + 18, r.width - cap.offsetWidth - 8) + 'px,' + (yy - 34) + 'px)'; };
-    place(); on(window, 'resize', place);
+      lamp.style.transform = 'translate(' + x + 'px,' + yy + 'px)'; const cw = cap.offsetWidth, gx = Math.max(20, Math.min(56, innerWidth * .034)), cx = x + 18 + cw > r.width - gx ? x - 18 - cw : x + 18; cap.style.transform = 'translate(' + Math.max(gx, cx) + 'px,' + (yy - 34) + 'px)'; };
+    place(); on(window, 'resize', place); if (document.fonts) document.fonts.ready.then(place);
     if (RM) { box.classList.add('on'); return; }
     gsap.set(w, { drawSVG: '0%' }); gsap.set([lamp, cap], { opacity: 0 });
     gate.then(() => gsap.timeline({ delay: .4 }).add(() => box.classList.add('on')).to(w, { drawSVG: '100%', duration: 1.8, ease: 'power2.inOut' }, 0).to([lamp, cap], { opacity: 1, duration: .6, stagger: .15 }, 1.5));
