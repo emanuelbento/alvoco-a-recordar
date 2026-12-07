@@ -755,20 +755,6 @@ html :where(.tag.is-now) {
     box-shadow: none;
   }
 }
-.memory-hero_star i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px;
-  border-radius: 50%;
-  background: #fff3d6;
-  box-shadow:
-    0 0 16px 5px rgb(255 226 166 / 0.6),
-    0 0 110px 54px rgb(255 226 166 / 0.09);
-  animation: flk 3.4s ease-in-out infinite;
-}
 .home-memory_star::before {
   content: "";
   position: absolute;
@@ -974,15 +960,6 @@ html :where(.tag.is-now) {
 .about-board_empty {
   font-weight: 400 !important;
 }
-.memory-hero_content .text-style-label {
-  margin-bottom: var(--s3);
-}
-.memory-quote_component .text-size-xlarge {
-  grid-column: 1 / span 10;
-}
-.memory-quote_component .text-rich-text {
-  grid-column: 6 / span 6;
-}
 .memory-details_right p {
   margin: 0;
   max-width: 48ch;
@@ -993,12 +970,6 @@ html :where(.tag.is-now) {
   top: 8%;
   width: 78%;
   color: rgb(246 248 243 / 0.06);
-}
-@media (max-width: 991px) {
-  .memory-quote_component .text-size-xlarge,
-  .memory-quote_component .text-rich-text {
-    grid-column: 1/-1;
-  }
 }
 .rostos-library_toggle button {
   border: 0;
@@ -1079,15 +1050,6 @@ html :where(.rosto_image-wrap) {
   max-height: 92svh;
   margin-inline: auto;
   border-radius: 4px;
-}
-html :where(.rosto_caption) {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px var(--s2);
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--t-2);
 }
 html :where(.rosto_lede) {
   grid-column: 1 / span 8;
@@ -2347,9 +2309,6 @@ html:is(.prop, .wf-design-mode) .section_walk-info dl > div {
 html:is(.prop, .wf-design-mode) .section_walk-info dt {
   font-size: 15px;
 }
-html:is(.prop, .wf-design-mode) .memory-quote_component .text-size-xlarge {
-  letter-spacing: -0.035em;
-}
 html:is(.prop, .wf-design-mode) main {
   position: relative;
   z-index: 1;
@@ -2368,7 +2327,6 @@ html:is(.prop, .wf-design-mode) .memory-details_right p,
 html:is(.prop, .wf-design-mode) .chapter_component p {
   font-size: clamp(18px, 1.2vw, 21px);
 }
-html:is(.prop, .wf-design-mode) .rosto_caption,
 html:is(.prop, .wf-design-mode) .walk-intro_facts dt,
 html:is(.prop, .wf-design-mode) .about-board_list dt,
 html:is(.prop, .wf-design-mode) .tag {
@@ -3098,10 +3056,6 @@ html:is(.prop, .wf-design-mode) .rosto-hero_component .rosto_image-wrap img {
   object-fit: cover;
   object-position: 50% 30%;
 }
-html:is(.prop, .wf-design-mode) .rosto-hero_component .rosto_caption {
-  font-size: 15px;
-  color: rgb(233 236 228 / 0.78);
-}
 html:is(.prop, .wf-design-mode) .rosto-hero_component .rosto_header {
   display: flex;
   flex-direction: column;
@@ -3474,7 +3428,6 @@ html:is(.prop, .wf-design-mode) .home-index_role,
 html:is(.prop, .wf-design-mode) .rl-anos small,
 html:is(.prop, .wf-design-mode) .rostos-library_toggle button,
 html:is(.prop, .wf-design-mode) .rosto_header-meta,
-html:is(.prop, .wf-design-mode) .rosto_caption,
 html:is(.prop, .wf-design-mode) .rosto_credit,
 html:is(.prop, .wf-design-mode) .sb_hud small,
 html:is(.prop, .wf-design-mode) .sb_mark,
@@ -4683,9 +4636,6 @@ html:is(.prop, .wf-design-mode) .is-frame .rosto_image-wrap img {
   object-position: 50% 30%;
   transform-origin: 50% 30%;
 }
-html:is(.prop, .wf-design-mode) .is-frame .rosto_caption {
-  display: none;
-}
 html:is(.prop, .wf-design-mode) .is-frame .rosto_header {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -5135,7 +5085,6 @@ html:is(.prop, .wf-design-mode) .rosto-next_title {
 }
 html:is(.prop, .wf-design-mode) .chapter_component .chapter_quote,
 html:is(.prop, .wf-design-mode) .rosto_quote,
-html:is(.prop, .wf-design-mode) .memory-quote_component .text-size-xlarge,
 html:is(.prop, .wf-design-mode) .is-rail .about-years_year {
   letter-spacing: var(--ls-h2);
 }

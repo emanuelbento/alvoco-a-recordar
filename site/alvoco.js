@@ -2847,7 +2847,6 @@
     );
   }
   function propPrep(m) {
-    $$(".picture_figure[data-r]", m).forEach((f) => f.removeAttribute("data-r"));
     nav.classList.remove("is-hidden");
   }
   function propAfter(m) {
@@ -3278,19 +3277,14 @@
     const slug = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop());
     const n = $(".rosto_title", m).textContent.trim(),
       f = first(n);
-    document.title = n + ", Rostos Alvocenses";
     const fill = (e, t) => {
       e.classList.remove("w-dyn-bind-empty");
       e.textContent = t;
     };
-    fill($(".rosto_caption-name", m), n + ", Alvoco das Várzeas");
-    const cr = $(".rosto_caption-credit", m);
-    if (!cr.textContent.trim()) fill(cr, "Fotografia de Emanuel Bento");
     const im = $(".rosto_image-wrap img", m);
     if (im && !im.alt) im.alt = "Retrato de " + n;
     const ld = $(".rosto_lede", m),
-      col = $(".rosto_column", m),
-      q = $(".rosto_quote", m);
+      col = $(".rosto_column", m);
     if (!ld.textContent.trim()) {
       fill(ld, "O registo de " + f + " ainda está por escrever.");
       col.classList.remove("w-dyn-bind-empty");
@@ -3299,7 +3293,6 @@
         f +
         '? Uma alcunha, um ofício, uma casa, uma tarde que ficou. Conta-nos e ajudas a completar este registo.</p><p><a class="button is-outline" href="/contactos#memoria">Contar uma memória</a></p>';
     }
-    if (!q.textContent.trim()) q.remove();
     rostoFrame(m, ld);
     /* the collection list holds every face: only the one after this page stays */
     const its = $$(".rosto-next_item", m),
