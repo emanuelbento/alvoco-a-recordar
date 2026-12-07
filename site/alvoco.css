@@ -287,15 +287,24 @@ html.js:not(.app) [data-r] {
   }
 }
 /* first load: the section that holds the page title enters by itself, without waiting for the script.
-   No delay on the text around the title: on short pages the intro paragraph is the largest text,
-   so it must start painting with the first frame. */
+   On short pages the intro paragraph is the largest text, and Chrome only counts it as painted once
+   an opacity animation ends. So the label fades in, the title opens line by line, and the rest of the
+   text is there from the first frame and only rises into place. */
 html.js.first main > :has(h1) [data-r] {
   visibility: visible;
-  animation: hero-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: hero-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+html.js.first main > :has(h1) .text-style-label[data-r] {
+  animation-name: hero-in;
 }
 html.js.first main > :has(h1) [data-r="lines"] {
   animation-name: hero-lines;
   animation-delay: 0.08s;
+}
+@keyframes hero-rise {
+  from {
+    translate: 0 22px;
+  }
 }
 @keyframes hero-in {
   from {
