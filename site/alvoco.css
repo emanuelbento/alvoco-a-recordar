@@ -4689,7 +4689,7 @@ html:is(.prop, .wf-design-mode) .rosto_facts > div {
 }
 html:is(.prop, .wf-design-mode) .rosto_facts dt {
   font-size: 15px;
-  color: rgb(233 236 228 / 0.62);
+  color: rgb(233 236 228 / 0.9);
 }
 html:is(.prop, .wf-design-mode) .rosto_facts dd {
   margin: 0;

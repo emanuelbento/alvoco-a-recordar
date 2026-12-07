@@ -34,7 +34,10 @@
     ls = store("localStorage");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const html = document.documentElement;
-  const BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^/]*$/, "");
+  /* the script may arrive alone or inside a jsDelivr /combine/ bundle: find this repo's site/ folder either way */
+  const SRC = (document.currentScript && document.currentScript.src) || "";
+  const GH = SRC.match(/gh\/[^,]+?\/site\//);
+  const BASE = GH ? "https://cdn.jsdelivr.net/" + GH[0] : SRC.replace(/[^/]*$/, "");
   const RMQ = matchMedia("(prefers-reduced-motion: reduce)");
   const RM = RMQ.matches;
   /* every animation is built for one motion preference: if it changes, start again with the other */
@@ -2960,7 +2963,7 @@
   const ascLoad = () =>
     ascP ||
     (ascP = Promise.all([
-      three().then(() => (window.AlvAscent ? null : loadScript(BASE + "ascent.js"))),
+      three().then(() => (window.AlvAscent ? null : loadScript(BASE + "ascent.min.js"))),
       fetch(BASE + "alvoco-terreno.json").then((r) => r.json()),
     ])
       .then((r) => r[1])
