@@ -2219,45 +2219,9 @@
 
   /* ---------- proposta: em memória, uma viagem pelo céu até à estrela da Graça ---------- */
   function gracaProp(m) {
-    const hero = $(".section_memory-hero", m),
-      qs = $(".memory-quote_component", m);
-    if (!hero || !qs) return;
-    const tx = (el, s) => ((el && $(s, el)) || {}).textContent || "";
-    const name = tx(hero, "h1").trim(),
-      sub = tx(hero, ".memory-hero_subtitle").trim(),
-      quote = tx(qs, ".text-size-xlarge").trim();
-    const ps = $$(".text-rich-text p", qs)
-        .map((p) => p.textContent.trim())
-        .filter(Boolean),
-      sig = ps.length > 1 && ps[ps.length - 1].length < 40 ? ps.pop() : "";
-    const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-    const s = document.createElement("section");
-    s.className = "section_memory-sky";
-    s.setAttribute("aria-label", "Em memória de " + name);
-    s.style.height = (ps.length + 3) * 100 + "svh";
-    s.innerHTML =
-      '<div class="memory-sky_sticky"><canvas class="memory-sky_canvas" aria-hidden="true"></canvas>' +
-      '<div class="memory-sky_intro padding-global"><p class="memory-sky_eyebrow">Em memória</p><h1 class="memory-sky_name">' +
-      esc(name) +
-      '</h1><p class="memory-sky_subtitle">' +
-      esc(sub) +
-      '</p><p class="memory-sky_hint">Desce a página devagar.</p></div>' +
-      '<div class="memory-sky_beat is-quote padding-global"><p>' +
-      esc(quote) +
-      "</p></div>" +
-      ps
-        .map(
-          (p, i) =>
-            '<div class="memory-sky_beat padding-global"><p>' +
-            esc(p) +
-            (sig && i === ps.length - 1 ? "<small>Alvôco a Recordar</small>" : "") +
-            "</p></div>",
-        )
-        .join("") +
-      "</div>";
-    hero.before(s);
-    hero.hidden = true;
-    qs.closest("section").hidden = true;
+    /* o céu, os textos e a altura vêm do Webflow: aqui só se desenha e se anima */
+    const s = $(".section_memory-sky", m);
+    if (!s) return;
     const cv = $(".memory-sky_canvas", s),
       inn = $(".memory-sky_intro", s),
       bs = $$(".memory-sky_beat", s),
