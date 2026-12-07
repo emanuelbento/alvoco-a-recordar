@@ -12,6 +12,8 @@
  *   4. Any "Quota <ano>" ticked (past years, this year or paid ahead) -> "Quota recebida" with one receipt
  *      for all the years ticked together (and Estado back to Ativo if it was in arrears).
  *      Starts only after ativarRecibosQuota() has run once.
+ *   Paid with a paper receipt: write its number in "Recibo em papel" (e.g. 2026/M05) and tick. Nothing is sent;
+ *   the number goes to "Recibos" and the column is cleared for the next time.
  *
  * Each email is sent once: Notion keeps track in three columns that prepararAvisos() creates
  * ("Confirmação enviada", "Lembretes de joia", "Avisos de quota").
@@ -107,8 +109,20 @@ function correrAvisos(sim) {
   todos.forEach(s => {
     if (/Saiu|Sem efeito|Em memória/.test(s.estado)) return;   // members without email still get their Estado updated; only the email is skipped
     try {
+      // wait until the page has been still for 3 minutes: several years ticked one after the other go in one receipt,
+      // and "Recibo em papel" can be filled in before or right after the tick
+      const parado = sim || !s.editado || (Date.now() - new Date(s.editado).getTime()) >= 3 * 60 * 1000;
+      // Paid with a paper receipt (column "Recibo em papel", e.g. 2026/M05): register it, no PDF and no email, then clear the column
+      const papel = (upd, linha) => { upd['Recibos'] = rt((s.recibos ? s.recibos + '\n' : '') + s.papel + ' ' + linha + ' (papel, ' + hoje_.split('-').reverse().join('/') + ')');
+        upd['Recibo em papel'] = { rich_text: [] }; relatorio.push('N.º ' + n3(s.numero) + ' ' + s.nome + ': ' + linha + ' com recibo em papel ' + s.papel + ' (sem email)'); atualizar(s.id, upd); };
       // 1. joia ticked: welcome
       if (s.joia && !s.confirmada) {
+        if (!parado) return;
+        if (s.papel) {
+          const upd = { 'Confirmação enviada': { checkbox: true }, 'Estado': { select: { name: 'Ativo' } } };
+          if (!s.admissao) upd['Data de admissão'] = { date: { start: hoje_ } };
+          papel(upd, 'joia'); return;
+        }
         const r = recibo(Object.assign({}, s, { admissao: s.admissao || hoje_ }), 'joia', +(s.admissao || hoje_).slice(0, 4), !!sim);
         enviar(s, Object.assign(emailAtivo(s), { anexo: r.pdf }));
         const upd = { 'Confirmação enviada': { checkbox: true }, 'Estado': { select: { name: 'Ativo' } }, 'Recibos': rt(guardarRecibo(s, r)) };
@@ -130,8 +144,12 @@ function correrAvisos(sim) {
       if (P.getProperty('QUOTAS_MARCADAS')) {
         const novas = [];
         for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(s.aviso, y) !== 'ok' && !cobertoPelaJoia(s, y)) novas.push(y);
-        // wait until the page has been still for 3 minutes, so several years ticked one after the other go in one receipt
-        const parado = sim || !s.editado || (Date.now() - new Date(s.editado).getTime()) >= 3 * 60 * 1000;
+        if (novas.length && parado && s.papel) {
+          let marca = s.aviso; novas.forEach(y => { marca = marcarQuota(marca, y, 'ok'); });
+          const upd = { 'Avisos de quota': rt(marca) };
+          if (s.estado === 'Quota em atraso' && novas.indexOf(ano) >= 0) upd['Estado'] = { select: { name: 'Ativo' } };
+          papel(upd, (novas.length > 1 ? 'quotas ' : 'quota ') + listaAnos(novas)); return;
+        }
         if (novas.length && parado) {
           const r = recibo(s, 'quota', novas, !!sim);
           enviar(s, Object.assign(emailQuotaRecebida(s, novas), { anexo: r.pdf }));
@@ -296,7 +314,7 @@ function socios() {
         confirmada: !!(pr['Confirmação enviada'] && pr['Confirmação enviada'].checkbox),
         lembretes: (pr['Lembretes de joia'] && pr['Lembretes de joia'].number) || 0,
         aviso: texto(pr['Avisos de quota']),
-        nif: texto(pr['NIF']), recibos: texto(pr['Recibos']),
+        nif: texto(pr['NIF']), recibos: texto(pr['Recibos']), papel: texto(pr['Recibo em papel']),
         telemovel: clean(pr['Telemóvel'] && pr['Telemóvel'].phone_number),
         pedido: pr['Data do pedido'] && pr['Data do pedido'].date ? pr['Data do pedido'].date.start : '',
         admissao: pr['Data de admissão'] && pr['Data de admissão'].date ? pr['Data de admissão'].date.start : '',
