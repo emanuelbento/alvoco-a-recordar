@@ -286,13 +286,12 @@ html.js:not(.app) [data-r] {
     visibility: visible;
   }
 }
-/* first load: the section that holds the page title enters by itself, without waiting for the script */
+/* first load: the section that holds the page title enters by itself, without waiting for the script.
+   No delay on the text around the title: on short pages the intro paragraph is the largest text,
+   so it must start painting with the first frame. */
 html.js.first main > :has(h1) [data-r] {
   visibility: visible;
-  animation: hero-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
-}
-html.js.first main > :has(h1) .text-style-label[data-r] {
-  animation-delay: 0s;
+  animation: hero-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 html.js.first main > :has(h1) [data-r="lines"] {
   animation-name: hero-lines;
