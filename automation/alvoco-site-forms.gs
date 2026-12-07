@@ -147,7 +147,7 @@ function emailDirecao(o) {
     '<div class="folha" style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' + faixa +
     '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;font-weight:700">' + o.titulo + '</h1>' +
     (o.antes || []).map(p).join('') + campos + mensagem + (o.depois || []).map(p).join('') + botao +
-    '<p class="assin" style="margin:28px 0 0;font-size:13px;color:#4b5a50">Enviado automaticamente pelo sistema de sócios do ' + NOME + '.</p></div></div>');
+    '<p class="assin" style="margin:28px 0 0;font-size:13px;color:#4b5a50">Enviado automaticamente pelo sistema de sócios da ' + NOME + '.</p></div></div>');
 }
 const escHtml = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
