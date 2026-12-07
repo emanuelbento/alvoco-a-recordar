@@ -3002,7 +3002,7 @@
       last = p;
       const t = Math.min(1, Math.max(0, (p - 0.05) / 0.83));
       const d = api ? api.set(t) : { km: 0, ele: 293 };
-      hT.textContent = fmt(150 + t * 248);
+      hT.textContent = fmt(120 + t * 240);
       hE.textContent = Math.round(d.ele);
       hK.textContent = d.km.toFixed(1).replace(".", ",");
       show(inn, 1 - Math.min(1, p / 0.05));
@@ -3442,7 +3442,7 @@
       clk.textContent =
         String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(Math.floor(mm % 60)).padStart(2, "0");
       const d = gsap.utils.clamp(0, 1, (p - 0.02) / 0.9);
-      km.textContent = (d * 9).toFixed(1).replace(".", ",");
+      km.textContent = (d * 11.8).toFixed(1).replace(".", ",");
       gsap.set(bar, { scaleX: d });
       tks.forEach((t, i) => t.classList.toggle("on", d >= [0, 0.5, 0.99][i]));
     };
