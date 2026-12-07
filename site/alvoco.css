@@ -286,6 +286,38 @@ html.js:not(.app) [data-r] {
     visibility: visible;
   }
 }
+/* first load: the section that holds the page title enters by itself, without waiting for the script */
+html.js.first main > :has(h1) [data-r] {
+  visibility: visible;
+  animation: hero-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+html.js.first main > :has(h1) .text-style-label[data-r] {
+  animation-delay: 0s;
+}
+html.js.first main > :has(h1) [data-r="lines"] {
+  animation-name: hero-lines;
+  animation-delay: 0.08s;
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes hero-lines {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.4em;
+  }
+  to {
+    clip-path: inset(-0.4em -0.2em -0.4em -0.2em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js.first main > :has(h1) [data-r] {
+    animation: none;
+  }
+}
 [data-r="words"] .wd {
   opacity: 0.14;
 }
@@ -441,13 +473,6 @@ html.js:not(.app) [data-r] {
 }
 .button-close::after {
   transform: rotate(-45deg);
-}
-html.js:not(.app):not(.ld-on) .transition_component {
-  visibility: visible;
-  animation: ptsafe 0s 6s forwards;
-}
-html.js:not(.app):not(.ld-on) .transition_cover {
-  transform: none;
 }
 @keyframes ptsafe {
   to {

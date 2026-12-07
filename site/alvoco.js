@@ -324,6 +324,7 @@
     }
     if (push) history.pushState({}, "", url.href);
     unmount();
+    html.classList.remove("first");
     $("main").replaceWith(document.importNode(d.querySelector("main"), true));
     document.title = d.title || document.title;
     const wfp = d.documentElement.getAttribute("data-wf-page");
@@ -392,9 +393,12 @@
 
   /* ---------- reveals ---------- */
   function reveal(scope) {
+    const first = html.classList.contains("first");
     $$("[data-r]", scope).forEach((el) => {
       const k = el.dataset.r;
-      if (RM) {
+      /* first load: the section with the page title already entered by CSS, before this script arrived */
+      const hero = first && el.closest("main > *");
+      if (RM || (hero && hero.querySelector("h1"))) {
         el.style.visibility = "visible";
         return;
       }
@@ -3751,7 +3755,7 @@
     cookieBar();
     gsap.set([pa, pb], { y: 0, yPercent: 101 });
     const ldOn = html.classList.contains("ld-on");
-    if (!ldOn) {
+    if (!ldOn && !html.classList.contains("first")) {
       gsap.set(pb, { yPercent: 0 });
       gsap.set(pc, { autoAlpha: 1, y: 0 });
       pt.classList.add("on");
@@ -3761,7 +3765,11 @@
     newGate();
     const ready = mount(true) || Promise.resolve();
     if (ldOn) loader(ready);
-    else
+    else if (html.classList.contains("first")) {
+      /* nothing covers the first page: it is already on screen, so the reveals may start now */
+      openGate();
+      start();
+    } else
       Promise.race([ready, wait(1100)])
         .then(() => wait(250))
         .then(uncover);
