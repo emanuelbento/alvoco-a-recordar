@@ -75,10 +75,15 @@ function socio(d) {
   try {
     const m = boasVindas(proprio, numero, completo);
     GmailApp.sendEmail(email, m.assunto, m.texto, { name: NOME, htmlBody: m.html });
-    GmailApp.sendEmail(P.getProperty('EMAIL_DIRECAO'), 'Novo sócio n.º ' + numero + ': ' + completo,
+    GmailApp.sendEmail(P.getProperty('EMAIL_DIRECAO'), 'Novo sócio n.º ' + String(numero).padStart(3, '0') + ': ' + completo,
       completo + ' inscreveu-se no site e ficou com o n.º ' + numero + '.\n\nEmail: ' + email + '\nLocalidade: ' + clean(d.localidade) + '\nPagamento preferido: ' + clean(d.pagamento) +
-      '\n\nRegisto no Notion: ' + page.url + '\n\nQuando o pagamento entrar, marca o visto em Joia e muda o estado para Ativo.',
-      { name: NOME, replyTo: email });
+      '\n\nRegisto no Notion: ' + page.url + '\n\nQuando a joia entrar, marca o visto em Joia no Notion. O recibo e o email de boas-vindas saem sozinhos.',
+      { name: NOME, replyTo: email, htmlBody: emailDirecao({
+        titulo: 'Novo pedido de sócio, n.º ' + String(numero).padStart(3, '0'),
+        antes: [escHtml(completo) + ' inscreveu-se no site.'],
+        campos: [['Email', escHtml(email)], ['Localidade', escHtml(clean(d.localidade)) || '&nbsp;'], ['Pagamento', escHtml(clean(d.pagamento)) || '&nbsp;']],
+        depois: ['Quando a joia entrar, marca o visto em <b>Joia</b> no Notion. O recibo e o email de boas-vindas saem sozinhos.'],
+        botao: { texto: 'Abrir no Notion', url: page.url } }) });
   } catch (err) { console.error(err); }
 
   return { ok: true, numero: numero };
@@ -98,7 +103,12 @@ function contacto(d) {
   } });
   try {
     GmailApp.sendEmail(P.getProperty('EMAIL_DIRECAO'), 'Mensagem do site: ' + assunto + ', de ' + nome,
-      msg + '\n\n' + nome + '\n' + email + '\n\nRegisto no Notion: ' + page.url, { name: NOME, replyTo: email });
+      msg + '\n\n' + nome + '\n' + email + '\n\nRegisto no Notion: ' + page.url, { name: NOME, replyTo: email, htmlBody: emailDirecao({
+        titulo: 'Mensagem do site: ' + escHtml(assunto),
+        campos: [['De', escHtml(nome)], ['Email', escHtml(email)]],
+        mensagem: msg,
+        depois: ['Para responder, basta responder a este email.'],
+        botao: { texto: 'Abrir no Notion', url: page.url } }) });
   } catch (err) { console.error(err); }
   return { ok: true };
 }
@@ -119,6 +129,27 @@ function cartao(completo, numero) {
     '<tr><td valign="bottom" class="cartao-txt" style="padding:30px 12px 22px 24px;' + exo + ';font-size:17px;line-height:1.1;text-transform:uppercase;color:#f6f8f3">' + claro(esc(completo)) + '</td>' +
     '<td valign="bottom" align="right" class="cartao-txt" style="padding:30px 24px 22px 0;white-space:nowrap;' + small + '">' + claro('Alvoco das<br>Várzeas') + '</td></tr></table>';
 }
+
+/** Emails to the board: the same look as the members' emails, with a slim band instead of the member card.
+ *  o: { titulo, antes: [html], campos: [[label, html]], mensagem: text, depois: [html], botao: { texto, url } }.
+ *  Values that come from people (names, messages) must arrive already escaped: use escHtml. */
+function emailDirecao(o) {
+  const p = t => '<p style="margin:0 0 16px">' + t + '</p>';
+  const faixa = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="' + IMG + 'email-card.jpg" bgcolor="#1b2a1f" ' +
+    'style="border-collapse:separate;border-radius:14px;background:#1b2a1f url(' + IMG + 'email-card.jpg) center / cover no-repeat;margin:0 0 28px"><tr>' +
+    '<td style="padding:18px 20px"><img src="' + IMG + 'email-logo-white.png" width="80" alt="' + NOME + '" style="display:block;width:80px;height:auto;border:0"></td>' +
+    '<td align="right" class="cartao-txt" style="padding:18px 20px;font-size:11px;line-height:1.3;color:#c9d2c4"><div class="gm-screen"><div class="gm-diff">Para a<br>Direção</div></div></td></tr></table>';
+  const campos = (o.campos || []).length ? '<table role="presentation" class="linha" style="border-collapse:collapse;width:100%;margin:0 0 20px;border-top:1px solid #d6dccf">' +
+    o.campos.map(([k, v]) => '<tr style="border-bottom:1px solid #d6dccf"><td style="padding:10px 16px 10px 0;vertical-align:top;font-weight:600;white-space:nowrap">' + k + '</td><td style="padding:10px 0;vertical-align:top">' + v + '</td></tr>').join('') + '</table>' : '';
+  const mensagem = o.mensagem ? '<div class="linha" style="margin:0 0 20px;padding:16px 0;border-top:1px solid #d6dccf;border-bottom:1px solid #d6dccf;white-space:pre-wrap">' + escHtml(o.mensagem) + '</div>' : '';
+  const botao = o.botao ? '<p style="margin:8px 0 0"><a href="' + o.botao.url + '" style="display:inline-block;background:#476949;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">' + o.botao.texto + '</a></p>' : '';
+  return documentoEmail('<div class="fundo" style="background:#eceee6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#14201a;font-size:16px;line-height:1.55">' +
+    '<div class="folha" style="max-width:520px;margin:0 auto;background:#f6f8f3;padding:32px 28px">' + faixa +
+    '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;font-weight:700">' + o.titulo + '</h1>' +
+    (o.antes || []).map(p).join('') + campos + mensagem + (o.depois || []).map(p).join('') + botao +
+    '<p class="assin" style="margin:28px 0 0;font-size:13px;color:#4b5a50">Enviado automaticamente pelo sistema de sócios do ' + NOME + '.</p></div></div>');
+}
+const escHtml = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Every email goes out as a full document, ready for light and dark mode and for narrow screens.
  *  Apple Mail and iOS: prefers-color-scheme. Outlook (app and web): [data-ogsc] text, [data-ogsb] backgrounds.
@@ -166,6 +197,17 @@ function boasVindas(proprio, numero, completo) {
     '\n\nNa descrição do pagamento, indica por favor o número de sócio, ' + String(numero).padStart(3, '0') + '.')) +
     '\n\nA joia paga-se até 30 dias depois do pedido. Quando a recebermos, confirmamos por email e enviamos o recibo.\n\nObrigado por caminhares connosco.\n\n' + NOME + '\nAlvoco das Várzeas';
   return { assunto: 'O teu número de sócio é o ' + String(numero).padStart(3, '0'), texto, html };
+}
+
+/** Sends you samples of the board emails. Nothing is saved. */
+function testarEmailsDirecao() {
+  const para = Session.getActiveUser().getEmail();
+  GmailApp.sendEmail(para, '[teste] Novo sócio n.º 045: Teste Site', 'Exemplo.', { name: NOME, htmlBody: emailDirecao({ titulo: 'Novo pedido de sócio, n.º 045',
+    antes: ['Teste Site inscreveu-se no site.'], campos: [['Email', 'teste@exemplo.pt'], ['Localidade', 'Alvoco das Várzeas'], ['Pagamento', 'MB WAY']],
+    depois: ['Quando a joia entrar, marca o visto em <b>Joia</b> no Notion. O recibo e o email de boas-vindas saem sozinhos.'], botao: { texto: 'Abrir no Notion', url: 'https://www.notion.so' } }) });
+  GmailApp.sendEmail(para, '[teste] Mensagem do site: Dúvida, de Teste Site', 'Exemplo.', { name: NOME, htmlBody: emailDirecao({ titulo: 'Mensagem do site: Dúvida',
+    campos: [['De', 'Teste Site'], ['Email', 'teste@exemplo.pt']], mensagem: 'Bom dia.\nIsto é uma mensagem de teste.', depois: ['Para responder, basta responder a este email.'],
+    botao: { texto: 'Abrir no Notion', url: 'https://www.notion.so' } }) });
 }
 
 /** Run this from the editor to see the welcome email in your own inbox. No record in Notion. */

@@ -161,7 +161,11 @@ function correrAvisos(sim) {
     relatorio.push('Direção: ' + expirados.length + ' pedido(s) sem joia há mais de ' + JOIA_DIAS + ' dias');
     GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), 'Pedidos de sócio sem joia há mais de ' + JOIA_DIAS + ' dias',
       'Estes pedidos passaram o prazo da joia. Se não houver notícias, muda o Estado para "Sem efeito" no Notion (o número não volta a ser usado).\n\n' +
-      expirados.map(s => 'N.º ' + s.numero + ': ' + s.nome + ' (' + s.email + '), pedido a ' + s.pedido).join('\n'), { name: NOME });
+      expirados.map(s => 'N.º ' + s.numero + ': ' + s.nome + ' (' + s.email + '), pedido a ' + s.pedido).join('\n'), { name: NOME, htmlBody: emailDirecao({
+        titulo: expirados.length + (expirados.length > 1 ? ' pedidos de sócio sem joia' : ' pedido de sócio sem joia'),
+        antes: ['Estes pedidos passaram os ' + JOIA_DIAS + ' dias do prazo da joia.'],
+        campos: expirados.map(s => ['N.º ' + n3(s.numero), escHtml(s.nome) + '<br><span style="font-size:14px;color:#4b5a50">' + escHtml(s.email) + ', pedido a ' + s.pedido.split('-').reverse().join('/') + '</span>']),
+        depois: ['Se não houver notícias, muda o Estado para <b>Sem efeito</b> no Notion. O número não volta a ser usado.'] }) });
   }
   // From 1 April, once a year: the board gets the full list of quotas still unpaid, including members without email
   const chaveResumo = 'RESUMO_ATRASO_' + ano;
@@ -171,7 +175,11 @@ function correrAvisos(sim) {
       relatorio.push('Direção: ' + faltam.length + ' quota(s) de ' + ano + ' por pagar');
       GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), 'Quotas de ' + ano + ' por pagar: ' + faltam.length,
         'O prazo acabou a 31 de março. Estes sócios ainda não têm o visto na Quota ' + ano + '. Quem tem email já recebeu o aviso; os outros só a Direção pode contactar.\n\n' +
-        faltam.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.email ? '' : ' (sem email)' + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, emFalta(s, ano)) : ''))).join('\n'), { name: NOME });
+        faltam.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.email ? '' : ' (sem email)' + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, emFalta(s, ano)) : ''))).join('\n'), { name: NOME, htmlBody: emailDirecao({
+          titulo: faltam.length + (faltam.length > 1 ? ' sócios com quotas por pagar' : ' sócio com quotas por pagar'),
+          antes: ['O prazo acabou a 31 de março. Quem tem email já recebeu o aviso. Os outros só a Direção pode contactar. A ligação Enviar WhatsApp abre a conversa com a mensagem já escrita.'],
+          campos: faltam.map(s => ['N.º ' + n3(s.numero), escHtml(s.nome) + '<br><span style="font-size:14px;color:#4b5a50">' + listaAnos(emFalta(s, ano)) +
+            (s.email ? ', aviso enviado por email' : s.telemovel ? ', sem email. <a href="' + whatsapp(s, emFalta(s, ano)) + '" style="color:#476949;font-weight:600">Enviar WhatsApp</a>' : ', sem email nem telemóvel') + '</span>']) }) });
     }
     if (!sim) P.setProperty(chaveResumo, hoje_);
   }
