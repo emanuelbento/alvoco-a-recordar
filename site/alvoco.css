@@ -249,9 +249,13 @@ blockquote.text-size-large footer {
 }
 .background-color-dark .text-style-label,
 .background-color-night .text-style-label,
-.background-color-green .text-style-label,
 .footer_component .text-style-label {
   color: rgb(246 248 243 / 0.64);
+}
+/* the green is a mid tone: secondary text needs 0.9 or more to reach 4.5:1 */
+.background-color-green :is(.text-style-label, .join_label),
+.drawer_side .join_label {
+  color: rgb(246 248 243 / 0.9);
 }
 .text-rich-text p {
   margin: 0 0 1em;
@@ -2340,7 +2344,7 @@ html:is(.prop, .wf-design-mode)
   :is(p, span, small, cite, footer, figcaption, em, blockquote):not(
     .button *
   ):not(.agenda-next_title) {
-  color: rgb(233 236 228 / 0.84);
+  color: rgb(233 236 228 / 0.92);
 }
 html:is(.prop, .wf-design-mode) .section_page-header .text-size-large {
   color: var(--p) !important;
