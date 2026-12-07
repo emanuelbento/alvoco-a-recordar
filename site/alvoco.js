@@ -3706,7 +3706,7 @@
     setCurrent(fileOf(location));
     dots(m);
     let ready;
-    ctx = gsap.context(() => {
+    const c = (ctx = gsap.context(() => {
       propPrep(m);
       ready = {
         home,
@@ -3720,14 +3720,23 @@
       }[page]?.(m, firstLoad);
       join(m);
       propAfter(m);
-      legalSpy(m);
-      filme(m);
-      ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
-      reveal(m);
-      navInit(m.dataset.tema || "");
-      footer();
-    });
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    }));
+    const rest = () => {
+      if (ctx !== c) return;
+      c.add(() => {
+        legalSpy(m);
+        filme(m);
+        ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
+        reveal(m);
+        navInit(m.dataset.tema || "");
+        footer();
+      });
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+    /* on the first load the page is already on screen: give the main thread back between the two
+       halves so a tap is never kept waiting. Between pages the cover hides everything, so run it in one go. */
+    if (firstLoad) setTimeout(rest, 0);
+    else rest();
     /* late images or fonts change the page height: measure again */
     if (ro) ro.disconnect();
     lastH = m.offsetHeight;
@@ -3763,16 +3772,19 @@
     }
     html.classList.add("app");
     newGate();
-    const ready = mount(true) || Promise.resolve();
-    if (ldOn) loader(ready);
-    else if (html.classList.contains("first")) {
-      /* nothing covers the first page: it is already on screen, so the reveals may start now */
-      openGate();
-      start();
-    } else
-      Promise.race([ready, wait(1100)])
-        .then(() => wait(250))
-        .then(uncover);
+    /* a new task for the page itself, so the setup above and the page do not add up to one long task */
+    setTimeout(() => {
+      const ready = mount(true) || Promise.resolve();
+      if (ldOn) loader(ready);
+      else if (html.classList.contains("first")) {
+        /* nothing covers the first page: it is already on screen, so the reveals may start now */
+        openGate();
+        start();
+      } else
+        Promise.race([ready, wait(1100)])
+          .then(() => wait(250))
+          .then(uncover);
+    }, 0);
     if (location.hash === "#socio") setTimeout(openDrawer, ldOn ? 5400 : 1400);
     addEventListener("load", () => ScrollTrigger.refresh());
   };
