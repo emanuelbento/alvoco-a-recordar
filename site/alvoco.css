@@ -5235,6 +5235,9 @@ html.wf-design-mode .cal_month > * {
 .section_walk-history .image-wrapper[data-video] {
   aspect-ratio: 16/9;
   overflow: hidden;
+  width: 100%;
+  max-width: calc(84svh * 16 / 9);
+  justify-self: center;
 }
 .section_walk-history .image-wrapper[data-video] .image-cover {
   width: 100%;
