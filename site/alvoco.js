@@ -3943,6 +3943,83 @@
     cleanups.push(() => gsap.ticker.remove(tick));
   }
 
+
+  /* ================= SOBRE: o ano como uma caminhada =================
+     O calendário do "O que fazemos" vira uma linha de janeiro a dezembro. A secção fica presa e uma luz percorre o ano
+     com o scroll; cada encontro acende quando a luz lá chega. As duas datas que a associação acrescentou brilham mais.
+     Os textos vêm do calendário do Webflow (.cal_event), que fica escondido. */
+  const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+  function anoCaminhada(m) {
+    if (m.dataset.page !== "sobre" || RM) return;
+    const cal = $(".cal_component", m);
+    if (!cal) return;
+    const nosso = /Caminhada|Almoço/;
+    const ev = $$(".cal_event", cal).map((e) => {
+      const mes = ($(".cal_name", e.closest(".cal_month"))?.textContent || "").trim(),
+        dia = $(".cal_day", e),
+        t = ($(".cal_title", e)?.textContent || "").trim();
+      let w = dia ? `${dia.textContent.trim()} de ${mes.toLowerCase()}` : ($(".cal_when", e)?.textContent || "").trim();
+      if (/Caminhada/.test(t)) w = "Noite de 14 para 15 de agosto";
+      if (/a anunciar/i.test(w)) w = "";
+      return { mes, mi: MESES.indexOf(mes), t, x: ($(".cal_text", e)?.textContent || "").trim(), w, nosso: nosso.test(t) };
+    });
+    if (ev.length < 3 || ev.some((e) => e.mi < 0)) return;
+    ev.forEach((e) => {
+      const same = ev.filter((o) => o.mi === e.mi);
+      e.pos = (e.mi + 0.3 + 0.4 * same.indexOf(e)) / 12;
+    });
+    const curto = innerWidth < 900;
+    const box = el("div", "ano", {});
+    box.innerHTML =
+      `<div class="ano_track" aria-hidden="true"><div class="ano_line"></div><div class="ano_lit"></div>` +
+      MESES.map((n, i) => `<span class="ano_m" style="left:${((i + 0.5) / 12) * 100}%">${curto ? n.slice(0, 3) : n}</span>`).join("") +
+      ev.map((e) => `<i class="ano_e${e.nosso ? " is-nosso" : ""}" style="left:${e.pos * 100}%"></i>`).join("") +
+      `<div class="ano_l"></div></div><ol class="ano_stage">` +
+      ev
+        .map(
+          (e, i) =>
+            `<li class="ano_card${e.nosso ? " is-nosso" : ""}"><span class="ano_n">${String(i + 1).padStart(2, "0")} / ${String(ev.length).padStart(2, "0")}</span><h3 class="ano_t">${e.t}</h3><p class="ano_w">${e.w || e.mes}</p><p class="ano_x">${e.x}</p>${e.nosso ? '<p class="ano_tag">Uma das duas datas que a associação acrescentou</p>' : ""}</li>`,
+        )
+        .join("") +
+      `</ol>`;
+    cal.hidden = true;
+    cal.after(box);
+    cleanups.push(() => {
+      box.remove();
+      cal.hidden = false;
+    });
+    const cards = $$(".ano_card", box),
+      dots = $$(".ano_e", box),
+      ms = $$(".ano_m", box);
+    let cur = -2;
+    const upd = (p) => {
+      box.style.setProperty("--p", p.toFixed(4));
+      let c = -1;
+      ev.forEach((e, i) => {
+        const lit = p >= e.pos - 0.004;
+        dots[i].classList.toggle("is-on", lit);
+        if (lit) c = i;
+      });
+      ms.forEach((x, i) => x.classList.toggle("is-past", p >= (i + 0.5) / 12));
+      if (c === cur) return;
+      cur = c;
+      cards.forEach((k, i) => {
+        k.classList.toggle("is-cur", i === Math.max(c, 0));
+        k.classList.toggle("is-gone", i < c);
+      });
+    };
+    upd(0);
+    ScrollTrigger.create({
+      trigger: box,
+      start: "top top",
+      end: () => "+=" + innerHeight * 3.2,
+      pin: true,
+      scrub: true,
+      invalidateOnRefresh: true,
+      onUpdate: (st) => upd(st.progress * 0.97 + 0.01),
+    });
+  }
+
   /* ================= A SALA: o arquivo de filmes =================
    Cada linha da lista vem da coleção Arquivo: data-slug, data-bunny (o ID do vídeo na Bunny),
    a capa (.sala_capa) e a fita (.sala_fita, oito fotogramas lado a lado numa só imagem).
@@ -4649,6 +4726,7 @@
         filme(m);
         salaHome(m);
         lanterna(m);
+        anoCaminhada(m);
         ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
         reveal(m);
         navInit(m.dataset.tema || "");
