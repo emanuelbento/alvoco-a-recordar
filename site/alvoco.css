@@ -6612,7 +6612,7 @@ main[data-page="sobre"] .section_page-header + .section_picture {
   background: var(--src) 50% 50% / cover no-repeat;
 }
 .lanterna_img .is-off {
-  filter: brightness(0.22) saturate(0.4) contrast(1.15);
+  filter: brightness(0.3) contrast(1.1);
 }
 .lanterna_img .is-on {
   filter: brightness(1.45) saturate(1.1);
@@ -6672,10 +6672,9 @@ main[data-page="sobre"] .section_about-chapters {
 .lanterna_grid span {
   border-radius: 3px;
   background: 50% 30% / cover no-repeat;
-  filter: grayscale(1);
 }
 .lanterna_img.is-mosaico .is-off {
-  filter: brightness(0.16) contrast(1.1);
+  filter: brightness(0.24) contrast(1.05);
 }
 .lanterna_img.is-mosaico .is-on {
   filter: brightness(1.15);
