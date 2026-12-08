@@ -5231,3 +5231,39 @@ html.wf-design-mode .cal_month > * {
     color: var(--v-dd);
   }
 }
+/* Caminhada: a figura do vídeo já nasce em 16:9, igual ao leitor, para não saltar ao carregar no play */
+.section_walk-history .image-wrapper[data-video] {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+.section_walk-history .image-wrapper[data-video] .image-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+.section_walk-history .is-video:not(.is-playing)::before {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgb(12 21 16 / 0.55), rgb(12 21 16 / 0));
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .section_walk-history .video_play {
+    left: var(--s5);
+    bottom: var(--s5);
+    gap: 16px;
+    padding: 10px 28px 10px 10px;
+    font-size: 20px;
+  }
+  .section_walk-history .video_play-icon {
+    width: 64px;
+    height: 64px;
+  }
+  .section_walk-history .video_play-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+}
