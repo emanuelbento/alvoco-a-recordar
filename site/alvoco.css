@@ -5221,3 +5221,13 @@ html.wf-design-mode .cal_month > * {
     grid-template-columns: 1fr;
   }
 }
+/* Início, fim da subida: o botão de contorno enche-se de branco no hover, por isso o texto e o ponto passam a verde escuro */
+@media (hover: hover) {
+  html:is(.prop, .wf-design-mode)
+    .section_home-ascent
+    .home-ascent_end
+    .button.is-outline:hover
+    :is(.btn-tx, .button_dot) {
+    color: var(--v-dd);
+  }
+}
