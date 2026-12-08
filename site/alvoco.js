@@ -621,21 +621,33 @@
   if (dot) gsap.set(dot, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 });
   function follower(list, active = () => true) {
     if (!list || !fol) return;
-    const xT = gsap.quickTo(fol, "x", { duration: 0.6, ease: "power3" }),
-      yT = gsap.quickTo(fol, "y", { duration: 0.6, ease: "power3" });
-    const dX = gsap.quickTo(dot, "x", { duration: 0.3, ease: "power3" }),
-      dY = gsap.quickTo(dot, "y", { duration: 0.3, ease: "power3" });
+    /* posição contínua: cada movimento cria um tween novo com overwrite "auto", que só mata x/y antigos.
+       O quickTo morria quando o scale/autoAlpha entrava com overwrite: true e a imagem ficava presa. */
+    const mv = (t, x, y, d) => gsap.to(t, { x, y, duration: d, ease: "power3", overwrite: "auto" });
     let cur = null,
-      shown = false;
+      shown = false,
+      px = -1,
+      py = -1;
+    const place = (now) => {
+      const x = Math.min(px + 32, innerWidth - fol.offsetWidth - 16),
+        y = py - fol.offsetHeight / 2;
+      if (now) {
+        gsap.set(fol, { x, y });
+        gsap.set(dot, { x: px, y: py });
+      } else {
+        mv(fol, x, y, 0.6);
+        mv(dot, px, py, 0.3);
+      }
+    };
     const hide = () => {
       if (!shown) return;
       shown = false;
       cur = null;
       document.documentElement.classList.remove("is-cursor");
-      gsap.to(fol, { scale: 0, autoAlpha: 0, duration: 0.4, overwrite: true });
-      gsap.to(dot, { scale: 0, autoAlpha: 0, duration: 0.3, overwrite: true });
+      gsap.to(fol, { scale: 0, autoAlpha: 0, duration: 0.4, overwrite: "auto" });
+      gsap.to(dot, { scale: 0, autoAlpha: 0, duration: 0.3, overwrite: "auto" });
     };
-    const show = (e, it) => {
+    const show = (it) => {
       if (!active()) return hide();
       const src = it.dataset.img;
       let im = [...fol.children].find((i) => i.dataset.src === src);
@@ -647,26 +659,10 @@
       }
       if (!shown) {
         shown = true;
-        gsap.set(fol, {
-          x: e.clientX + 32,
-          y: e.clientY - fol.offsetHeight / 2,
-        });
-        gsap.to(fol, {
-          scale: 1,
-          autoAlpha: 1,
-          duration: 0.5,
-          ease: "out",
-          overwrite: true,
-        });
+        place(true);
+        gsap.to(fol, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "out", overwrite: "auto" });
+        gsap.to(dot, { scale: 1, autoAlpha: 1, duration: 0.45, ease: "out", overwrite: "auto" });
         document.documentElement.classList.add("is-cursor");
-        gsap.set(dot, { x: e.clientX, y: e.clientY });
-        gsap.to(dot, {
-          scale: 1,
-          autoAlpha: 1,
-          duration: 0.45,
-          ease: "out",
-          overwrite: true,
-        });
       }
       if (cur === im) return;
       cur = im;
@@ -677,23 +673,23 @@
         { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "out" },
       );
     };
-    on(list, "pointermove", (e) => {
-      if (!shown) return;
-      dX(e.clientX);
-      dY(e.clientY);
-      xT(Math.min(e.clientX + 32, innerWidth - fol.offsetWidth - 16));
-      yT(e.clientY - fol.offsetHeight / 2);
-    });
-    on(list, "pointerleave", hide);
-    on(
-      window,
-      "scroll",
-      () => {
-        if (shown && !list.matches(":hover")) hide();
-      },
-      { passive: true },
-    );
-    $$("[data-img]", list).forEach((it) => on(it, "pointerenter", (e) => show(e, it)));
+    /* o que está debaixo do rato decide tudo: serve para o movimento e para o scroll (a lista passa por baixo de um rato parado) */
+    const sync = () => {
+      if (px < 0) return;
+      const hit = document.elementFromPoint(px, py),
+        it = hit && list.contains(hit) ? hit.closest("[data-img]") : null;
+      if (!it) return hide();
+      show(it);
+      place(false);
+    };
+    on(window, "pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      px = e.clientX;
+      py = e.clientY;
+      if (shown || list.contains(e.target)) sync();
+    }, { passive: true });
+    on(window, "scroll", () => shown || px >= 0 ? sync() : 0, { passive: true });
+    on(document.documentElement, "pointerleave", hide);
     cleanups.push(() => {
       document.documentElement.classList.remove("is-cursor");
       gsap.killTweensOf([fol, dot]);
