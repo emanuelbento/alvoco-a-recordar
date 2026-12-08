@@ -284,6 +284,7 @@
     contactos: "Contactos",
     "em-memoria": "Em memória",
     documentos: "Documentos",
+    arquivo: "Arquivo",
     privacidade: "Privacidade",
     cookies: "Cookies",
   };
@@ -3686,6 +3687,597 @@
   function graca(m) {
     return gracaProp(m);
   }
+  /* ================= A SALA: o arquivo de filmes =================
+   Cada linha da lista vem da coleção Arquivo: data-slug, data-bunny (o ID do vídeo na Bunny),
+   a capa (.sala_capa) e a fita (.sala_fita, oito fotogramas lado a lado numa só imagem).
+   O filme corre num <video> próprio, a partir dos MP4 da Bunny, e só depois de aceitar os conteúdos externos. */
+  const SALA_CDN = "https://vz-b9b6e1dd-011.b-cdn.net/";
+  const GUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  const PRATELEIRAS = ["Encontros", "Memórias", "Saberes"];
+  const ICON = {
+    play: "M7 4v16l13-8z",
+    pause: "M6 4h4v16H6zM14 4h4v16h-4z",
+    som: "M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z",
+    mudo: "M3 9v6h4l5 4V5L7 9zm13.6-.4 1.4 1.4-2 2 2 2-1.4 1.4-2-2-2 2-1.4-1.4 2-2-2-2 1.4-1.4 2 2z",
+    ecra: "M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z",
+  };
+  function arquivo(m) {
+    const list = $(".sala_list", m),
+      rows = $$(".sala_row", m);
+    if (!list || !rows.length) return;
+    const secs = (d) => {
+      const p = (d || "").trim().split(":").map(Number);
+      return p.length === 2 && !p.some(isNaN) ? p[0] * 60 + p[1] : 0;
+    };
+    const fmt = (s) => {
+      s = Math.max(0, s | 0);
+      return String((s / 60) | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    };
+    const txt = (r, s) => ($(s, r)?.textContent || "").trim();
+    const src = (r, s) => {
+      const i = $(s, r);
+      return i && !i.classList.contains("w-dyn-bind-empty") ? i.getAttribute("src") || "" : "";
+    };
+    const F = rows.map((r, i) => {
+      const y = txt(r, '[data-f="ano"]'),
+        g = (r.dataset.bunny || "").match(GUID);
+      return {
+        r,
+        li: r.closest(".sala_item") || r,
+        i,
+        n: txt(r, ".sala_n"),
+        t: txt(r, ".sala_t"),
+        w: txt(r, '[data-f="onde"]'),
+        y: y || "sem data",
+        d: txt(r, '[data-f="dura"]'),
+        k: txt(r, ".sala_k"),
+        slug: r.dataset.slug || "",
+        g: g && g[0],
+        fita: src(r, ".sala_fita"),
+        capa: src(r, ".sala_capa"),
+      };
+    });
+
+    /* cada linha: ligação própria (#slug), rótulo completo para leitores de ecrã e a linha de baixo do cartão no telemóvel */
+    F.forEach((x) => {
+      const ano = $('[data-f="ano"]', x.r);
+      if (ano && !ano.textContent.trim()) ano.textContent = "s/d";
+      x.r.setAttribute("href", "#" + x.slug);
+      x.r.setAttribute("aria-label", `${x.t}, ${x.w}, ${x.y}, ${x.d}`);
+      x.r.dataset.i = x.i;
+      const k = $(".sala_k", x.r);
+      if (k) {
+        k.dataset.meta = `  ·  ${x.y}  ·  ${x.d}`;
+        if (!$("i", k)) k.insertAdjacentHTML("beforeend", '<i aria-hidden="true">Ver</i>');
+      }
+    });
+
+    /* prateleiras, com contagem, e o total de filmes e minutos */
+    const shelf = $(".sala_shelf", m),
+      count = $(".sala_count", m);
+    const countTxt = (a) => {
+      const s = a.reduce((t, x) => t + secs(x.d), 0);
+      return `${a.length} ${a.length === 1 ? "filme" : "filmes"}, ${Math.floor(s / 60)} min ${s % 60} s`;
+    };
+    if (count) count.textContent = countTxt(F);
+    if (shelf) {
+      const ks = [...new Set([...PRATELEIRAS, ...F.map((x) => x.k)])].filter((k) => F.some((x) => x.k === k));
+      shelf.innerHTML = [["*", "Tudo", F.length], ...ks.map((k) => [k, k, F.filter((x) => x.k === k).length])]
+        .map(
+          ([k, l, c], j) =>
+            `<button type="button" data-k="${k}" aria-pressed="${j === 0}">${l}<sup aria-hidden="true">${c}</sup><span class="u-sr-only"> (${c})</span></button>`,
+        )
+        .join("");
+      $$(".u-sr-only", shelf).forEach((s) => (s.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"));
+      on(shelf, "click", (e) => {
+        const b = e.target.closest("button[data-k]");
+        if (!b || b.getAttribute("aria-pressed") === "true") return;
+        $$("button", shelf).forEach((o) => o.setAttribute("aria-pressed", o === b));
+        const k = b.dataset.k,
+          before = new Map(F.map((x) => [x, x.li.hidden ? null : x.li.getBoundingClientRect().top]));
+        F.forEach((x) => (x.li.hidden = !(k === "*" || x.k === k)));
+        if (count) count.textContent = countTxt(F.filter((x) => !x.li.hidden));
+        hide();
+        if (RM) return;
+        let j = 0;
+        F.forEach((x) => {
+          if (x.li.hidden) return;
+          const was = before.get(x),
+            now = x.li.getBoundingClientRect().top;
+          if (was == null)
+            x.li.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], {
+              duration: 700,
+              delay: 60 * j,
+              easing: "cubic-bezier(.16,1,.3,1)",
+              fill: "backwards",
+            });
+          else if (was !== now)
+            x.li.animate([{ transform: `translateY(${was - now}px)` }, { transform: "none" }], {
+              duration: 800,
+              easing: "cubic-bezier(.625,.05,0,1)",
+            });
+          j++;
+        });
+      });
+    }
+
+    /* entrada: os títulos sobem um a um quando a lista aparece */
+    const titles = F.map((x) => $(".sala_t", x.r)).filter(Boolean);
+    if (!RM && titles.length) {
+      gsap.set(titles, { yPercent: 108 });
+      when(list, () =>
+        gsap.to(titles, { yPercent: 0, duration: 1.1, stagger: 0.07, ease: "out", delay: 0.12, clearProps: "transform" }),
+      );
+    }
+
+    /* ---------- a fita: y preso à linha, x segue o rato com atraso e inclina com a velocidade ---------- */
+    const reel = el("div", "sala_reel", { "aria-hidden": "true" }, '<span class="sala_tc">00:00</span>');
+    const tc = $(".sala_tc", reel);
+    document.body.append(reel);
+    cleanups.push(() => reel.remove());
+    const wide = () => FINE && innerWidth >= 900;
+    let cur = -1,
+      fr = 0,
+      tick = 0,
+      mx = innerWidth / 2,
+      ty = 0,
+      rx = mx,
+      ry = 0,
+      rot = 0,
+      lo = 0,
+      hi = 0;
+    const loaded = new Set();
+    const sprite = (x) => {
+      if (x.fita && !loaded.has(x.fita)) {
+        loaded.add(x.fita);
+        const im = new Image();
+        im.decoding = "async";
+        im.src = x.fita;
+      }
+    };
+    const paint = (node, x, f) => {
+      if (x.fita) {
+        node.classList.remove("is-capa");
+        node.style.backgroundImage = `url("${x.fita}")`;
+        node.style.backgroundPosition = `${(f * 100) / 7}% 0`;
+      } else {
+        node.classList.add("is-capa");
+        node.style.backgroundImage = x.capa ? `url("${x.capa}")` : "";
+      }
+    };
+    const step = () => {
+      if (cur < 0) return;
+      paint(reel, F[cur], fr);
+      tc.textContent = fmt((secs(F[cur].d) * (fr + 0.5)) / 8);
+      fr = (fr + 1) % 8;
+    };
+    /* a fita fica sempre logo abaixo da linha (ou acima, sem espaço) e nunca entra nas colunas de dados */
+    const bounds = (i) => {
+      const r = F[i].r,
+        w = reel.offsetWidth,
+        meta = $$(".sala_m, .sala_k", r)
+          .map((e) => e.getBoundingClientRect())
+          .filter((b) => b.width)[0];
+      lo = $(".sala_t-mask", r).getBoundingClientRect().left;
+      hi = Math.max(lo, (meta ? meta.left : innerWidth) - w - 40);
+    };
+    const anchorY = (i) => {
+      const r = F[i].r.getBoundingClientRect(),
+        h = reel.offsetHeight;
+      return r.bottom + h + 12 < innerHeight ? r.bottom + h / 2 + 12 : r.top - h / 2 - 12;
+    };
+    const show = (i) => {
+      if (i === cur) return;
+      const firstShow = cur < 0;
+      cur = i;
+      F.forEach((x) => x.r.classList.toggle("is-on", x.i === i));
+      list.classList.add("is-hov");
+      fr = 0;
+      clearInterval(tick);
+      if (F[i].fita) reel.style.backgroundSize = "";
+      else reel.style.backgroundSize = "cover";
+      step();
+      if (!RM && F[i].fita) tick = setInterval(step, 420);
+      bounds(i);
+      ty = anchorY(i);
+      if (firstShow) {
+        ry = ty;
+        rx = Math.min(Math.max(mx - reel.offsetWidth / 2, lo), hi);
+      }
+      reel.classList.add("is-on");
+    };
+    const hide = () => {
+      cur = -1;
+      clearInterval(tick);
+      reel.classList.remove("is-on");
+      list.classList.remove("is-hov");
+      F.forEach((x) => x.r.classList.remove("is-on"));
+    };
+    cleanups.push(() => clearInterval(tick));
+    on(list, "pointerover", (e) => {
+      if (!wide() || e.pointerType === "touch") return;
+      const r = e.target.closest(".sala_row");
+      if (r) {
+        sprite(F[+r.dataset.i]);
+        show(+r.dataset.i);
+      }
+    });
+    on(list, "pointerleave", hide);
+    on(list, "focusin", (e) => {
+      const r = e.target.closest(".sala_row");
+      r && sprite(F[+r.dataset.i]);
+    });
+    on(window, "pointermove", (e) => (mx = e.clientX), { passive: true });
+    on(window, "scroll", () => cur >= 0 && (ty = anchorY(cur)), { passive: true });
+    const loop = () => {
+      if (cur < 0 && !reel.classList.contains("is-on")) return;
+      const h = reel.offsetHeight,
+        tx = Math.min(Math.max(mx - reel.offsetWidth / 2, lo), hi),
+        px = rx;
+      rx += (tx - rx) * (RM ? 1 : 0.12);
+      ry += (ty - ry) * (RM ? 1 : 0.16);
+      rot += ((rx - px) * 0.35 - rot) * 0.1;
+      rot = Math.max(-4, Math.min(4, rot));
+      reel.style.transform = `translate3d(${rx}px,${ry - h / 2}px,0) rotate(${RM ? 0 : rot}deg)`;
+    };
+    gsap.ticker.add(loop);
+    cleanups.push(() => gsap.ticker.remove(loop));
+
+    /* ---------- a sala ---------- */
+    const svg = (d, c = "") => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path ${c}d="${d}"/></svg>`;
+    const room = el(
+      "div",
+      "sala_room",
+      { role: "dialog", "aria-modal": "true", "aria-labelledby": "sala-ct", "data-lenis-prevent": "" },
+      `<div class="sala_stage">
+        <div class="sala_screen">
+          <div class="sala_poster" aria-hidden="true"></div>
+          <video playsinline preload="none" disablepictureinpicture></video>
+          <div class="sala_ask"><p>Este filme vem da Bunny, um serviço de fora do site. Para o ver, aceitas os conteúdos externos.</p><div class="sala_ask-row"><button class="sala_pill" data-a="yes" type="button"><b>${svg(ICON.play)}</b>Aceitar e ver</button><a href="/cookies">Saber mais</a></div></div>
+          <button class="sala_big" data-a="toggle" type="button" aria-label="Continuar">${svg(ICON.play)}</button>
+          <div class="sala_end"><div><small>A seguir</small><strong class="sala_nx"></strong></div><button class="sala_pill" data-a="next" type="button"><b>${svg(ICON.play)}</b>Ver o seguinte</button><button class="sala_again" data-a="again" type="button">Ver outra vez</button></div>
+          <div class="sala_hud">
+            <button class="sala_ic" data-a="toggle" data-pp type="button" aria-label="Pausa">${svg(ICON.pause, 'class="sala_ppi" ')}</button>
+            <span class="sala_time">00:00 / 00:00</span>
+            <div class="sala_scrub" role="slider" tabindex="0" aria-label="Posição no filme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sala_scrub-tr"><i class="sala_scrub-bf"></i><i class="sala_scrub-pl"></i></div><i class="sala_scrub-kn"></i></div>
+            <button class="sala_ic" data-a="mute" type="button" aria-label="Tirar o som">${svg(ICON.som, 'class="sala_mui" ')}</button>
+            <button class="sala_ic" data-a="fs" type="button" aria-label="Ecrã inteiro">${svg(ICON.ecra)}</button>
+          </div>
+        </div>
+        <div class="sala_credits">
+          <p class="sala_kicker"></p>
+          <h2 id="sala-ct"></h2>
+          <p class="sala_cm"></p>
+          <nav aria-label="Outros filmes"><button data-a="prev" type="button">Anterior</button><button data-a="next" type="button">Seguinte</button></nav>
+        </div>
+        <p class="sala_rotate" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Roda o telemóvel para ver em grande</p>
+      </div>
+      <button class="sala_lights" data-a="close" type="button">Acender as luzes</button>`,
+    );
+    document.body.append(room);
+    const q = (s) => $(s, room);
+    const scr = q(".sala_screen"),
+      vid = q("video"),
+      poster = q(".sala_poster"),
+      sc = q(".sala_scrub"),
+      pl = q(".sala_scrub-pl"),
+      bf = q(".sala_scrub-bf"),
+      kn = q(".sala_scrub-kn"),
+      time = q(".sala_time"),
+      pp = q("[data-pp]");
+    let open = -1,
+      lastFocus = null,
+      idleT = 0,
+      drag = false,
+      tries = [];
+    const isOpen = () => html.classList.contains("sala-dark");
+    const S = (c) => {
+      scr.classList.remove("is-ask", "is-playing", "is-paused", "is-ended");
+      c && scr.classList.add(c);
+    };
+    /* a qualidade vem da largura real do ecrã; em telemóvel fica no máximo em 720p, para poupar dados */
+    const renditions = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2),
+        w = Math.max(scr.clientWidth, innerWidth < 900 ? Math.max(innerWidth, innerHeight) : 0) * dpr;
+      const all = ["1080p", "720p", "480p"];
+      const top = w >= 1600 && FINE ? 0 : w >= 900 ? 1 : 2;
+      return all.slice(top);
+    };
+    const load = () => {
+      const x = F[open];
+      if (!x.g) return;
+      tries = renditions();
+      vid.src = SALA_CDN + x.g + "/play_" + tries.shift() + ".mp4";
+    };
+    on(vid, "error", () => {
+      if (open < 0 || !vid.getAttribute("src")) return;
+      const nx = tries.shift();
+      if (!nx) return S("is-paused");
+      const t = vid.currentTime;
+      vid.src = SALA_CDN + F[open].g + "/play_" + nx + ".mp4";
+      vid.currentTime = t;
+      vid.play().catch(() => S("is-paused"));
+    });
+    const begin = () => {
+      load();
+      S("is-playing");
+      vid.play().catch(() => S("is-paused"));
+      nudge();
+    };
+    const setFilm = (i, f = 3) => {
+      const x = F[i];
+      open = i;
+      paint(poster, x, f);
+      q(".sala_kicker").textContent = `${x.n} · ${x.k}`;
+      q("#sala-ct").textContent = x.t;
+      q(".sala_cm").textContent = `${x.w} · ${x.y} · ${x.d}`;
+      q(".sala_nx").textContent = F[(i + 1) % F.length].t;
+      vid.setAttribute("aria-label", x.t);
+      vid.removeAttribute("src");
+      vid.load();
+      pl.style.transform = bf.style.transform = "scaleX(0)";
+      kn.style.left = "0%";
+      time.textContent = `00:00 / ${fmt(secs(x.d))}`;
+      if (isOpen() && x.slug) history.replaceState(history.state, "", "#" + x.slug);
+      if (externos()) begin();
+      else {
+        S("is-ask");
+        setTimeout(() => q('[data-a="yes"]').focus({ preventScroll: true }), 400);
+      }
+    };
+    /* abrir: o ecrã nasce da fita (ou da imagem do cartão) e cresce até ao seu lugar */
+    const flipFrom = (from, dir) => {
+      if (RM || !from) return null;
+      const a = from.getBoundingClientRect(),
+        b = scr.getBoundingClientRect();
+      if (!a.width || !b.width) return null;
+      const k = [
+        { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
+        { transform: "none" },
+      ];
+      return scr.animate(dir < 0 ? k.reverse() : k, {
+        duration: dir < 0 ? 650 : 1000,
+        easing: dir < 0 ? "cubic-bezier(.625,.05,0,1)" : "cubic-bezier(.16,1,.3,1)",
+        fill: "both",
+      });
+    };
+    const thumbOf = (i) => {
+      const t = $(".sala_thumb", F[i].r);
+      return t && t.offsetParent && t.getBoundingClientRect().bottom > 0 && t.getBoundingClientRect().top < innerHeight ? t : null;
+    };
+    const openFilm = (i) => {
+      if (!F[i] || !F[i].g) return;
+      lastFocus = document.activeElement;
+      const fromReel = cur === i && reel.classList.contains("is-on"),
+        f = fromReel ? (fr + 7) % 8 : 3,
+        from = fromReel ? reel : thumbOf(i);
+      hide();
+      stop();
+      document.body.classList.add("lock");
+      html.classList.add("sala-dark");
+      setFilm(i, f);
+      if (F[i].slug) history.replaceState(history.state, "", "#" + F[i].slug);
+      if (!flipFrom(from, 1))
+        scr.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], {
+          duration: RM ? 1 : 800,
+          easing: "cubic-bezier(.16,1,.3,1)",
+        });
+      requestAnimationFrame(() => html.classList.add("sala-shown"));
+    };
+    const reset = () => {
+      html.classList.remove("sala-dark", "sala-shown");
+      document.body.classList.remove("lock");
+      scr.getAnimations().forEach((a) => a.cancel());
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      S();
+      open = -1;
+      start();
+    };
+    const close = () => {
+      if (!isOpen()) return;
+      vid.pause();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      try {
+        screen.orientation?.unlock?.();
+      } catch (e) {}
+      const i = open;
+      html.classList.remove("sala-shown");
+      history.replaceState(history.state, "", location.pathname + location.search);
+      const done = () => {
+        reset();
+        (lastFocus && lastFocus.isConnected ? lastFocus : F[i].r).focus({ preventScroll: true });
+      };
+      const a = flipFrom(thumbOf(i), -1);
+      if (a) a.onfinish = done;
+      else
+        scr.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.97)" }], {
+          duration: RM ? 1 : 450,
+          easing: "cubic-bezier(.625,.05,0,1)",
+          fill: "forwards",
+        }).onfinish = done;
+    };
+    cleanups.push(() => {
+      if (isOpen()) reset();
+      if (document.fullscreenElement === room) document.exitFullscreen().catch(() => {});
+      clearTimeout(idleT);
+      room.remove();
+    });
+
+    /* Android: ao carregar em ver com o telemóvel de pé, pede ecrã inteiro deitado. No iPhone basta rodar. */
+    const tryLandscape = () => {
+      if (wide() || !matchMedia("(orientation: portrait)").matches || !room.requestFullscreen) return;
+      room
+        .requestFullscreen({ navigationUI: "hide" })
+        .then(() => screen.orientation?.lock?.("landscape"))
+        .catch(() => {});
+    };
+    const toggle = () => {
+      if (scr.classList.contains("is-ask") || scr.classList.contains("is-ended")) return;
+      if (!vid.getAttribute("src")) return begin();
+      vid.paused ? vid.play().catch(() => {}) : vid.pause();
+    };
+    const mute = () => {
+      vid.muted = !vid.muted;
+      const b = q('[data-a="mute"]');
+      b.setAttribute("aria-label", vid.muted ? "Pôr o som" : "Tirar o som");
+      q(".sala_mui").setAttribute("d", vid.muted ? ICON.mudo : ICON.som);
+    };
+    const full = () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (scr.requestFullscreen) scr.requestFullscreen().catch(() => {});
+      else vid.webkitEnterFullscreen?.();
+    };
+    const go_ = (d) => setFilm((open + d + F.length) % F.length);
+    on(list, "click", (e) => {
+      const r = e.target.closest(".sala_row");
+      if (!r || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      openFilm(+r.dataset.i);
+    });
+    on(room, "click", (e) => {
+      const b = e.target.closest("[data-a]");
+      if (!b) return;
+      const a = b.dataset.a;
+      if (a === "close") close();
+      else if (a === "yes") {
+        setConsent("aceitar");
+        begin();
+        pp.focus({ preventScroll: true });
+        tryLandscape();
+      } else if (a === "toggle") toggle();
+      else if (a === "prev") go_(-1);
+      else if (a === "next") go_(1);
+      else if (a === "again") {
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+      } else if (a === "mute") mute();
+      else if (a === "fs") full();
+    });
+
+    /* comandos */
+    const ppIcon = (paused) => {
+      q(".sala_ppi").setAttribute("d", paused ? ICON.play : ICON.pause);
+      pp.setAttribute("aria-label", paused ? "Continuar" : "Pausa");
+    };
+    on(vid, "play", () => {
+      S("is-playing");
+      ppIcon(false);
+      nudge();
+    });
+    on(vid, "pause", () => {
+      if (!vid.ended && vid.getAttribute("src")) {
+        S("is-paused");
+        ppIcon(true);
+      }
+    });
+    on(vid, "ended", () => {
+      S("is-ended");
+      q('.sala_end [data-a="next"]').focus({ preventScroll: true });
+    });
+    const upd = () => {
+      if (open < 0) return;
+      const d = vid.duration || secs(F[open].d) || 1,
+        p = Math.min(1, vid.currentTime / d);
+      pl.style.transform = `scaleX(${p})`;
+      kn.style.left = p * 100 + "%";
+      time.textContent = `${fmt(vid.currentTime)} / ${fmt(d)}`;
+      sc.setAttribute("aria-valuenow", Math.round(p * 100));
+      sc.setAttribute("aria-valuetext", fmt(vid.currentTime));
+    };
+    on(vid, "timeupdate", upd);
+    on(vid, "progress", () => {
+      if (vid.buffered.length && vid.duration)
+        bf.style.transform = `scaleX(${vid.buffered.end(vid.buffered.length - 1) / vid.duration})`;
+    });
+    on(vid, "click", () => {
+      if (FINE) toggle();
+      else if (scr.classList.contains("is-idle")) nudge();
+      else toggle();
+    });
+    const seek = (e) => {
+      const r = sc.getBoundingClientRect(),
+        p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      if (vid.duration) vid.currentTime = p * vid.duration;
+      upd();
+    };
+    on(sc, "pointerdown", (e) => {
+      drag = true;
+      sc.classList.add("is-drag");
+      sc.setPointerCapture(e.pointerId);
+      seek(e);
+    });
+    on(sc, "pointermove", (e) => drag && seek(e));
+    const up = () => {
+      drag = false;
+      sc.classList.remove("is-drag");
+      nudge();
+    };
+    on(sc, "pointerup", up);
+    on(sc, "pointercancel", up);
+    on(sc, "keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      e.stopPropagation();
+      vid.currentTime += e.key === "ArrowRight" ? 5 : -5;
+      upd();
+    });
+    /* os comandos somem quando o filme corre e ninguém mexe */
+    const nudge = () => {
+      scr.classList.remove("is-idle");
+      clearTimeout(idleT);
+      idleT = setTimeout(() => {
+        if (!drag && !vid.paused) scr.classList.add("is-idle");
+      }, 2400);
+    };
+    on(scr, "pointermove", nudge);
+    on(scr, "pointerdown", nudge);
+
+    /* teclado: Esc fecha, espaço ou K pausa, setas andam 5 s, M som, F ecrã inteiro; o foco fica preso na sala */
+    on(document, "keydown", (e) => {
+      if (!isOpen()) return;
+      if (e.key === "Escape" && !document.fullscreenElement) return close();
+      if (e.target.closest("button,a") && (e.key === " " || e.key === "Enter")) return;
+      if (e.key === " " || e.key === "k") {
+        e.preventDefault();
+        toggle();
+        nudge();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        if (!vid.getAttribute("src")) return;
+        vid.currentTime += e.key === "ArrowRight" ? 5 : -5;
+        nudge();
+      } else if (e.key === "m") mute();
+      else if (e.key === "f") full();
+      else if (e.key === "Tab") {
+        const f = $$("button,a,[tabindex='0']", room).filter((x) => x.offsetParent || x.getClientRects().length);
+        const a = f[0],
+          z = f[f.length - 1];
+        if (!room.contains(document.activeElement)) {
+          e.preventDefault();
+          a.focus();
+        } else if (e.shiftKey && document.activeElement === a) {
+          e.preventDefault();
+          z.focus();
+        } else if (!e.shiftKey && document.activeElement === z) {
+          e.preventDefault();
+          a.focus();
+        }
+      }
+    });
+
+    /* ligação direta: /arquivo#o-sino abre o filme */
+    const fromHash = () => {
+      const s = decodeURIComponent(location.hash.slice(1));
+      const x = s && F.find((f) => f.slug === s);
+      if (x && open !== x.i) {
+        if (isOpen()) setFilm(x.i);
+        else openFilm(x.i);
+      }
+    };
+    on(window, "hashchange", fromHash);
+    if (location.hash.length > 1) gate.then(inCtx(() => setTimeout(fromHash, 350)));
+  }
 
   /* ================= MOUNT ================= */
   let ro = null,
@@ -3713,6 +4305,7 @@
         agenda,
         contactos,
         graca,
+        arquivo,
       }[page]?.(m, firstLoad);
       join(m);
       propAfter(m);
