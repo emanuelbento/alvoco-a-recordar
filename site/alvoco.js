@@ -3939,7 +3939,7 @@
           <video playsinline preload="none" disablepictureinpicture></video>
           <div class="sala_ask"><p>Este filme vem da Bunny, um serviço de fora do site. Para o ver, aceitas os conteúdos externos.</p><div class="sala_ask-row"><button class="sala_pill" data-a="yes" type="button"><b>${svg(ICON.play)}</b>Aceitar e ver</button><a href="/cookies">Saber mais</a></div></div>
           <button class="sala_big" data-a="toggle" type="button" aria-label="Continuar">${svg(ICON.play)}</button>
-          <div class="sala_end"><div><small>A seguir</small><strong class="sala_nx"></strong></div><button class="sala_pill" data-a="next" type="button"><b>${svg(ICON.play)}</b>Ver o seguinte</button><button class="sala_again" data-a="again" type="button">Ver outra vez</button></div>
+          <div class="sala_end"><div><small>A seguir</small><strong class="sala_nx"></strong></div><button class="sala_pill" data-a="next" type="button"><b>${svg(ICON.play)}</b><span class="sala_go">Ver o seguinte</span><i class="sala_ring" aria-hidden="true"></i></button><p class="sala_cd" aria-live="polite"></p><div class="sala_end-row"><button class="sala_again" data-a="again" type="button">Ver outra vez</button><button class="sala_again" data-a="stay" type="button">Ficar aqui</button></div></div>
           <div class="sala_hud">
             <button class="sala_ic" data-a="toggle" data-pp type="button" aria-label="Pausa">${svg(ICON.pause, 'class="sala_ppi" ')}</button>
             <span class="sala_time">00:00 / 00:00</span>
@@ -4009,6 +4009,7 @@
       nudge();
     };
     const setFilm = (i, f = 3) => {
+      stopCd();
       const x = F[i];
       open = i;
       paint(poster, x, f);
@@ -4069,6 +4070,7 @@
       requestAnimationFrame(() => html.classList.add("sala-shown"));
     };
     const reset = () => {
+      stopCd();
       html.classList.remove("sala-dark", "sala-shown");
       document.body.classList.remove("lock");
       scr.getAnimations().forEach((a) => a.cancel());
@@ -4153,7 +4155,11 @@
       } else if (a === "toggle") toggle();
       else if (a === "prev") go_(-1);
       else if (a === "next") go_(1);
-      else if (a === "again") {
+      else if (a === "stay") {
+        stopCd();
+        q('[data-a="stay"]').hidden = true;
+      } else if (a === "again") {
+        stopCd();
         vid.currentTime = 0;
         vid.play().catch(() => {});
       } else if (a === "mute") mute();
@@ -4176,9 +4182,36 @@
         ppIcon(true);
       }
     });
+    /* no fim, o seguinte começa sozinho passados alguns segundos; o último filme não salta para o primeiro */
+    const WAIT = 8;
+    let cdT = 0;
+    const stopCd = () => {
+      clearInterval(cdT);
+      cdT = 0;
+      scr.classList.remove("is-cd");
+      q(".sala_cd").textContent = "";
+    };
+    cleanups.push(stopCd);
     on(vid, "ended", () => {
       S("is-ended");
+      const last = open === F.length - 1;
+      q(".sala_go").textContent = last ? "Ver o primeiro" : "Ver o seguinte";
+      q('[data-a="stay"]').hidden = last;
       q('.sala_end [data-a="next"]').focus({ preventScroll: true });
+      if (last) return;
+      let n = WAIT;
+      const cd = q(".sala_cd");
+      cd.textContent = `Começa daqui a ${n} s`;
+      scr.style.setProperty("--wait", WAIT + "s");
+      scr.classList.add("is-cd");
+      cdT = setInterval(() => {
+        n--;
+        if (n > 0) cd.textContent = `Começa daqui a ${n} s`;
+        else {
+          stopCd();
+          go_(1);
+        }
+      }, 1000);
     });
     const upd = () => {
       if (open < 0) return;

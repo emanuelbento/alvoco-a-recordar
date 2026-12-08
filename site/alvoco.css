@@ -6262,3 +6262,67 @@ html.sala-shown .sala_stage > :is(.sala_credits, .sala_rotate) {
     animation: none !important;
   }
 }
+/* com o filme a correr, a imagem de espera sai: nada espreita por baixo do vídeo */
+.sala_poster {
+  transition:
+    filter 0.8s var(--ease),
+    opacity 0.4s var(--ease);
+}
+.sala_screen:is(.is-playing, .is-paused, .is-ended) .sala_poster {
+  opacity: 0;
+}
+/* comandos escondidos de todo, não só transparentes */
+.sala_screen.is-playing.is-idle .sala_hud {
+  visibility: hidden;
+  transition:
+    opacity 0.5s var(--ease),
+    translate 0.6s var(--out),
+    visibility 0s 0.6s;
+}
+/* o fim: contagem para o filme seguinte, com um anel no botão */
+.sala_pill {
+  position: relative;
+  overflow: hidden;
+}
+.sala_ring {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--v-n);
+  opacity: 0.35;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.sala_screen.is-cd .sala_ring {
+  animation: sala-wait var(--wait, 8s) linear forwards;
+}
+@keyframes sala-wait {
+  to {
+    transform: scaleX(1);
+  }
+}
+.sala_cd {
+  min-height: 1em;
+  margin: 0;
+  font: 500 13px/1 var(--sans);
+  color: var(--st3);
+  font-variant-numeric: tabular-nums;
+}
+.sala_end-row {
+  display: flex;
+  gap: var(--s3);
+  justify-content: center;
+}
+.sala_again[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  .sala_end {
+    gap: var(--s2);
+  }
+  .sala_end strong {
+    font-size: 22px;
+  }
+}
