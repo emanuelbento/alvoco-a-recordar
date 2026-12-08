@@ -6584,3 +6584,74 @@ html.sala-shown .sala_stage > :is(.sala_credits, .sala_rotate) {
     margin-top: 0;
   }
 }
+
+/* ================= a lanterna nos cabeçalhos interiores =================
+   Fundo de noite, a fotografia da página por trás, apagada; a luz revela-a (JS: lanterna()).
+   As regras por página entram já no primeiro desenho, antes do JS, para não haver salto. */
+main[data-page="sobre"] .section_page-header,
+.section_page-header.is-lanterna {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  background-color: var(--v-n);
+}
+main[data-page="sobre"] .section_page-header + .section_picture {
+  display: none;
+}
+.lanterna_img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #000;
+  pointer-events: none;
+}
+.lanterna_img i {
+  position: absolute;
+  inset: 0;
+  background: var(--src) 50% 50% / cover no-repeat;
+}
+.lanterna_img .is-off {
+  filter: brightness(0.22) saturate(0.4) contrast(1.15);
+}
+.lanterna_img .is-on {
+  filter: brightness(1.45) saturate(1.1);
+  --m: radial-gradient(
+    circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%),
+    #000 0,
+    #000 34%,
+    rgb(0 0 0 / 0.55) 58%,
+    rgb(0 0 0 / 0.18) 78%,
+    transparent 100%
+  );
+  -webkit-mask: var(--m);
+  mask: var(--m);
+}
+.lanterna_img .is-glow {
+  background: radial-gradient(
+    circle calc(var(--lr, 0px) * 0.9) at var(--lx, 50%) var(--ly, 50%),
+    rgb(255 226 166 / 0.14),
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+/* véu por baixo do título: a luz nunca tira a leitura */
+.section_page-header.is-lanterna::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 62%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(12 21 16 / 0.8) 0, rgb(12 21 16 / 0.32) 40%, transparent 75%);
+}
+html:is(.prop, .wf-design-mode) .section_page-header.is-lanterna .heading-style-h1 {
+  color: var(--w);
+  text-shadow: 0 2px 40px rgb(0 0 0 / 0.35);
+}
+
+/* Sobre: os capítulos começam na noite antes de o JS tomar conta da cor */
+main[data-page="sobre"] .section_about-chapters {
+  background-color: var(--v-n);
+  color: var(--w);
+}

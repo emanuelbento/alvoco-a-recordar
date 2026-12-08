@@ -2617,7 +2617,10 @@
       const v = (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
       return (v[0] * 0.299 + v[1] * 0.587 + v[2] * 0.114) / 255;
     };
-    const cols = chs.map((c) => {
+    /* à noite: do 15.08 (noite fechada) a 2026 (o nascer do sol); 2025, o ano do fogo, fica em brasa */
+    const NOITE = ["#0c1510", "#111d16", "#1b2a1f", "#2e4632", "#1d120c", "#e9ece4"];
+    const cols = chs.map((c, i) => {
+      if (NOITE[i]) return { bg: NOITE[i], fg: i === NOITE.length - 1 ? "rgb(27, 42, 31)" : "rgb(246, 248, 243)" };
       const cs = getComputedStyle(c);
       return { bg: cs.backgroundColor, fg: cs.color };
     });
@@ -3837,6 +3840,95 @@
     });
   }
 
+
+  /* ================= A LANTERNA =================
+     Nos cabeçalhos das páginas interiores a fotografia da página está lá, apagada, e uma luz quente revela-a:
+     segue o rato no computador e desce com o scroll no telemóvel. O título está sempre por cima de um véu escuro.
+     A fotografia é a da secção .section_picture logo a seguir ao cabeçalho, que deixa de se ver (CSS). */
+  const LANTERNA = { sobre: { x: 0.52, y: 0.5 } };
+  function lanterna(m) {
+    const cfg = LANTERNA[m.dataset.page],
+      ph = cfg && $(".section_page-header", m),
+      img = ph && $(".section_picture img", m);
+    if (!img) return;
+    const src = img.currentSrc || img.getAttribute("src");
+    if (!src) return;
+    ph.classList.add("is-lanterna");
+    const box = el("div", "lanterna_img", { "aria-hidden": "true" }, '<i class="is-off"></i><i class="is-on"></i><i class="is-glow"></i>');
+    box.style.setProperty("--src", `url("${src}")`);
+    ph.prepend(box);
+    cleanups.push(() => {
+      box.remove();
+      ph.classList.remove("is-lanterna", "is-lit");
+    });
+    let W = 0,
+      H = 0,
+      R = 0;
+    const size = () => {
+      W = ph.offsetWidth;
+      H = ph.offsetHeight;
+      R = Math.max(W, H) * (FINE ? 0.34 : 0.36);
+    };
+    size();
+    on(window, "resize", size, { passive: true });
+    const put = (x, y, r) => {
+      ph.style.setProperty("--lx", x.toFixed(1) + "px");
+      ph.style.setProperty("--ly", y.toFixed(1) + "px");
+      ph.style.setProperty("--lr", r.toFixed(1) + "px");
+    };
+    /* sem movimento: luz parada no ponto que a fotografia pede */
+    if (RM) {
+      put(W * cfg.x, H * cfg.y, R * 0.9);
+      ph.classList.add("is-lit");
+      return;
+    }
+    let tx = W * cfg.x,
+      ty = H * cfg.y,
+      x = tx,
+      y = ty,
+      r = 0,
+      inside = false,
+      live = true,
+      t0 = 0;
+    gate.then(inCtx(() => (t0 = performance.now() + 250)));
+    if (FINE) {
+      on(ph, "pointermove", (e) => {
+        const b = ph.getBoundingClientRect();
+        tx = e.clientX - b.left;
+        ty = e.clientY - b.top;
+        inside = true;
+      });
+      on(ph, "pointerleave", () => {
+        inside = false;
+        tx = W * cfg.x;
+        ty = H * cfg.y;
+      });
+    }
+    /* a luz só trabalha enquanto o cabeçalho se vê */
+    ScrollTrigger.create({ trigger: ph, start: "top bottom", end: "bottom top", onToggle: (st) => (live = st.isActive) });
+    const tick = () => {
+      if (!live || !t0) return;
+      const t = performance.now(),
+        p = Math.min(1, Math.max(0, (t - t0) / 1400)),
+        /* acende à segunda, com dois tremores curtos, e depois respira */
+        ig = (1 - Math.pow(1 - p, 3)) * (p < 0.35 ? (Math.sin(p * 60) > 0.2 ? 1 : 0.35) : 1),
+        br = 1 + Math.sin(t / 900) * 0.025 + Math.sin(t / 330) * 0.012;
+      if (!FINE) {
+        /* no telemóvel desce da aldeia até à calçada com o scroll */
+        const q = Math.min(1, Math.max(0, -ph.getBoundingClientRect().top / (H * 0.8)));
+        tx = W * (cfg.x + 0.1 - 0.34 * q);
+        ty = H * (cfg.y - 0.04 + 0.34 * q);
+      }
+      x += (tx - x) * (FINE ? 0.09 : 0.06);
+      y += (ty - y) * (FINE ? 0.09 : 0.06);
+      r += (R * (FINE && inside ? 1 : 0.85) * br * ig - r) * 0.12;
+      put(x, y, r);
+      if (p >= 1 && !ph.classList.contains("is-lit")) ph.classList.add("is-lit");
+    };
+    gsap.ticker.add(tick);
+    cleanups.push(() => gsap.ticker.remove(tick));
+  }
+
   /* ================= A SALA: o arquivo de filmes =================
    Cada linha da lista vem da coleção Arquivo: data-slug, data-bunny (o ID do vídeo na Bunny),
    a capa (.sala_capa) e a fita (.sala_fita, oito fotogramas lado a lado numa só imagem).
@@ -4542,6 +4634,7 @@
         legalSpy(m);
         filme(m);
         salaHome(m);
+        lanterna(m);
         ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
         reveal(m);
         navInit(m.dataset.tema || "");
