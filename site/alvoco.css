@@ -5176,3 +5176,48 @@ html.wf-design-mode .cal_month > * {
 .home-index_role:not(.w-dyn-bind-empty) ~ .is-fallback {
   display: none;
 }
+/* Agenda: os encontros em vídeo, dentro do cartão escuro do calendário */
+.agenda-videos {
+  margin-top: var(--s7);
+  padding-left: max(var(--_layout---gutter, clamp(20px, 3.4vw, 56px)), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--_layout---gutter, clamp(20px, 3.4vw, 56px)), env(safe-area-inset-right, 0px));
+}
+.agenda-videos_head {
+  display: grid;
+  gap: var(--s1);
+  margin-bottom: var(--s5);
+}
+.agenda-videos .text-style-label {
+  color: rgb(246 248 243 / 0.66);
+}
+.agenda-videos .heading-style-h3 {
+  color: var(--w);
+}
+.agenda-videos_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5) 28px;
+}
+.agenda-videos_item {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+.agenda-videos .image-wrapper {
+  position: relative;
+  aspect-ratio: 16/9;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.agenda-videos .image-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 767px) {
+  .agenda-videos_grid {
+    grid-template-columns: 1fr;
+  }
+}
