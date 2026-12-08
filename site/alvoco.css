@@ -5275,3 +5275,15 @@ html.wf-design-mode .cal_month > * {
   max-width: calc(84svh * 16 / 9);
   justify-self: center;
 }
+/* contraste AA: preços e nota do bloco Ser sócio, sobre o verde */
+.section_join .join_price-label {
+  opacity: 1;
+  color: rgb(246 248 243 / 0.9);
+}
+.section_join .join_note {
+  color: rgb(246 248 243 / 0.9);
+}
+/* contraste AA: botões Grelha/Lista dos Rostos sobre o papel escuro */
+html .rostos-library_toggle button:not([aria-pressed="true"]) {
+  color: rgb(27 42 31 / 0.78);
+}
