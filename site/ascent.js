@@ -5,8 +5,11 @@
    sobe da ponte (293 m) ao Colcurinho (1236 m) a descer a página.
    Curvas de nível de 50 em 50 m, acesas pela lanterna.
    ========================================================= */
-window.AlvAscent = function (canvas, D, opt) {
+/* Built in short tasks (one yield between phases) so the first load never holds the main thread
+   for long: a tap during the loader is answered at once. Resolves to the same API, or null. */
+window.AlvAscent = async function (canvas, D, opt) {
   const T = window.THREE; if (!T) return null;
+  const y = () => (window.scheduler && scheduler.yield ? scheduler.yield() : new Promise(r => setTimeout(r, 0)));
   let R; try { R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
   const coarse = matchMedia('(pointer: coarse)').matches;
   R.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2)); R.setClearColor(0, 0);
@@ -19,11 +22,13 @@ window.AlvAscent = function (canvas, D, opt) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(coarse ? 62 : 48, 1, .05, 400);
   const U = { uLamp: { value: new T.Vector3() }, uCam: { value: new T.Vector3() }, uDawn: { value: 0 }, uT: { value: 0 } };
 
+  await y(); if (opt.dead && opt.dead()) { R.dispose(); return null; }
   /* terreno */
   const g = new T.PlaneGeometry(W, HH, N - 1, N - 1); g.rotateX(-Math.PI / 2);
   const pa = g.attributes.position, el = new Float32Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, e = Z[k]; el[k] = e; pa.setY(k, (e - E0) / 100 * V); }
-  g.setAttribute('aE', new T.BufferAttribute(el, 1)); g.computeVertexNormals();
+  g.setAttribute('aE', new T.BufferAttribute(el, 1));
+  await y(); g.computeVertexNormals();
   const terrain = new T.Mesh(g, new T.ShaderMaterial({ uniforms: U, extensions: { derivatives: true },
     vertexShader: 'attribute float aE;varying float vE;varying vec3 vP;varying vec3 vN;void main(){vE=aE;vP=position;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: [
@@ -43,6 +48,7 @@ window.AlvAscent = function (canvas, D, opt) {
       ' c=mix(c,fog,smoothstep(24.,95.,fd)*.8);',
       ' gl_FragColor=vec4(c,1.);}'].join('\n') }));
   scene.add(terrain);
+  await y();
 
   /* percurso: GPX, suavizado para a câmara */
   const tr = D.trk, pts = tr.map(p => P(p[0], p[1], .06)), dist = tr.map(p => p[3]), L = dist[dist.length - 1];
@@ -99,7 +105,10 @@ window.AlvAscent = function (canvas, D, opt) {
   };
   const kick = () => { if (!raf && vis && !dead) raf = requestAnimationFrame(frame); };
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; kick(); }); io.observe(canvas);
-  addEventListener('resize', size); size(); tc = t; frame();
+  await y(); if (opt.dead && opt.dead()) { R.dispose(); g.dispose(); return null; }
+  size(); R.compile(scene, cam);
+  await y(); if (opt.dead && opt.dead()) { R.dispose(); g.dispose(); return null; }
+  addEventListener('resize', size); tc = t; frame();
   /* dados para o HUD: altitude e km reais do GPX */
   const at = s => { const d = s * L; let i = 0; while (i < dist.length - 2 && dist[i + 1] < d) i++; const f = (d - dist[i]) / Math.max(1, dist[i + 1] - dist[i]); return { km: d / 1000, ele: tr[i][2] + (tr[i + 1][2] - tr[i][2]) * f }; };
   return {
