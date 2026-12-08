@@ -6588,7 +6588,7 @@ html.sala-shown .sala_stage > :is(.sala_credits, .sala_rotate) {
 /* ================= a lanterna nos cabeçalhos interiores =================
    Fundo de noite, a fotografia da página por trás, apagada; a luz revela-a (JS: lanterna()).
    As regras por página entram já no primeiro desenho, antes do JS, para não haver salto. */
-main[data-page="sobre"] .section_page-header,
+main:is([data-page="sobre"], [data-page="rostos"]) .section_page-header,
 .section_page-header.is-lanterna {
   position: relative;
   isolation: isolate;
@@ -6630,7 +6630,7 @@ main[data-page="sobre"] .section_page-header + .section_picture {
 .lanterna_img .is-glow {
   background: radial-gradient(
     circle calc(var(--lr, 0px) * 0.9) at var(--lx, 50%) var(--ly, 50%),
-    rgb(255 226 166 / 0.14),
+    rgb(207 217 203 / 0.12),
     transparent 70%
   );
   mix-blend-mode: screen;
@@ -6654,4 +6654,61 @@ html:is(.prop, .wf-design-mode) .section_page-header.is-lanterna .heading-style-
 main[data-page="sobre"] .section_about-chapters {
   background-color: var(--v-n);
   color: var(--w);
+}
+
+/* Rostos: o mosaico de retratos por trás da lanterna, e a biblioteca à noite */
+.lanterna_img.is-mosaico > div {
+  position: absolute;
+  inset: -2%;
+}
+.lanterna_grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  height: 100%;
+  transform: rotate(-4deg) scale(1.12);
+}
+.lanterna_grid span {
+  border-radius: 3px;
+  background: 50% 30% / cover no-repeat;
+  filter: grayscale(1);
+}
+.lanterna_img.is-mosaico .is-off {
+  filter: brightness(0.16) contrast(1.1);
+}
+.lanterna_img.is-mosaico .is-on {
+  filter: brightness(1.15);
+  -webkit-mask: radial-gradient(circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%), #000 0, #000 30%, rgb(0 0 0 / 0.5) 58%, rgb(0 0 0 / 0.15) 80%, transparent 100%);
+  mask: radial-gradient(circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%), #000 0, #000 30%, rgb(0 0 0 / 0.5) 58%, rgb(0 0 0 / 0.15) 80%, transparent 100%);
+}
+@media (max-width: 899px) {
+  .lanterna_grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+main[data-page="rostos"],
+main[data-page="rostos"] section:not(.section_page-header) {
+  background-color: var(--v-n);
+}
+main[data-page="rostos"] .rostos-library_bar,
+main[data-page="rostos"] .rostos-library_count {
+  color: rgb(246 248 243 / 0.7);
+  border-color: rgb(246 248 243 / 0.16);
+}
+main[data-page="rostos"] .rostos-library_name {
+  color: var(--w);
+}
+main[data-page="rostos"] .rostos-library_alias {
+  color: rgb(246 248 243 / 0.66);
+}
+main[data-page="rostos"] .rostos-library_toggle {
+  background: rgb(246 248 243 / 0.08);
+}
+html main[data-page="rostos"] .rostos-library_toggle button:not([aria-pressed="true"]) {
+  color: rgb(246 248 243 / 0.72);
+}
+main[data-page="rostos"] .rostos-library_toggle button[aria-pressed="true"] {
+  background: var(--w);
+  color: var(--v-n);
 }

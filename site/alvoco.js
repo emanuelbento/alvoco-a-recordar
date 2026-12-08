@@ -3845,17 +3845,31 @@
      Nos cabeçalhos das páginas interiores a fotografia da página está lá, apagada, e uma luz quente revela-a:
      segue o rato no computador e desce com o scroll no telemóvel. O título está sempre por cima de um véu escuro.
      A fotografia é a da secção .section_picture logo a seguir ao cabeçalho, que deixa de se ver (CSS). */
-  const LANTERNA = { sobre: { x: 0.52, y: 0.5 } };
+  /* sobre: a aldeia à noite; rostos: um mosaico com os retratos da biblioteca, e a luz vai encontrando caras */
+  const LANTERNA = { sobre: { x: 0.52, y: 0.5, k: 0.34 }, rostos: { x: 0.62, y: 0.42, k: 0.26, mosaico: ".rostos-library_image" } };
   function lanterna(m) {
     const cfg = LANTERNA[m.dataset.page],
-      ph = cfg && $(".section_page-header", m),
-      img = ph && $(".section_picture img", m);
-    if (!img) return;
-    const src = img.currentSrc || img.getAttribute("src");
-    if (!src) return;
+      ph = cfg && $(".section_page-header", m);
+    if (!ph) return;
+    let box;
+    if (cfg.mosaico) {
+      const srcs = $$(cfg.mosaico, m)
+        .map((i) => i.currentSrc || i.getAttribute("src"))
+        .filter(Boolean);
+      if (srcs.length < 3) return;
+      const grid = () =>
+        '<div class="lanterna_grid">' +
+        Array.from({ length: 24 }, (_, k) => `<span style="background-image:url('${srcs[k % srcs.length]}')"></span>`).join("") +
+        "</div>";
+      box = el("div", "lanterna_img is-mosaico", { "aria-hidden": "true" }, `<div class="is-off">${grid()}</div><div class="is-on">${grid()}</div><i class="is-glow"></i>`);
+    } else {
+      const img = $(".section_picture img", m),
+        src = img && (img.currentSrc || img.getAttribute("src"));
+      if (!src) return;
+      box = el("div", "lanterna_img", { "aria-hidden": "true" }, '<i class="is-off"></i><i class="is-on"></i><i class="is-glow"></i>');
+      box.style.setProperty("--src", `url("${src}")`);
+    }
     ph.classList.add("is-lanterna");
-    const box = el("div", "lanterna_img", { "aria-hidden": "true" }, '<i class="is-off"></i><i class="is-on"></i><i class="is-glow"></i>');
-    box.style.setProperty("--src", `url("${src}")`);
     ph.prepend(box);
     cleanups.push(() => {
       box.remove();
@@ -3867,7 +3881,7 @@
     const size = () => {
       W = ph.offsetWidth;
       H = ph.offsetHeight;
-      R = Math.max(W, H) * (FINE ? 0.34 : 0.36);
+      R = Math.max(W, H) * (FINE ? cfg.k : 0.36);
     };
     size();
     on(window, "resize", size, { passive: true });
