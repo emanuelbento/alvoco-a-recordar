@@ -3688,6 +3688,116 @@
   function graca(m) {
     return gracaProp(m);
   }
+  /* ---------- A Sala na home: a luz apaga-se ao descer e um ecrã passa as fitas dos filmes.
+     Os filmes vêm da própria página /arquivo (a lista do CMS), lidos só quando a faixa se aproxima. ---------- */
+  function salaHome(m) {
+    const sec = $(".section_sala-home", m);
+    if (!sec) return;
+    const scr = $(".sala-home_screen", sec),
+      list = $(".sala-home_list", sec),
+      cta = $(".sala-home_cta", sec);
+    if (cta && !$("b", cta))
+      cta.insertAdjacentHTML(
+        "afterbegin",
+        '<b aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 4v16l13-8z"/></svg></b>',
+      );
+    if (RM) sec.style.setProperty("--k", 1);
+    else
+      ScrollTrigger.create({
+        trigger: sec,
+        start: "top bottom",
+        end: "top 25%",
+        onUpdate: (st) => sec.style.setProperty("--k", st.progress.toFixed(3)),
+        onRefresh: (st) => sec.style.setProperty("--k", st.progress.toFixed(3)),
+      });
+    if (!scr || !list) return;
+    scr.insertAdjacentHTML("beforeend", '<span class="sala-home_tc">00:00</span><span class="sala-home_now"></span>');
+    const tc = $(".sala-home_tc", scr),
+      now = $(".sala-home_now", scr);
+    const secs = (d) => {
+      const p = (d || "").split(":").map(Number);
+      return p.length === 2 && !p.some(isNaN) ? p[0] * 60 + p[1] : 0;
+    };
+    const fmt = (s) => String((s / 60) | 0).padStart(2, "0") + ":" + String(s % 60 | 0).padStart(2, "0");
+    let F = [],
+      as = [],
+      i = 0,
+      f = 3,
+      t = 0,
+      live = false;
+    const show = () => {
+      const x = F[i];
+      scr.style.backgroundImage = `url("${x.fita}")`;
+      scr.style.backgroundPosition = `${(f * 100) / 7}% 0`;
+      tc.textContent = fmt((secs(x.d) * (f + 0.5)) / 8);
+      now.textContent = x.n + " · " + x.t;
+    };
+    const film = (n) => {
+      i = n;
+      f = RM ? 3 : 0;
+      as.forEach((a, j) => a.classList.toggle("is-on", j === i));
+      if (!RM) {
+        as[i].classList.remove("is-on");
+        void as[i].offsetWidth;
+        as[i].classList.add("is-on");
+      }
+      show();
+    };
+    const step = () => {
+      if (++f > 7) film((i + 1) % F.length);
+      else show();
+    };
+    const play = (on_) => {
+      clearInterval(t);
+      live = on_;
+      if (on_ && !RM && F.length) t = setInterval(step, 420);
+    };
+    cleanups.push(() => clearInterval(t));
+    const load = () =>
+      fetchPage(new URL("/arquivo", location.href).href)
+        .then((d) => {
+          if (!sec.isConnected) return;
+          F = $$(".sala_row", d)
+            .map((r) => ({
+              slug: r.dataset.slug || "",
+              n: ($(".sala_n", r)?.textContent || "").trim(),
+              t: ($(".sala_t", r)?.textContent || "").trim(),
+              d: ($('[data-f="dura"]', r)?.textContent || "").trim(),
+              fita: $(".sala_fita", r)?.getAttribute("src") || "",
+            }))
+            .filter((x) => x.fita && x.t);
+          if (!F.length) return;
+          list.innerHTML = F.map(
+            (x) =>
+              `<li><a href="/arquivo#${x.slug}"><span>${x.n}</span><strong>${x.t}</strong><span>${x.d}</span></a></li>`,
+          ).join("");
+          as = $$("a", list);
+          F.forEach((x, j) => {
+            const im = new Image();
+            im.decoding = "async";
+            setTimeout(() => (im.src = x.fita), j * 250);
+          });
+          as.forEach((a, j) =>
+            on(a, "pointerenter", () => {
+              if (!FINE || j === i) return;
+              film(j);
+              play(live);
+            }),
+          );
+          film(0);
+          play(live);
+          ScrollTrigger.refresh();
+        })
+        .catch(() => {});
+    ScrollTrigger.create({ trigger: sec, start: "top 200%", once: true, onEnter: load });
+    ScrollTrigger.create({
+      trigger: sec,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (st) => play(st.isActive),
+    });
+  }
+
   /* ================= A SALA: o arquivo de filmes =================
    Cada linha da lista vem da coleção Arquivo: data-slug, data-bunny (o ID do vídeo na Bunny),
    a capa (.sala_capa) e a fita (.sala_fita, oito fotogramas lado a lado numa só imagem).
@@ -4353,6 +4463,7 @@
       c.add(() => {
         legalSpy(m);
         filme(m);
+        salaHome(m);
         ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
         reveal(m);
         navInit(m.dataset.tema || "");
