@@ -125,8 +125,8 @@ img {
   --p-2: var(--_base---paper--200, #dfe4d9);
   --w: var(--_base---paper--white, #f6f8f3);
   --t: var(--_theme---text--primary, #1b2a1f);
-  --t-2: var(--_theme---text--secondary, rgb(27 42 31 / 0.66));
-  --t-3: var(--_theme---text--muted, rgb(27 42 31 / 0.44));
+  --t-2: var(--_theme---text--secondary, rgb(27 42 31 / 0.72));
+  --t-3: var(--_theme---text--muted, rgb(27 42 31 / 0.66));
   --ln: var(--_theme---border--default, rgb(27 42 31 / 0.14));
   --ln-c: var(--_theme---border--invert, rgb(246 248 243 / 0.16));
   --lamp: var(--_base---light--lantern, #ffe2a6);
@@ -1210,7 +1210,7 @@ html :where(.rosto-next_text) {
   transform: scaleX(0);
 }
 .walk-scene_progress .walk-scene_ticks span {
-  opacity: 0.45;
+  opacity: 0.66;
   transition: opacity 0.4s;
 }
 .walk-scene_progress .walk-scene_ticks span.on {
@@ -1219,8 +1219,8 @@ html :where(.rosto-next_text) {
 .walk-scene_km small {
   display: block;
   margin-top: 6px;
-  font: 500 13px var(--sans);
-  opacity: 0.6;
+  font: 500 15px var(--sans);
+  opacity: 0.75;
 }
 .section_walk-info dl {
   grid-column: 7 / span 6;
@@ -1686,7 +1686,7 @@ html :where(.contact-map_name) {
   padding: 12px 0;
   border-top: 1px solid var(--ln-c);
   font-weight: 500;
-  opacity: 0.5;
+  opacity: 0.66;
   transition: opacity 0.4s;
 }
 .drawer_steps li::before {
@@ -4427,7 +4427,7 @@ html:is(.prop, .wf-design-mode) .cal_name {
 html:is(.prop, .wf-design-mode)
   .cal_month:is(.is-empty, :not(:has(.cal_event)))
   .cal_name {
-  opacity: 0.38;
+  opacity: 0.62;
 }
 html:is(.prop, .wf-design-mode) .cal_tag {
   padding: 6px 12px;
@@ -4590,11 +4590,11 @@ html:is(.prop, .wf-design-mode) .about-years_nav a {
   font-weight: 500;
   color: inherit;
   text-decoration: none;
-  opacity: 0.5;
+  opacity: 0.72;
   transition: opacity 0.3s var(--out);
 }
 html:is(.prop, .wf-design-mode) .about-years_nav a:hover {
-  opacity: 0.85;
+  opacity: 0.9;
 }
 html:is(.prop, .wf-design-mode) .about-years_nav a.is-current {
   opacity: 1;

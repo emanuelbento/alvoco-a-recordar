@@ -2955,7 +2955,7 @@
     (threeP = (
       window.THREE
         ? Promise.resolve()
-        : loadScript("https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js")
+        : loadScript(BASE + "three-slim.min.js")
     ).catch(() => {
       threeP = null;
     }));
@@ -3060,8 +3060,13 @@
     return ascLoad()
       .then((D) => {
         if (dead) return;
-        api = window.AlvAscent && AlvAscent(cv, D, { reduced: RM });
-        if (api) {
+        return window.AlvAscent && AlvAscent(cv, D, { reduced: RM, dead: () => dead });
+      })
+      .then((a) => {
+        if (!a) return;
+        if (dead) return a.destroy();
+        api = a;
+        {
           s.classList.add("is-webgl");
           last = -1;
           upd(RM ? 1 : ScrollTrigger.getAll().find((x) => x.trigger === s)?.progress || 0);
