@@ -6542,3 +6542,45 @@ html.sala-shown .sala_stage > :is(.sala_credits, .sala_rotate) {
     transform: scaleX(1);
   }
 }
+
+/* a sala abre em qualquer sítio: o aviso dos conteúdos externos fica à vista antes do clique */
+.section_sala-index .sala_note {
+  margin: calc(var(--s2) * -1) 0 var(--s3);
+  padding: 0 var(--gx);
+  max-width: 72ch;
+  font: 400 14px/1.5 var(--sans);
+  color: var(--st3);
+}
+.sala_note a,
+.sala-home_more a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.section_sala-home .sala-home_screen.is-live {
+  cursor: pointer;
+}
+.section_sala-home .sala-home_more {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+  font: 400 14px/1.5 var(--sans);
+  color: rgb(246 248 243 / 0.66);
+}
+.section_sala-home .sala-home_more p {
+  margin: 0;
+  max-width: 46ch;
+}
+.section_sala-home .sala-home_more .sala-home_all {
+  flex: none;
+  color: var(--w);
+  font-weight: 500;
+}
+@media (max-width: 899px) {
+  .section_sala-home .sala-home_more {
+    flex-direction: column;
+  }
+  .section_sala-index .sala_note {
+    margin-top: 0;
+  }
+}
