@@ -1923,6 +1923,7 @@
       "/": 0,
       "/sobre": 0.2,
       "/rostos": 0.4,
+      "/arquivo": 0.49,
       "/agenda": 0.58,
       "/contactos": 0.76,
       "/caminhada": 1,
