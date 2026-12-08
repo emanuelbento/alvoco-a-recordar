@@ -4991,7 +4991,7 @@ html:is(.prop, .wf-design-mode) .dh.is-in > :last-child {
 }
 .video_play:hover .video_play-icon,
 .video_play:focus-visible .video_play-icon {
-  background: var(--lamp);
+  background: var(--v-l);
   transform: scale(1.06);
 }
 .video_play:hover .video_play-icon svg,
@@ -5097,7 +5097,7 @@ html.is-cursor * {
 }
 .video_consent-yes:hover,
 .video_consent-yes:focus-visible {
-  background: var(--lamp);
+  background: var(--v-l);
 }
 .video_consent-yes:focus-visible {
   outline: 2px solid var(--lamp);
