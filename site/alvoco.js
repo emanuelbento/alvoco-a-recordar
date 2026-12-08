@@ -3948,7 +3948,7 @@
      O calendário do "O que fazemos" vira uma linha de janeiro a dezembro. A secção fica presa e uma luz percorre o ano
      com o scroll; cada encontro acende quando a luz lá chega. As duas datas que a associação acrescentou brilham mais.
      Os textos vêm do calendário do Webflow (.cal_event), que fica escondido. */
-  const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+  const MESES_ANO = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   function anoCaminhada(m) {
     if (m.dataset.page !== "sobre" || RM) return;
     const cal = $(".cal_component", m);
@@ -3961,7 +3961,7 @@
       let w = dia ? `${dia.textContent.trim()} de ${mes.toLowerCase()}` : ($(".cal_when", e)?.textContent || "").trim();
       if (/Caminhada/.test(t)) w = "Noite de 14 para 15 de agosto";
       if (/a anunciar/i.test(w)) w = "";
-      return { mes, mi: MESES.indexOf(mes), t, x: ($(".cal_text", e)?.textContent || "").trim(), w, nosso: nosso.test(t) };
+      return { mes, mi: MESES_ANO.indexOf(mes), t, x: ($(".cal_text", e)?.textContent || "").trim(), w, nosso: nosso.test(t) };
     });
     if (ev.length < 3 || ev.some((e) => e.mi < 0)) return;
     ev.forEach((e) => {
@@ -3972,7 +3972,7 @@
     const box = el("div", "ano", {});
     box.innerHTML =
       `<div class="ano_track" aria-hidden="true"><div class="ano_line"></div><div class="ano_lit"></div>` +
-      MESES.map((n, i) => `<span class="ano_m" style="left:${((i + 0.5) / 12) * 100}%">${curto ? n.slice(0, 3) : n}</span>`).join("") +
+      MESES_ANO.map((n, i) => `<span class="ano_m" style="left:${((i + 0.5) / 12) * 100}%">${curto ? n.slice(0, 3) : n}</span>`).join("") +
       ev.map((e) => `<i class="ano_e${e.nosso ? " is-nosso" : ""}" style="left:${e.pos * 100}%"></i>`).join("") +
       `<div class="ano_l"></div></div><ol class="ano_stage">` +
       ev
