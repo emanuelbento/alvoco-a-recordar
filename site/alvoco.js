@@ -3741,7 +3741,11 @@
     /* cada linha: ligação própria (#slug), rótulo completo para leitores de ecrã e a linha de baixo do cartão no telemóvel */
     F.forEach((x) => {
       const ano = $('[data-f="ano"]', x.r);
-      if (ano && !ano.textContent.trim()) ano.textContent = "s/d";
+      /* sem ano, a célula fica com "s/d"; o Webflow esconde campos vazios, por isso tira-se essa marca */
+      if (ano && !ano.textContent.trim()) {
+        ano.textContent = "s/d";
+        ano.classList.remove("w-dyn-bind-empty");
+      }
       x.r.setAttribute("href", "#" + x.slug);
       x.r.setAttribute("aria-label", `${x.t}, ${x.w}, ${x.y}, ${x.d}`);
       x.r.dataset.i = x.i;
