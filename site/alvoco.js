@@ -3993,7 +3993,7 @@
       ms = $$(".ano_m", box);
     let cur = -2;
     const upd = (p) => {
-      box.style.setProperty("--p", p.toFixed(4));
+      box.style.setProperty("--ap", p.toFixed(4));
       let c = -1;
       ev.forEach((e, i) => {
         const lit = p >= e.pos - 0.004;
