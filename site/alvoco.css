@@ -5270,3 +5270,8 @@ html.wf-design-mode .cal_month > * {
     height: 24px;
   }
 }
+.section_walk-history .image-wrapper[data-video] + .walk-history_text {
+  width: 100%;
+  max-width: calc(84svh * 16 / 9);
+  justify-self: center;
+}
