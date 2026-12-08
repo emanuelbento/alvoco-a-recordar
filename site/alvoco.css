@@ -243,7 +243,7 @@ mark {
 }
 blockquote.text-size-large footer {
   margin-top: var(--s2);
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 0;
   color: var(--t-2);
 }
@@ -721,7 +721,7 @@ html :where(.tag) {
   border-radius: 999px;
   background: var(--v-l);
   color: var(--v-dd);
-  font: 600 11px/1 var(--sans);
+  font: 600 15px/1 var(--sans);
   letter-spacing: 0.01em;
   text-transform: none;
   white-space: nowrap;
@@ -931,7 +931,7 @@ html :where(.tag.is-now) {
   grid-column: 1 / span 11;
 }
 .chapter_component.is-quote .chapter_year {
-  font: 500 14px/1.4 var(--sans);
+  font: 500 15px/1.4 var(--sans);
   letter-spacing: 0;
   color: rgb(246 248 243 / 0.75);
 }
@@ -985,7 +985,7 @@ html :where(.tag.is-now) {
   border-bottom: 1px solid var(--ln);
 }
 .about-board_list dt {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--t-2);
 }
 .about-board_list dd {
@@ -1014,7 +1014,7 @@ html :where(.tag.is-now) {
   height: 40px;
   padding: 0 18px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   color: var(--t-2);
@@ -1067,7 +1067,7 @@ html :where(.rosto_header-meta) {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--s2);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--t-2);
   padding-bottom: 14px;
   border-bottom: 1px solid var(--ln);
@@ -1107,7 +1107,7 @@ html :where(.rosto_quote) {
 html :where(.rosto_credit) {
   grid-column: 5 / span 6;
   margin-top: var(--s5);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--t-2);
 }
 @media (max-width: 991px) {
@@ -1168,7 +1168,7 @@ html :where(.rosto-next_text) {
   margin: 0;
 }
 .walk-intro_facts dt {
-  font-size: 13px;
+  font-size: 15px;
   color: rgb(246 248 243 / 0.6);
 }
 .walk-intro_facts dd {
@@ -1234,7 +1234,7 @@ html :where(.rosto-next_text) {
   border-top: 1px solid var(--ln);
 }
 .section_walk-info dt {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--t-2);
 }
 .section_walk-info dd {
@@ -1296,7 +1296,7 @@ html :where(.walk-countdown_component) {
 .walk-countdown_component span {
   display: block;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--t-2);
 }
 html :where(.agenda_small-note) {
@@ -1327,7 +1327,7 @@ select {
 }
 .form_field > label,
 .form_field > legend {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--t-2);
   margin-bottom: 4px;
@@ -1432,7 +1432,7 @@ select {
   padding: 0 18px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--ln);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   transition:
     background 0.3s,
@@ -1598,7 +1598,7 @@ html :where(.contact-map_name) {
   font-weight: 600;
 }
 .documents_title span {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--t-2);
 }
 .is-locked .documents_status {
@@ -1618,7 +1618,7 @@ html :where(.contact-map_name) {
 .legal_nav a {
   display: block;
   padding: 10px 0;
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
   color: var(--t-2);
   transition: color 0.3s;
@@ -1649,7 +1649,7 @@ html :where(.contact-map_name) {
   border-collapse: collapse;
   width: 100%;
   min-width: 620px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .legal_table th,
@@ -1660,7 +1660,7 @@ html :where(.contact-map_name) {
   border-bottom: 1px solid var(--ln);
 }
 .legal_table th {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--t-2);
   background: var(--p-2);
@@ -1760,7 +1760,7 @@ html :where(.contact-map_name) {
   border-bottom: 1px solid var(--ln);
 }
 .drawer_review dt {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--t-2);
 }
 .drawer_review dd {
@@ -1772,7 +1772,7 @@ html :where(.contact-map_name) {
   border: 0;
   background: none;
   padding: 4px 0;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--v);
   cursor: pointer;
@@ -1920,7 +1920,7 @@ html.wf-design-mode :is(i, b, s, span, em, button, canvas).wf-empty {
   gap: 6px;
 }
 .sb_hud small {
-  font: 500 12px/1 var(--sans);
+  font: 500 15px/1 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgb(246 248 243 / 0.5);
@@ -1938,7 +1938,7 @@ html.wf-design-mode :is(i, b, s, span, em, button, canvas).wf-empty {
 }
 .sb_mark {
   position: absolute;
-  font: 500 12px/1.35 var(--sans);
+  font: 500 15px/1.35 var(--sans);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgb(246 248 243 / 0.5);
@@ -2206,7 +2206,7 @@ html:is(.prop, .wf-design-mode) .home-rostos_item:nth-child(2n) {
 html:is(.prop, .wf-design-mode) .sb_hud small,
 html:is(.prop, .wf-design-mode) .sb_mark {
   letter-spacing: 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 html:is(.prop, .wf-design-mode) .chapter_component h3 {
   font: 800 clamp(26px, 2.4vw, 40px)/1 var(--exo);
@@ -2801,7 +2801,7 @@ html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
   grid-column: 1 / -1;
 }
 html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
-  font-size: 14px;
+  font-size: 15px;
   color: rgb(246 248 243 / 0.6);
 }
 html:is(.prop, .wf-design-mode)
@@ -2871,7 +2871,7 @@ html:is(.prop, .wf-design-mode) .section_home-ascent.is-rm .home-ascent_hud {
     font-size: 26px;
   }
   html:is(.prop, .wf-design-mode) .home-ascent_hud-label {
-    font-size: 13px;
+    font-size: 15px;
   }
   html:is(.prop, .wf-design-mode) .home-ascent_end-title {
     font-size: 15vw;
