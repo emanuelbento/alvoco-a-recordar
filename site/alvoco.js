@@ -2652,6 +2652,11 @@
       else sec.dataset.tema = tema0;
     };
     const tema0 = sec.dataset.tema;
+    /* cada capítulo trazia o seu data-tema do Designer (os claros com ""): dentro da secção pintada mandava
+       esse, e o logo ficava verde no escuro. Enquanto a secção pinta, só ela diz o tema. */
+    const inner = $$("[data-tema]", sec),
+      chTema = inner.map((c) => c.getAttribute("data-tema"));
+    inner.forEach((c) => c.removeAttribute("data-tema"));
     sec.classList.add("is-tint");
     tint(0);
     const tsts = chs.map((c, i) =>
@@ -2667,6 +2672,7 @@
     cleanups.push(() => {
       tsts.forEach((t) => t.kill());
       sec.classList.remove("is-tint");
+      inner.forEach((c, i) => c.setAttribute("data-tema", chTema[i]));
       if (tema0 === undefined) delete sec.dataset.tema;
       else sec.dataset.tema = tema0;
       sec.style.backgroundColor = "";
