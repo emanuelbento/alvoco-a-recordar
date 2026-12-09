@@ -155,12 +155,27 @@
   const nav = $(".nav_component");
   function navInit(base) {
     const zones = $$("main [data-tema], .footer_component");
+    const logo = $(".site-logo", nav);
+    /* sem data-tema por baixo do logo, decide pela cor de fundo real (secções que mudam de cor com o scroll) */
+    const byColor = (x, y) => {
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (nav.contains(el)) continue;
+        const v = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+        if (v.length < 3 || (v.length > 3 && v[3] < 0.5)) continue;
+        return (v[0] * 0.299 + v[1] * 0.587 + v[2] * 0.114) / 255 < 0.5 ? "claro" : "";
+      }
+      return null;
+    };
     const upd = () => {
       const m = nav.getBoundingClientRect().top + 30;
-      let t = base;
+      let t = null;
       for (const z of zones) {
         const r = z.getBoundingClientRect();
-        if (r.top <= m && r.bottom >= m) t = z.dataset.tema;
+        if (r.top <= m && r.bottom >= m && z.dataset.tema !== undefined) t = z.dataset.tema;
+      }
+      if (t === null) {
+        const r = logo ? logo.getBoundingClientRect() : { left: 40, width: 0 };
+        t = byColor(r.left + r.width / 2, m) ?? base;
       }
       if (nav.dataset.tema !== t) nav.dataset.tema = t;
     };
@@ -2631,7 +2646,12 @@
       sec.style.backgroundColor = cols[i].bg;
       sec.style.color = cols[i].fg;
       sec.classList.toggle("is-dark", lum(cols[i].fg) > 0.5);
+      /* o logo e a barra seguem a cor do capítulo: texto claro pede "claro" (logo branco) */
+      if (lum(cols[i].fg) > 0.5) sec.dataset.tema = "claro";
+      else if (tema0 === undefined) delete sec.dataset.tema;
+      else sec.dataset.tema = tema0;
     };
+    const tema0 = sec.dataset.tema;
     sec.classList.add("is-tint");
     tint(0);
     const tsts = chs.map((c, i) =>
@@ -2647,6 +2667,8 @@
     cleanups.push(() => {
       tsts.forEach((t) => t.kill());
       sec.classList.remove("is-tint");
+      if (tema0 === undefined) delete sec.dataset.tema;
+      else sec.dataset.tema = tema0;
       sec.style.backgroundColor = "";
       sec.style.color = "";
     });
