@@ -26,7 +26,7 @@
 const JOIA_DIAS = 30;
 const QUOTA = 5;
 const QUOTA_DESDE = 2027;                   // first year of the automatic quota reminders
-const QUOTA_COBRAR_DESDE = 2026;            // reminders list every unpaid year from here (proposal to the AG: 2026 and 2027 by 31 March 2027)
+const QUOTA_COBRAR_DESDE = 2027;            // reminders list every unpaid year from here (Direção, 13 dez 2026: quotas até 2026 esquecidas)
 const QUOTA_PRIMEIRA = 2023;                // oldest "Quota <ano>" column: any year ticked from here on gets its receipt
 const QUOTA_LIMITE = { mes: 3, dia: 31 };   // 31 March
 const QUOTA_AVISO = { mes: 3, dia: 15 };    // reminder from 15 March
