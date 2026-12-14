@@ -4800,12 +4800,18 @@
      O main tem cantos redondos em baixo, por cima do rodapé. Se o fundo dele for claro e a última secção escura,
      o contorno do canto mostra uma linha clara. O main passa a ter a cor da última secção. */
   function fundoFinal(m) {
-    const last = m.lastElementChild;
+    const last = m.lastElementChild,
+      foot = $(".footer_component");
     if (!last) return;
-    const c = getComputedStyle(last).backgroundColor,
-      a = c.match(/[\d.]+/g);
-    if (!a || (a.length > 3 && +a[3] < 0.99)) return;
-    m.style.backgroundColor = c;
+    /* algumas secções só ganham a cor com o scroll: lê-se a cor quando o rodapé está para aparecer */
+    const apply = () => {
+      const c = getComputedStyle(last).backgroundColor,
+        a = c.match(/[\d.]+/g);
+      if (!a || (a.length > 3 && +a[3] < 0.99)) return;
+      if (m.style.backgroundColor !== c) m.style.backgroundColor = c;
+    };
+    apply();
+    if (foot) ScrollTrigger.create({ trigger: foot, start: "top bottom", onEnter: apply, onEnterBack: apply, onRefresh: apply });
     cleanups.push(() => (m.style.backgroundColor = ""));
   }
 
