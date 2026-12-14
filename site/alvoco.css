@@ -6661,6 +6661,11 @@ main[data-page="sobre"] .section_about-chapters {
   position: absolute;
   inset: -2%;
 }
+.lanterna_img.is-mosaico canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .lanterna_grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -6697,6 +6702,11 @@ main[data-page="rostos"] .rostos-library_count {
 }
 main[data-page="rostos"] .rostos-library_name {
   color: var(--w);
+}
+main[data-page="rostos"] .rostos-library_call,
+main[data-page="rostos"] .rostos-library_call a {
+  color: rgb(246 248 243 / 0.72);
+  border-color: rgb(246 248 243 / 0.32);
 }
 main[data-page="rostos"] .rostos-library_alias {
   color: rgb(246 248 243 / 0.66);

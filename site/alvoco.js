@@ -808,7 +808,14 @@
           f.style.setProperty("--sh", -70 + o.v * 140 + "%");
         },
       });
-      if (!persistent) cleanups.push(() => idle.kill());
+      /* fora do ecrã o cartão pára de oscilar */
+      const io = new IntersectionObserver(([en]) => (en.isIntersecting ? idle.play() : idle.pause()));
+      io.observe(wrap);
+      if (!persistent)
+        cleanups.push(() => {
+          io.disconnect();
+          idle.kill();
+        });
     }
     const flip = () => {
       fl = !fl;
@@ -3881,15 +3888,79 @@
     if (!ph) return;
     let box;
     if (cfg.mosaico) {
-      const srcs = $$(cfg.mosaico, m)
+      const all = $$(cfg.mosaico, m)
         .map((i) => i.currentSrc || i.getAttribute("src"))
         .filter(Boolean);
-      if (srcs.length < 3) return;
-      const grid = () =>
-        '<div class="lanterna_grid">' +
-        Array.from({ length: 24 }, (_, k) => `<span style="background-image:url('${srcs[k % srcs.length]}')"></span>`).join("") +
-        "</div>";
-      box = el("div", "lanterna_img is-mosaico", { "aria-hidden": "true" }, `<div class="is-off">${grid()}</div><div class="is-on">${grid()}</div><i class="is-glow"></i>`);
+      if (all.length < 3) return;
+      /* o mosaico desenha-se uma vez num canvas, em vez de 48 retratos inteiros rodados e com filtro.
+         Com 20 retratos de 1600 px o telemóvel guardava centenas de MB de imagem para pintar quadrados de 130 px. */
+      const srcs = all.slice(0, FINE ? 24 : 12);
+      box = el("div", "lanterna_img is-mosaico", { "aria-hidden": "true" }, '<div class="is-off"><canvas></canvas></div><div class="is-on"><canvas></canvas></div><i class="is-glow"></i>');
+      const [c0, c1] = $$("canvas", box);
+      let imgs = null,
+        lastW = 0;
+      const paint = () => {
+        const Wd = ph.offsetWidth * 1.04,
+          Hd = ph.offsetHeight * 1.04;
+        if (!imgs || !Wd || Math.abs(Wd - lastW) < 2) return;
+        lastW = Wd;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5),
+          cols = innerWidth <= 899 ? 3 : 6,
+          rows = Math.ceil(24 / cols),
+          gap = 6,
+          w = (Wd - gap * (cols - 1)) / cols,
+          h = (Hd - gap * (rows - 1)) / rows;
+        c0.width = c1.width = Math.round(Wd * dpr);
+        c0.height = c1.height = Math.round(Hd * dpr);
+        const g = c0.getContext("2d");
+        g.scale(dpr, dpr);
+        g.translate(Wd / 2, Hd / 2);
+        g.rotate((-4 * Math.PI) / 180);
+        g.scale(1.12, 1.12);
+        g.translate(-Wd / 2, -Hd / 2);
+        for (let k = 0; k < cols * rows; k++) {
+          const im = imgs[k % imgs.length],
+            iw = im.width,
+            ih = im.height;
+          if (!iw || !ih) continue;
+          const x = (k % cols) * (w + gap),
+            y = Math.floor(k / cols) * (h + gap),
+            sc = Math.max(w / iw, h / ih),
+            sw = w / sc,
+            sh = h / sc;
+          g.save();
+          g.beginPath();
+          if (g.roundRect) g.roundRect(x, y, w, h, 3);
+          else g.rect(x, y, w, h);
+          g.clip();
+          g.drawImage(im, (iw - sw) * 0.5, (ih - sh) * 0.3, sw, sh, x, y, w, h);
+          g.restore();
+        }
+        c1.getContext("2d").drawImage(c0, 0, 0);
+      };
+      const load = (u) =>
+        new Promise((ok) => {
+          const im = new Image();
+          im.decoding = "async";
+          im.onload = () => {
+            /* guarda só uma cópia pequena: o retrato inteiro sai da memória */
+            const c = document.createElement("canvas"),
+              k = Math.min(1, 480 / im.naturalWidth);
+            c.width = Math.round(im.naturalWidth * k);
+            c.height = Math.round(im.naturalHeight * k);
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+            ok(c);
+          };
+          im.onerror = () => ok(null);
+          im.src = u;
+        });
+      Promise.all(srcs.map(load)).then(
+        inCtx((list) => {
+          imgs = list.filter(Boolean);
+          if (imgs.length) paint();
+        }),
+      );
+      on(window, "resize", () => paint(), { passive: true });
     } else {
       const img = $(".section_picture img", m),
         src = img && (img.currentSrc || img.getAttribute("src"));
@@ -3931,7 +4002,10 @@
       r = 0,
       inside = false,
       live = true,
-      t0 = 0;
+      t0 = 0,
+      px = -1,
+      py = -1,
+      pr = -1;
     gate.then(inCtx(() => (t0 = performance.now() + 250)));
     if (FINE) {
       on(ph, "pointermove", (e) => {
@@ -3954,7 +4028,8 @@
         p = Math.min(1, Math.max(0, (t - t0) / 1400)),
         /* acende à segunda, com dois tremores curtos, e depois respira */
         ig = (1 - Math.pow(1 - p, 3)) * (p < 0.35 ? (Math.sin(p * 60) > 0.2 ? 1 : 0.35) : 1),
-        br = 1 + Math.sin(t / 900) * 0.025 + Math.sin(t / 330) * 0.012;
+        /* no telemóvel a luz não respira: cada mudança da máscara repinta o ecrã inteiro */
+        br = FINE ? 1 + Math.sin(t / 900) * 0.025 + Math.sin(t / 330) * 0.012 : 1;
       if (!FINE) {
         /* no telemóvel desce da aldeia até à calçada com o scroll */
         const q = Math.min(1, Math.max(0, -ph.getBoundingClientRect().top / (H * 0.8)));
@@ -3964,8 +4039,13 @@
       x += (tx - x) * (FINE ? 0.09 : 0.06);
       y += (ty - y) * (FINE ? 0.09 : 0.06);
       r += (R * (FINE && inside ? 1 : 0.85) * br * ig - r) * 0.12;
-      put(x, y, r);
       if (p >= 1 && !ph.classList.contains("is-lit")) ph.classList.add("is-lit");
+      /* parada, não toca na máscara: sem repintura quando nada mexe */
+      if (Math.abs(x - px) < 0.3 && Math.abs(y - py) < 0.3 && Math.abs(r - pr) < 0.3) return;
+      px = x;
+      py = y;
+      pr = r;
+      put(x, y, r);
     };
     gsap.ticker.add(tick);
     cleanups.push(() => gsap.ticker.remove(tick));
@@ -4716,6 +4796,19 @@
     if (location.hash.length > 1) gate.then(inCtx(() => setTimeout(fromHash, 350)));
   }
 
+  /* ================= cantos do main =================
+     O main tem cantos redondos em baixo, por cima do rodapé. Se o fundo dele for claro e a última secção escura,
+     o contorno do canto mostra uma linha clara. O main passa a ter a cor da última secção. */
+  function fundoFinal(m) {
+    const last = m.lastElementChild;
+    if (!last) return;
+    const c = getComputedStyle(last).backgroundColor,
+      a = c.match(/[\d.]+/g);
+    if (!a || (a.length > 3 && +a[3] < 0.99)) return;
+    m.style.backgroundColor = c;
+    cleanups.push(() => (m.style.backgroundColor = ""));
+  }
+
   /* ================= MOUNT ================= */
   let ro = null,
     rzT = 0,
@@ -4757,6 +4850,7 @@
         anoCaminhada(m);
         ({ sobre: sobreProp, caminhada: caminhadaProp })[page]?.(m);
         reveal(m);
+        fundoFinal(m);
         navInit(m.dataset.tema || "");
         footer();
       });
