@@ -12,6 +12,9 @@
  *   4. Any "Quota <ano>" ticked (past years, this year or paid ahead) -> "Quota recebida" with one receipt
  *      for all the years ticked together (and Estado back to Ativo if it was in arrears).
  *      Starts only after ativarRecibosQuota() has run once.
+ *   5. Any "Quota 2023" to "Quota 2026" ticked: those years were closed by the AG of 26 Dec 2026, so the money is a donation.
+ *      One donation receipt for all the years ticked together, amount from "Valor do donativo" (or 5 € a year if empty).
+ *      Starts only after ativarDonativos() has run once.
  *   Paid with a paper receipt: write its number in "Recibo em papel" (e.g. 2026/M05) and tick. Nothing is sent;
  *   the number goes to "Recibos" and the column is cleared for the next time.
  *
@@ -28,6 +31,7 @@ const QUOTA = 5;
 const QUOTA_DESDE = 2027;                   // first year of the automatic quota reminders
 const QUOTA_COBRAR_DESDE = 2027;            // reminders list every unpaid year from here (Direção, 13 dez 2026: quotas até 2026 esquecidas)
 const QUOTA_PRIMEIRA = 2027;                // oldest "Quota <ano>" column that gets an automatic receipt (AG 26 dez 2026: 2022 a 2026 encerrados, pagamentos desses anos são donativos)
+const DONATIVO_ANOS = [2023, 2026];          // AG 26 dez 2026: years closed. A tick in Quota 2023 to 2026 is a donation, with a donation receipt
 const QUOTA_LIMITE = { mes: 3, dia: 31 };   // 31 March
 const QUOTA_AVISO = { mes: 3, dia: 15 };    // reminder from 15 March
 const HORAS = [9, 20];                      // reminders only between 09:00 and 20:59; confirmations at any hour
@@ -89,6 +93,24 @@ function instalarAcionador() {
 /** The job that runs every 5 minutes. Safe to run by hand: nothing is sent twice.
  *  sim (optional, for simulations only): { hoje: 'yyyy-MM-dd', hora: 0-23, para: 'email' }.
  *  In a simulation nothing changes in Notion and every email goes to sim.para instead of the member. */
+/** Run ONCE, after pasting this version. Creates the "Valor do donativo" column and marks every tick already in
+ *  Quota 2023 to 2026 as done (no emails, no receipts). From then on, a new tick in one of those years sends a donation receipt. */
+function ativarDonativos() {
+  if (P.getProperty('DONATIVOS_MARCADOS')) { console.log('Já estava ativo. Nada foi feito.'); return; }
+  const trinco = LockService.getScriptLock(); trinco.waitLock(30000);
+  try {
+    notion('databases/' + P.getProperty('DB_SOCIOS'), { properties: { 'Valor do donativo': { number: { format: 'euro' } } } }, 'patch');
+    let n = 0;
+    socios().forEach(s => {
+      let marca = s.aviso;
+      for (let y = DONATIVO_ANOS[0]; y <= DONATIVO_ANOS[1]; y++) if (s.quota(y) && etapaQuota(marca, y) !== 'ok') marca = marcarQuota(marca, y, 'ok');
+      if (marca !== s.aviso) { notion('pages/' + s.id, { properties: { 'Avisos de quota': rt(marca) } }, 'patch'); n++; }
+    });
+    P.setProperty('DONATIVOS_MARCADOS', '1');
+    console.log('Pronto. Sócios com vistos antigos marcados como tratados: ' + n + '. A partir de agora, um visto em Quota 2023 a 2026 envia um recibo de donativo.');
+  } finally { trinco.releaseLock(); }
+}
+
 function avisos(sim) {
   sim = sim && sim.hoje ? sim : null;
   const trinco = LockService.getScriptLock(); if (!trinco.tryLock(1000)) return;   // a previous run is still going
@@ -140,10 +162,26 @@ function correrAvisos(sim) {
         return;
       }
       if (!s.joia) return;
+      // 3a. years closed by the AG (2023 to 2026) ticked: a donation, one receipt for all of them
+      if (P.getProperty('DONATIVOS_MARCADOS')) {
+        const anosDon = [];
+        for (let y = DONATIVO_ANOS[0]; y <= DONATIVO_ANOS[1]; y++) if (s.quota(y) && etapaQuota(s.aviso, y) !== 'ok' && !cobertoPelaJoia(s, y)) anosDon.push(y);
+        if (anosDon.length && parado) {
+          let marca = s.aviso; anosDon.forEach(y => { marca = marcarQuota(marca, y, 'ok'); });
+          const valor = s.donativo > 0 ? s.donativo : QUOTA * anosDon.length;
+          const upd = { 'Avisos de quota': rt(marca), 'Valor do donativo': { number: null } };
+          if (s.papel) { papel(upd, 'donativo ' + listaAnos(anosDon) + ', ' + String(valor).replace('.', ',') + ' €'); return; }
+          const r = recibo(s, 'donativo', anosDon, !!sim, valor);
+          enviar(s, Object.assign(emailDonativo(s, anosDon, valor), { anexo: r.pdf }));
+          upd['Recibos'] = rt(guardarRecibo(s, r));
+          atualizar(s.id, upd);
+          return;   // a quota ticked at the same time goes in the next run, with its own receipt
+        }
+      }
       // 3. quotas ticked in Notion, any year (past, current or paid ahead): one receipt for all the years ticked and not yet receipted
       if (P.getProperty('QUOTAS_MARCADAS')) {
         const novas = [];
-        for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(s.aviso, y) !== 'ok' && !cobertoPelaJoia(s, y)) novas.push(y);
+        for (let y = QUOTA_PRIMEIRA; y <= ano + 1; y++) if (s.quota(y) && etapaQuota(s.aviso, y) !== 'ok' && !cobertoPelaJoia(s, y) && y > DONATIVO_ANOS[1]) novas.push(y);
         if (novas.length && parado && s.papel) {
           let marca = s.aviso; novas.forEach(y => { marca = marcarQuota(marca, y, 'ok'); });
           const upd = { 'Avisos de quota': rt(marca) };
@@ -260,6 +298,20 @@ function emailQuotaRecebida(s, ano) {
   ], false);
 }
 
+/** Money for a year the AG closed (2023 to 2026): thanked as a donation, the years named, never called a quota. */
+function emailDonativo(s, anos, valor) {
+  anos = [].concat(anos); const varios = anos.length > 1;
+  const prox = anoAtual() + (s.quota(anoAtual() + 1) ? 2 : 1);
+  const euros = valor % 1 ? valor.toFixed(2).replace('.', ',') : String(valor);
+  return molde(s, 'Obrigado pelo teu donativo', [
+    'Olá, ' + s.proprio + '.',
+    'Recebemos o teu contributo de <b>' + euros + ' €</b>, relativo ' + (varios ? 'aos anos de ' : 'ao ano de ') + listaAnos(anos) + '. O recibo segue em anexo.',
+    'Na Assembleia Geral de 26 de dezembro de 2026, os sócios decidiram dar por encerradas as quotas até 2026. Por isso, este valor fica registado como um donativo à associação.',
+    'Não tens nada em falta. A próxima quota é a de ' + prox + ' e paga-se até 31 de março desse ano.',
+    'Obrigado por continuares a caminhar connosco.'
+  ], false);
+}
+
 /** Same look as the welcome email: card, paragraphs, optional payment table, signature. */
 function molde(s, assunto, paragrafos, comPagamento, depois) {
   depois = depois || [];
@@ -294,7 +346,7 @@ function formasPagamento() {
 function testarAvisos() {
   const s = { nome: 'Teste Site', proprio: 'Teste', numero: 45, admissao: hoje() };
   const para = Session.getActiveUser().getEmail(), ano = anoAtual();
-  [emailAtivo(s), emailJoia(s, false), emailJoia(s, true), emailQuota(s, [ano], false), emailQuota(s, [ano - 1, ano], true), emailQuotaRecebida(s, [ano - 1, ano])]
+  [emailAtivo(s), emailJoia(s, false), emailJoia(s, true), emailQuota(s, [ano], false), emailQuota(s, [ano - 1, ano], true), emailQuotaRecebida(s, [ano - 1, ano]), emailDonativo(Object.assign({}, s, { quota: () => false }), [2025, 2026], 10)]
     .forEach(m => GmailApp.sendEmail(para, '[teste] ' + m.assunto, m.texto, { name: NOME, htmlBody: m.html }));
 }
 
@@ -318,6 +370,7 @@ function socios() {
         telemovel: clean(pr['Telemóvel'] && pr['Telemóvel'].phone_number),
         pedido: pr['Data do pedido'] && pr['Data do pedido'].date ? pr['Data do pedido'].date.start : '',
         admissao: pr['Data de admissão'] && pr['Data de admissão'].date ? pr['Data de admissão'].date.start : '',
+        donativo: (pr['Valor do donativo'] && pr['Valor do donativo'].number) || 0,
         quota: ano => !!(pr['Quota ' + ano] && pr['Quota ' + ano].checkbox)
       });
     });

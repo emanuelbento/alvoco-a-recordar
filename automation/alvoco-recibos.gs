@@ -24,26 +24,27 @@ const GLIFOS = 'https://cdn.jsdelivr.net/gh/emanuelbento/alvoco-a-recordar@ac366
 const GLIFO_LARGURA = { '0': 25.27, '1': 14.55, '2': 22.88, '3': 22.59, '4': 24.63, '5': 23.47, '6': 23.59, '7': 21.83, '8': 24.42, '9': 23.59, 'barra': 18.88, 'n': 53.83, 'espaco': 9.67 };
 
 /**
- * Creates one receipt. tipo: 'joia' or 'quota'. ano: the quota year (for the joia, the year of entry).
+ * Creates one receipt. tipo: 'joia', 'quota' or 'donativo' (years closed by the AG; valorDonativo is the amount received). ano: the quota year (for the joia, the year of entry).
  * sim: true for tests and simulations (number <year>/000, nothing saved, counter untouched).
  * Returns { numero, pdf, linha } where linha is the text for the Notion column.
  */
-function recibo(s, tipo, ano, sim) {
+function recibo(s, tipo, ano, sim, valorDonativo) {
   const data = hoje();
   const numero = sim ? data.slice(0, 4) + '/000' : proximoRecibo(+data.slice(0, 4));   // 000 is never a real number: tests and simulations only
   const anosQuota = [].concat(ano);   // a quota receipt can cover several years paid together
-  const valor = tipo === 'joia' ? JOIA : QUOTA * anosQuota.length;
+  const valor = tipo === 'joia' ? JOIA : tipo === 'donativo' ? valorDonativo : QUOTA * anosQuota.length;
   let referente;
   if (tipo === 'joia') {
     const anos = [ano]; if (cobertoPelaJoia(Object.assign({}, s, { admissao: s.admissao || data }), ano + 1)) anos.push(ano + 1);
     referente = 'Joia de inscrição, que inclui a quota de ' + anos.join(' e de ');
-  } else referente = anosQuota.length > 1 ? 'Quotas anuais de ' + listaAnos(anosQuota) : 'Quota anual de ' + ano;
+  } else if (tipo === 'donativo') referente = 'Donativo, relativo ' + (anosQuota.length > 1 ? 'aos anos de ' : 'ao ano de ') + listaAnos(anosQuota);
+  else referente = anosQuota.length > 1 ? 'Quotas anuais de ' + listaAnos(anosQuota) : 'Quota anual de ' + ano;
 
   const html = reciboHtml({ numero, data, nome: s.nome, socio: n3(s.numero), nif: clean(s.nif), valor, referente });
   const pdf = Utilities.newBlob(html, 'text/html', 'recibo.html').getAs('application/pdf')
     .setName('Recibo ' + numero.replace('/', '-') + ' ' + n3(s.numero) + ' ' + s.nome + '.pdf');
   if (!sim) pastaRecibos(+data.slice(0, 4)).createFile(pdf);
-  return { numero, pdf, linha: numero + ' ' + (tipo === 'joia' ? 'joia' : (anosQuota.length > 1 ? 'quotas ' : 'quota ') + listaAnos(anosQuota)) + ' (' + data.split('-').reverse().join('/') + ')' };
+  return { numero, pdf, linha: numero + ' ' + (tipo === 'joia' ? 'joia' : tipo === 'donativo' ? 'donativo ' + listaAnos(anosQuota) + ', ' + String(valor).replace('.', ',') + ' €' : (anosQuota.length > 1 ? 'quotas ' : 'quota ') + listaAnos(anosQuota)) + ' (' + data.split('-').reverse().join('/') + ')' };
 }
 
 /** Quotas paid by hand, one year or several at once. Change the two values and press Run.
@@ -157,8 +158,8 @@ function testarRecibo() {
   const ano = anoAtual();
   const pasta = pastaRecibos(ano).getParents().next();   // creates the folder the first time, so the signature has somewhere to go
   console.log('Pasta dos recibos: ' + pasta.getUrl() + (assinatura() ? ' (assinatura encontrada)' : ' (ainda sem assinatura.png)'));
-  const a = recibo(s, 'joia', ano, true), b = recibo(s, 'quota', ano + 1, true);
-  GmailApp.sendEmail(Session.getActiveUser().getEmail(), '[teste] Recibos', 'Exemplos dos dois recibos, com o número 000, que nunca é usado num recibo verdadeiro.', { name: NOME, attachments: [a.pdf, b.pdf] });
+  const a = recibo(s, 'joia', ano, true), b = recibo(s, 'quota', ano + 1, true), c = recibo(s, 'donativo', [2025, 2026], true, 10);
+  GmailApp.sendEmail(Session.getActiveUser().getEmail(), '[teste] Recibos', 'Exemplos dos três recibos, com o número 000, que nunca é usado num recibo verdadeiro.', { name: NOME, attachments: [a.pdf, b.pdf, c.pdf] });
 }
 
 /** "N.º 2026/001" as a row of Exo images. Anything that is not a digit or a slash (the TESTE number) falls back to text. */
