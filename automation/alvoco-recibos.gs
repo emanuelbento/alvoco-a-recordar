@@ -147,6 +147,8 @@ function extenso(v) {
   const c = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
   const ate999 = n => { if (n < 20) return u[n]; if (n < 100) return d[Math.floor(n / 10)] + (n % 10 ? ' e ' + u[n % 10] : '');
     if (n === 100) return 'cem'; return c[Math.floor(n / 100)] + (n % 100 ? ' e ' + ate999(n % 100) : ''); };
+  const cent = Math.round(v * 100) % 100;
+  if (cent) return extenso(Math.floor(v)) + ' e ' + ate999(cent) + (cent === 1 ? ' cêntimo' : ' cêntimos');
   const n = Math.round(v), mil = Math.floor(n / 1000), resto = n % 1000;
   const txt = (mil ? (mil === 1 ? 'mil' : ate999(mil) + ' mil') + (resto ? (resto < 100 || resto % 100 === 0 ? ' e ' : ' ') : '') : '') + (resto || !mil ? ate999(resto) : '');
   return txt + (n === 1 ? ' euro' : ' euros');
