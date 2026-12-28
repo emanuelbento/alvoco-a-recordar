@@ -301,13 +301,16 @@ function emailQuotaRecebida(s, ano) {
 /** Money for a year the AG closed (2023 to 2026): thanked as a donation, the years named, never called a quota. */
 function emailDonativo(s, anos, valor) {
   anos = [].concat(anos); const varios = anos.length > 1;
-  const prox = anoAtual() + (s.quota(anoAtual() + 1) ? 2 : 1);
+  // first year not paid (nor covered by the joia) from the current year on, and never before 2027
+  let prox = Math.max(anoAtual(), DONATIVO_ANOS[1] + 1); while (s.quota(prox) || cobertoPelaJoia(s, prox)) prox++;
+  const passouPrazo = prox === anoAtual() && hoje().slice(5) > pad(QUOTA_LIMITE.mes) + '-' + pad(QUOTA_LIMITE.dia);
   const euros = valor % 1 ? valor.toFixed(2).replace('.', ',') : String(valor);
   return molde(s, 'Obrigado pelo teu donativo', [
     'Olá, ' + s.proprio + '.',
     'Recebemos o teu contributo de <b>' + euros + ' €</b>, relativo ' + (varios ? 'aos anos de ' : 'ao ano de ') + listaAnos(anos) + '. O recibo segue em anexo.',
     'Na Assembleia Geral de 26 de dezembro de 2026, os sócios decidiram dar por encerradas as quotas até 2026. Por isso, este valor fica registado como um donativo à associação.',
-    'Não tens nada em falta. A próxima quota é a de ' + prox + ' e paga-se até 31 de março desse ano.',
+    passouPrazo ? 'A quota de ' + prox + ' ainda está por pagar. Se já a pagaste, não precisas de fazer nada.'
+                : 'A próxima quota é a de ' + prox + ' e paga-se até 31 de março' + (prox === anoAtual() ? '.' : ' desse ano.'),
     'Obrigado por continuares a caminhar connosco.'
   ], false);
 }
