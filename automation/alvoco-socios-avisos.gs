@@ -300,7 +300,7 @@ function emailQuota(s, anos, atraso) {
   const assunto = atraso ? (varios ? 'As tuas quotas de ' + lista + ' ficaram por pagar' : 'A tua quota de ' + lista + ' ficou por pagar')
                          : (varios ? 'As tuas quotas de ' + lista + ' ainda não foram pagas' : 'A tua quota de ' + lista + ' ainda não foi paga');
   const corpo = atraso
-    ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o teu pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '. Pode ter sido só esquecimento, acontece a todos.',
+    ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o teu pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '.',
        'Enquanto ' + (varios ? 'as quotas estiverem' : 'a quota estiver') + ' por pagar, o Regulamento Interno não permite votar nem ser eleito nas Assembleias Gerais. Continuas a ser sócio, com o teu número de sempre, e tudo volta ao normal no dia em que pagares.',
        'Se houver alguma dificuldade, fala connosco. Estamos aqui para ajudar.']
     : ['Ainda não recebemos ' + (varios ? 'as tuas quotas de ' + lista + ', no total de ' : 'a tua quota de ' + lista + ', de ') + total + '. O prazo termina a <b>31 de março</b>.'];
@@ -416,7 +416,7 @@ function whatsapp(s, anos, atraso) {
   const quota = (varios ? 'as quotas de ' + listaAnos(anos) + ', no total de ' : 'a quota de ' + listaAnos(anos) + ', de ') + (QUOTA * anos.length) + ' €';
   const msg = 'Olá, ' + s.proprio + '! Daqui é o Alvôco a Recordar. ' +
     (atraso
-      ? 'Ainda não nos chegou o pagamento d' + quota + '. Pode ter sido esquecimento, acontece a todos. Enquanto estiver por pagar, não dá para votar nem ser eleito nas Assembleias, mas continuas a ser sócio e tudo volta ao normal no dia em que pagares. Se houver alguma dificuldade, diz-nos. '
+      ? 'Ainda não nos chegou o pagamento d' + quota + '. Enquanto estiver por pagar, não dá para votar nem ser eleito nas Assembleias, mas continuas a ser sócio e tudo volta ao normal no dia em que pagares. Se houver alguma dificuldade, diz-nos. '
       : 'Só para lembrar que ' + quota + ', se paga até 31 de março. ') +
     'Podes pagar por MB WAY, por transferência ou em mão a alguém da Direção, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado por continuares connosco!';
   return linkWhatsapp(s, msg);
