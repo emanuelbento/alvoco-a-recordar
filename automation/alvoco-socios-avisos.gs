@@ -297,12 +297,12 @@ function emailJoia(s, ultimo) {
 function emailQuota(s, anos, atraso) {
   anos = [].concat(anos);
   const varios = anos.length > 1, lista = listaAnos(anos), total = '<b>' + (QUOTA * anos.length) + ' €</b>';
-  const assunto = atraso ? (varios ? 'As tuas quotas de ' + lista + ' estão em atraso' : 'A tua quota de ' + lista + ' está em atraso')
+  const assunto = atraso ? (varios ? 'As tuas quotas de ' + lista + ' ficaram por pagar' : 'A tua quota de ' + lista + ' ficou por pagar')
                          : (varios ? 'As tuas quotas de ' + lista + ' ainda não foram pagas' : 'A tua quota de ' + lista + ' ainda não foi paga');
   const corpo = atraso
-    ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '.',
-       'Enquanto a quota estiver por pagar, não podes votar nem ser eleito nas Assembleias Gerais, como prevê o Regulamento Interno. Continuas a ser sócio e manténs o teu número. Os direitos voltam no dia em que pagares.',
-       'Se houver alguma dificuldade, fala connosco. Preferimos saber.']
+    ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o teu pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '. Pode ter sido só esquecimento, acontece a todos.',
+       'Enquanto ' + (varios ? 'as quotas estiverem' : 'a quota estiver') + ' por pagar, o Regulamento Interno não permite votar nem ser eleito nas Assembleias Gerais. Continuas a ser sócio, com o teu número de sempre, e tudo volta ao normal no dia em que pagares.',
+       'Se houver alguma dificuldade, fala connosco. Estamos aqui para ajudar.']
     : ['Ainda não recebemos ' + (varios ? 'as tuas quotas de ' + lista + ', no total de ' : 'a tua quota de ' + lista + ', de ') + total + '. O prazo termina a <b>31 de março</b>.'];
   return molde(s, assunto, ['Olá, ' + s.proprio + '.'].concat(corpo, ['Podes pagar de uma destas formas:']), true,
     ['Se pagaste nos últimos dias, não precisas de fazer nada. O recibo chega por email assim que registarmos o pagamento.']);
@@ -413,11 +413,12 @@ function garantirColuna(nome) {
 /** Free alternative to SMS: a WhatsApp link with the reminder already written. The board taps it and presses send. */
 function whatsapp(s, anos, atraso) {
   anos = [].concat(anos); const varios = anos.length > 1;
-  const msg = 'Olá, ' + s.proprio + '. Daqui fala o Alvôco a Recordar. ' +
-    (varios ? 'As tuas quotas de ' + listaAnos(anos) + ', no total de ' : 'A tua quota de ' + listaAnos(anos) + ', de ') + (QUOTA * anos.length) + ' €, ' +
-    (varios ? 'ainda não estão pagas. ' : 'ainda não está paga. ') +
-    (atraso ? 'Enquanto não estiver paga, não podes votar nas Assembleias. Os direitos voltam no dia em que pagares. ' : '') +
-    'Podes pagar por MB WAY, por transferência ou em mão, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado.';
+  const quota = (varios ? 'as quotas de ' + listaAnos(anos) + ', no total de ' : 'a quota de ' + listaAnos(anos) + ', de ') + (QUOTA * anos.length) + ' €';
+  const msg = 'Olá, ' + s.proprio + '! Daqui é o Alvôco a Recordar. ' +
+    (atraso
+      ? 'Ainda não nos chegou o pagamento d' + quota + '. Pode ter sido esquecimento, acontece a todos. Enquanto estiver por pagar, não dá para votar nem ser eleito nas Assembleias, mas continuas a ser sócio e tudo volta ao normal no dia em que pagares. Se houver alguma dificuldade, diz-nos. '
+      : 'Só para lembrar que ' + quota + ', se paga até 31 de março. ') +
+    'Podes pagar por MB WAY, por transferência ou em mão a alguém da Direção, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado por continuares connosco!';
   return linkWhatsapp(s, msg);
 }
 
@@ -429,10 +430,12 @@ function linkWhatsapp(s, msg) {
 
 /** A receipt for a member without email goes to the association, with the PDF, to forward by WhatsApp or print and hand over. */
 function reciboParaDirecao(s, m, sim) {
-  const wa = s.telemovel ? linkWhatsapp(s, 'Olá, ' + s.proprio + '. Daqui fala o Alvôco a Recordar. Recebemos o teu pagamento, obrigado! Envio-te já o recibo.') : '';
-  const titulo = 'Recibo para entregar ao sócio n.º ' + n3(s.numero);
-  const antes = 'Este sócio não tem email. O recibo vai em anexo: ' + (wa ? 'envia-o por WhatsApp ou imprime-o e entrega-o em mão.' : 'não tem telemóvel, por isso imprime-o e entrega-o em mão.');
-  GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), (sim ? '[simulação] ' : '') + titulo + ': ' + s.nome,
+  const wa = s.telemovel ? linkWhatsapp(s, 'Olá, ' + s.proprio + '! Daqui é o Alvôco a Recordar. Recebemos o teu pagamento, muito obrigado. Aqui vai o teu recibo. Um abraço!') : '';
+  const titulo = 'O sócio n.º ' + n3(s.numero) + ' não tem email: o recibo tem de lhe chegar por outra via';
+  const antes = s.nome + ' não tem email, por isso o recibo não lhe foi enviado. Está em anexo. ' +
+    (wa ? 'Envia-lho por WhatsApp (a ligação abaixo já tem a mensagem escrita, só falta juntar o PDF) ou imprime-o e entrega-o em mão.'
+        : 'Também não tem telemóvel registado: imprime-o e entrega-o em mão.');
+  GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), (sim ? '[simulação] ' : '') + 'Recibo para entregar em mão ou por WhatsApp: sócio n.º ' + n3(s.numero) + ', sem email',
     antes + '\n\nSócio: ' + n3(s.numero) + ', ' + s.nome + '\nAssunto: ' + m.assunto + (wa ? '\nWhatsApp, já com a mensagem escrita (depois junta o PDF): ' + wa : '') +
     '\n\nO texto que o sócio receberia por email:\n\n' + m.texto,
     { name: NOME, attachments: [m.anexo], htmlBody: emailDirecao({
