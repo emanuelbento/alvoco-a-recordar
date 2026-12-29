@@ -113,21 +113,23 @@ function contacto(d) {
   return { ok: true };
 }
 
-/** The member card from the site, drawn with a table so it survives Gmail, Outlook and Apple Mail. Name and number are live text. */
+/** The member card from the site, drawn with a table so it survives Gmail, Outlook and Apple Mail. Name and number are live text.
+ *  The base is sized for a phone (about 1.6:1 at 340 px wide); the media queries in documentoEmail tune it for very narrow phones and for desktop.
+ *  The name gets the full width of the card, so long names break at most once. */
 function cartao(completo, numero) {
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const exo = "font-family:'Exo','Arial Black',Arial,sans-serif;font-weight:800";
-  const small = 'font-size:11px;line-height:1.3;color:#c9d2c4';
+  const small = 'font-size:11px;line-height:1.3;color:#c9d2c4;white-space:nowrap';
   // Gmail's dark mode inverts the text but not the card photo: the two blend layers turn the text back (see documentoEmail)
   const claro = html => '<div class="gm-screen"><div class="gm-diff">' + html + '</div></div>';
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="' + IMG + 'email-card.jpg" bgcolor="#1b2a1f" class="cartao" ' +
-    'style="max-width:464px;border-collapse:separate;border-radius:18px;background:#1b2a1f url(' + IMG + 'email-card.jpg) center / cover no-repeat;color:#f6f8f3;margin:0 0 32px">' +
-    '<tr><td valign="top" style="padding:22px 0 0 24px"><img src="' + IMG + 'email-logo-white.png" width="96" alt="' + NOME + '" style="display:block;width:96px;height:auto;border:0"></td>' +
-    '<td valign="top" align="right" class="cartao-txt" style="padding:22px 24px 0 0;' + small + '">' + claro('Cartão<br>de sócio') + '</td></tr>' +
-    '<tr><td colspan="2" style="padding:30px 24px 0">' + claro('<div class="cartao-txt" style="' + small + ';margin:0 0 6px">Sócio n.º</div>' +
-    '<div class="cartao-txt cartao-num" style="' + exo + ';font-size:58px;line-height:.9;letter-spacing:-1px;color:#f6f8f3">' + String(numero).padStart(3, '0') + '</div>') + '</td></tr>' +
-    '<tr><td valign="bottom" class="cartao-txt" style="padding:30px 12px 22px 24px;' + exo + ';font-size:17px;line-height:1.1;text-transform:uppercase;color:#f6f8f3">' + claro(esc(completo)) + '</td>' +
-    '<td valign="bottom" align="right" class="cartao-txt" style="padding:30px 24px 22px 0;white-space:nowrap;' + small + '">' + claro('Alvoco das<br>Várzeas') + '</td></tr></table>';
+    'style="max-width:464px;border-collapse:separate;border-radius:16px;background:#1b2a1f url(' + IMG + 'email-card.jpg) center / cover no-repeat;color:#f6f8f3;margin:0 0 32px">' +
+    '<tr><td valign="top" class="c-a" style="padding:18px 0 0 20px"><img src="' + IMG + 'email-logo-white.png" width="80" alt="' + NOME + '" class="c-logo" style="display:block;width:80px;height:auto;border:0"></td>' +
+    '<td valign="top" align="right" class="cartao-txt c-b" style="padding:18px 20px 0 0;' + small + '">' + claro('Cartão de sócio') + '</td></tr>' +
+    '<tr><td valign="bottom" class="c-c" style="padding:32px 0 0 20px">' + claro('<div class="cartao-txt" style="' + small + ';margin:0 0 4px">Sócio n.º</div>' +
+    '<div class="cartao-txt cartao-num" style="' + exo + ';font-size:48px;line-height:.9;letter-spacing:-1px;color:#f6f8f3">' + String(numero).padStart(3, '0') + '</div>') + '</td>' +
+    '<td valign="bottom" align="right" class="cartao-txt c-d" style="padding:32px 20px 2px 0;' + small + '">' + claro('Alvoco das Várzeas') + '</td></tr>' +
+    '<tr><td colspan="2" class="cartao-txt cartao-nome c-e" style="padding:22px 20px 20px;' + exo + ';font-size:15px;line-height:1.15;letter-spacing:.2px;text-transform:uppercase;color:#f6f8f3">' + claro(esc(completo)) + '</td></tr></table>';
 }
 
 /** Emails to the board: the same look as the members' emails, with a slim band instead of the member card.
@@ -162,7 +164,12 @@ function documentoEmail(conteudo) {
   return '<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' +
     ':root{color-scheme:light dark;supported-color-schemes:light dark}' +
-    '@media (max-width:540px){.fundo{padding:0!important}.folha{padding:24px 20px!important}.cartao-num{font-size:52px!important}}' +
+    // card: the base fits a phone; desktop gets more air, very narrow phones a little less
+    '@media (min-width:541px){.c-a{padding:24px 0 0 26px!important}.c-b{padding:24px 26px 0 0!important}.c-logo{width:96px!important}' +
+    '.c-c{padding:56px 0 0 26px!important}.c-d{padding:56px 26px 2px 0!important}.c-e{padding:40px 26px 26px!important}.cartao-num{font-size:58px!important}.cartao-nome{font-size:17px!important}}' +
+    '@media (max-width:540px){.fundo{padding:0!important}.folha{padding:24px 16px!important}}' +
+    '@media (min-width:400px) and (max-width:540px){.c-c,.c-d{padding-top:50px!important}.c-e{padding-top:34px!important}.cartao-num{font-size:52px!important}}' +
+    '@media (max-width:359px){.c-c,.c-d{padding-top:20px!important}.c-e{padding-top:16px!important}.cartao-num{font-size:42px!important}.cartao-nome{font-size:14px!important}}' +
     '@media (prefers-color-scheme:dark){' + escuro + '}' + escuroOutlook +
     'u + .body .gm-screen{background:#000;mix-blend-mode:screen}u + .body .gm-diff{background:#000;mix-blend-mode:difference}' +
     '</style></head><body class="body" style="margin:0;padding:0">' + conteudo + '</body></html>';
