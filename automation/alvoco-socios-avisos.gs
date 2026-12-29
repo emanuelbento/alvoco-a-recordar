@@ -301,7 +301,7 @@ function emailQuota(s, anos, atraso) {
                          : (varios ? 'As tuas quotas de ' + lista + ' ainda não foram pagas' : 'A tua quota de ' + lista + ' ainda não foi paga');
   const corpo = atraso
     ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o teu pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '.',
-       'Enquanto ' + (varios ? 'as quotas estiverem' : 'a quota estiver') + ' por pagar, o Regulamento Interno não permite votar nem ser eleito nas Assembleias Gerais. Continuas a ser sócio, com o teu número de sempre, e tudo volta ao normal no dia em que pagares.',
+       'Enquanto ' + (varios ? 'as quotas estiverem' : 'a quota estiver') + ' por pagar, o Regulamento Interno não permite votar nas Assembleias Gerais nem concorrer aos órgãos sociais. Continuas a fazer parte da associação, com o teu número de sempre, e tudo volta ao normal no dia em que pagares.',
        'Se houver alguma dificuldade, fala connosco. Estamos aqui para ajudar.']
     : ['Ainda não recebemos ' + (varios ? 'as tuas quotas de ' + lista + ', no total de ' : 'a tua quota de ' + lista + ', de ') + total + '. O prazo termina a <b>31 de março</b>.'];
   return molde(s, assunto, ['Olá, ' + s.proprio + '.'].concat(corpo, ['Podes pagar de uma destas formas:']), true,
@@ -416,7 +416,7 @@ function whatsapp(s, anos, atraso) {
   const quota = (varios ? 'as quotas de ' + listaAnos(anos) + ', no total de ' : 'a quota de ' + listaAnos(anos) + ', de ') + (QUOTA * anos.length) + ' €';
   const msg = 'Olá, ' + s.proprio + '! Daqui é o Alvôco a Recordar. ' +
     (atraso
-      ? 'Ainda não nos chegou o pagamento d' + quota + '. Enquanto estiver por pagar, não dá para votar nem ser eleito nas Assembleias, mas continuas a ser sócio e tudo volta ao normal no dia em que pagares. Se houver alguma dificuldade, diz-nos. '
+      ? 'Ainda não nos chegou o pagamento d' + quota + '. Enquanto estiver por pagar, não dá para votar nas Assembleias nem concorrer aos órgãos sociais, mas continuas a fazer parte da associação e tudo volta ao normal no dia em que pagares. Se houver alguma dificuldade, diz-nos. '
       : 'Só para lembrar que ' + quota + ', se paga até 31 de março. ') +
     'Podes pagar por MB WAY, por transferência ou em mão a alguém da Direção, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado por continuares connosco!';
   return linkWhatsapp(s, msg);
@@ -431,16 +431,16 @@ function linkWhatsapp(s, msg) {
 /** A receipt for a member without email goes to the association, with the PDF, to forward by WhatsApp or print and hand over. */
 function reciboParaDirecao(s, m, sim) {
   const wa = s.telemovel ? linkWhatsapp(s, 'Olá, ' + s.proprio + '! Daqui é o Alvôco a Recordar. Recebemos o teu pagamento, muito obrigado. Aqui vai o teu recibo. Um abraço!') : '';
-  const titulo = 'O sócio n.º ' + n3(s.numero) + ' não tem email: o recibo tem de lhe chegar por outra via';
+  const titulo = 'O n.º ' + n3(s.numero) + ' não tem email: o recibo tem de lhe chegar por outra via';
   const antes = s.nome + ' não tem email, por isso o recibo não lhe foi enviado. Está em anexo. ' +
     (wa ? 'Envia-lho por WhatsApp (a ligação abaixo já tem a mensagem escrita, só falta juntar o PDF) ou imprime-o e entrega-o em mão.'
         : 'Também não tem telemóvel registado: imprime-o e entrega-o em mão.');
-  GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), (sim ? '[simulação] ' : '') + 'Recibo para entregar em mão ou por WhatsApp: sócio n.º ' + n3(s.numero) + ', sem email',
-    antes + '\n\nSócio: ' + n3(s.numero) + ', ' + s.nome + '\nAssunto: ' + m.assunto + (wa ? '\nWhatsApp, já com a mensagem escrita (depois junta o PDF): ' + wa : '') +
-    '\n\nO texto que o sócio receberia por email:\n\n' + m.texto,
+  GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), (sim ? '[simulação] ' : '') + 'Recibo para entregar em mão ou por WhatsApp: n.º ' + n3(s.numero) + ', sem email',
+    antes + '\n\nN.º ' + n3(s.numero) + ', ' + s.nome + '\nAssunto: ' + m.assunto + (wa ? '\nWhatsApp, já com a mensagem escrita (depois junta o PDF): ' + wa : '') +
+    '\n\nO texto que seguiria por email:\n\n' + m.texto,
     { name: NOME, attachments: [m.anexo], htmlBody: emailDirecao({
       titulo, antes: [antes],
-      campos: [['Sócio', n3(s.numero) + ', ' + escHtml(s.nome)], ['Assunto', escHtml(m.assunto)],
+      campos: [['N.º', n3(s.numero) + ', ' + escHtml(s.nome)], ['Assunto', escHtml(m.assunto)],
                ['Telemóvel', wa ? '<a href="' + wa + '" style="color:#476949;font-weight:600">Enviar WhatsApp</a> e junta o PDF' : 'sem telemóvel']],
       mensagem: m.texto }) });
 }
