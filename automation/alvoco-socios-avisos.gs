@@ -120,7 +120,9 @@ function avisos(sim) {
 function correrAvisos(sim) {
   const hora = sim ? sim.hora : +Utilities.formatDate(new Date(), TZ, 'H'), hoje_ = sim ? sim.hoje : hoje();
   const relatorio = [];
-  const enviar = (s, m) => { relatorio.push('N.º ' + n3(s.numero) + ' ' + s.nome + ': ' + m.assunto + (s.email ? '' : ' (sem email, não enviado)')); if (!s.email) return;
+  const enviar = (s, m) => {
+    relatorio.push('N.º ' + n3(s.numero) + ' ' + s.nome + ': ' + m.assunto + (s.email ? '' : m.anexo ? ' (sem email: recibo enviado à Direção)' : ' (sem email, não enviado)'));
+    if (!s.email) { if (m.anexo) reciboParaDirecao(s, m, sim); return; }
     GmailApp.sendEmail(sim ? sim.para : s.email, (sim ? '[simulação ' + hoje_ + ', para ' + s.email + '] ' : '') + m.assunto, m.texto, Object.assign({ name: NOME, htmlBody: m.html }, m.anexo ? { attachments: [m.anexo] } : {})); };
   const guardarRecibo = (s, r) => (s.recibos ? s.recibos + '\n' : '') + r.linha;
   const atualizar = (id, properties) => { if (!sim) notion('pages/' + id, { properties }, 'patch'); };
@@ -223,6 +225,22 @@ function correrAvisos(sim) {
         campos: expirados.map(s => ['N.º ' + n3(s.numero), escHtml(s.nome) + '<br><span style="font-size:14px;color:#4b5a50">' + escHtml(s.email) + ', pedido a ' + s.pedido.split('-').reverse().join('/') + '</span>']),
         depois: ['Se não houver notícias, muda o Estado para <b>Sem efeito</b> no Notion. O número não volta a ser usado.'] }) });
   }
+  // From 15 March, once a year: the board gets the members WITHOUT email whose quota is still unpaid (the others got the reminder)
+  const chaveAviso = 'RESUMO_AVISO_' + ano, md_ = hoje_.slice(5);
+  if (ano >= QUOTA_DESDE && deHoras && md_ >= pad(QUOTA_AVISO.mes) + '-' + pad(QUOTA_AVISO.dia) && md_ <= pad(QUOTA_LIMITE.mes) + '-' + pad(QUOTA_LIMITE.dia) && (sim || !P.getProperty(chaveAviso))) {
+    const semEmail = todos.filter(s => s.joia && !s.email && !/Saiu|Sem efeito|Em memória/.test(s.estado) && !cobertoPelaJoia(s, ano) && !s.quota(ano));
+    if (semEmail.length) {
+      relatorio.push('Direção: ' + semEmail.length + ' sócio(s) sem email com a quota de ' + ano + ' por pagar');
+      GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), 'Sócios sem email com a quota de ' + ano + ' por pagar: ' + semEmail.length,
+        'Os outros sócios já receberam o lembrete por email. Estes não têm email: lembrem-nos por WhatsApp, por telefone ou em pessoa. O prazo é 31 de março.\n\n' +
+        semEmail.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, emFalta(s, ano)) : ' (sem telemóvel)')).join('\n'), { name: NOME, htmlBody: emailDirecao({
+          titulo: semEmail.length + (semEmail.length > 1 ? ' sócios sem email com a quota por pagar' : ' sócio sem email com a quota por pagar'),
+          antes: ['Os outros sócios já receberam o lembrete por email. Estes não têm email: lembrem-nos por WhatsApp, por telefone ou em pessoa. O prazo é <b>31 de março</b>.'],
+          campos: semEmail.map(s => ['N.º ' + n3(s.numero), escHtml(s.nome) + '<br><span style="font-size:14px;color:#4b5a50">' + listaAnos(emFalta(s, ano)) +
+            (s.telemovel ? '. <a href="' + whatsapp(s, emFalta(s, ano)) + '" style="color:#476949;font-weight:600">Enviar WhatsApp</a>' : ', sem telemóvel') + '</span>']) }) });
+    }
+    if (!sim) P.setProperty(chaveAviso, hoje_);
+  }
   // From 1 April, once a year: the board gets the full list of quotas still unpaid, including members without email
   const chaveResumo = 'RESUMO_ATRASO_' + ano;
   if (ano >= QUOTA_DESDE && deHoras && hoje_.slice(5) > pad(QUOTA_LIMITE.mes) + '-' + pad(QUOTA_LIMITE.dia) && (sim || !P.getProperty(chaveResumo))) {
@@ -230,12 +248,12 @@ function correrAvisos(sim) {
     if (faltam.length) {
       relatorio.push('Direção: ' + faltam.length + ' quota(s) de ' + ano + ' por pagar');
       GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), 'Quotas de ' + ano + ' por pagar: ' + faltam.length,
-        'O prazo acabou a 31 de março. Estes sócios ainda não têm o visto na Quota ' + ano + '. Quem tem email já recebeu o aviso; os outros só a Direção pode contactar.\n\n' +
-        faltam.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.email ? '' : ' (sem email)' + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, emFalta(s, ano)) : ''))).join('\n'), { name: NOME, htmlBody: emailDirecao({
+        'O prazo acabou a 31 de março. Estes sócios ainda não têm o visto na Quota ' + ano + '. Quem tem email já recebeu o aviso. O Regulamento Interno (artigo 7.º) pede que a Direção contacte cada um pessoalmente até 15 de abril.\n\n' +
+        faltam.map(s => 'N.º ' + n3(s.numero) + ': ' + s.nome + (s.email ? '' : ' (sem email)' + (s.telemovel ? '\n   WhatsApp, já com a mensagem escrita: ' + whatsapp(s, emFalta(s, ano), true) : ''))).join('\n'), { name: NOME, htmlBody: emailDirecao({
           titulo: faltam.length + (faltam.length > 1 ? ' sócios com quotas por pagar' : ' sócio com quotas por pagar'),
-          antes: ['O prazo acabou a 31 de março. Quem tem email já recebeu o aviso. Os outros só a Direção pode contactar. A ligação Enviar WhatsApp abre a conversa com a mensagem já escrita.'],
+          antes: ['O prazo acabou a 31 de março. Quem tem email já recebeu o aviso. O Regulamento Interno (artigo 7.º) pede que a Direção contacte cada um pessoalmente até <b>15 de abril</b>. A ligação Enviar WhatsApp abre a conversa com a mensagem já escrita.'],
           campos: faltam.map(s => ['N.º ' + n3(s.numero), escHtml(s.nome) + '<br><span style="font-size:14px;color:#4b5a50">' + listaAnos(emFalta(s, ano)) +
-            (s.email ? ', aviso enviado por email' : s.telemovel ? ', sem email. <a href="' + whatsapp(s, emFalta(s, ano)) + '" style="color:#476949;font-weight:600">Enviar WhatsApp</a>' : ', sem email nem telemóvel') + '</span>']) }) });
+            (s.email ? ', aviso enviado por email' : s.telemovel ? ', sem email. <a href="' + whatsapp(s, emFalta(s, ano), true) + '" style="color:#476949;font-weight:600">Enviar WhatsApp</a>' : ', sem email nem telemóvel') + '</span>']) }) });
     }
     if (!sim) P.setProperty(chaveResumo, hoje_);
   }
@@ -283,6 +301,7 @@ function emailQuota(s, anos, atraso) {
                          : (varios ? 'As tuas quotas de ' + lista + ' ainda não foram pagas' : 'A tua quota de ' + lista + ' ainda não foi paga');
   const corpo = atraso
     ? ['O prazo ' + (varios ? 'das quotas de ' : 'da quota de ') + lista + ' terminou a 31 de março e ainda não recebemos o pagamento, ' + (varios ? 'no total de ' : 'de ') + total + '.',
+       'Enquanto a quota estiver por pagar, não podes votar nem ser eleito nas Assembleias Gerais, como prevê o Regulamento Interno. Continuas a ser sócio e manténs o teu número. Os direitos voltam no dia em que pagares.',
        'Se houver alguma dificuldade, fala connosco. Preferimos saber.']
     : ['Ainda não recebemos ' + (varios ? 'as tuas quotas de ' + lista + ', no total de ' : 'a tua quota de ' + lista + ', de ') + total + '. O prazo termina a <b>31 de março</b>.'];
   return molde(s, assunto, ['Olá, ' + s.proprio + '.'].concat(corpo, ['Podes pagar de uma destas formas:']), true,
@@ -392,15 +411,35 @@ function garantirColuna(nome) {
 /* ---------- small helpers ---------- */
 
 /** Free alternative to SMS: a WhatsApp link with the reminder already written. The board taps it and presses send. */
-function whatsapp(s, anos) {
+function whatsapp(s, anos, atraso) {
   anos = [].concat(anos); const varios = anos.length > 1;
-  let n = String(s.telemovel).replace(/[^\d+]/g, '').replace(/^00/, '+');
-  if (!n.startsWith('+')) n = (n.length === 9 ? '351' : '') + n; else n = n.slice(1);
   const msg = 'Olá, ' + s.proprio + '. Daqui fala o Alvôco a Recordar. ' +
     (varios ? 'As tuas quotas de ' + listaAnos(anos) + ', no total de ' : 'A tua quota de ' + listaAnos(anos) + ', de ') + (QUOTA * anos.length) + ' €, ' +
     (varios ? 'ainda não estão pagas. ' : 'ainda não está paga. ') +
-    'Podes pagar por MB WAY ou transferência, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado.';
+    (atraso ? 'Enquanto não estiver paga, não podes votar nas Assembleias. Os direitos voltam no dia em que pagares. ' : '') +
+    'Podes pagar por MB WAY, por transferência ou em mão, com o número de sócio ' + n3(s.numero) + ' na descrição. Obrigado.';
+  return linkWhatsapp(s, msg);
+}
+
+function linkWhatsapp(s, msg) {
+  let n = String(s.telemovel).replace(/[^\d+]/g, '').replace(/^00/, '+');
+  if (!n.startsWith('+')) n = (n.length === 9 ? '351' : '') + n; else n = n.slice(1);
   return 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg);
+}
+
+/** A receipt for a member without email goes to the association, with the PDF, to forward by WhatsApp or print and hand over. */
+function reciboParaDirecao(s, m, sim) {
+  const wa = s.telemovel ? linkWhatsapp(s, 'Olá, ' + s.proprio + '. Daqui fala o Alvôco a Recordar. Recebemos o teu pagamento, obrigado! Envio-te já o recibo.') : '';
+  const titulo = 'Recibo para entregar ao sócio n.º ' + n3(s.numero);
+  const antes = 'Este sócio não tem email. O recibo vai em anexo: ' + (wa ? 'envia-o por WhatsApp ou imprime-o e entrega-o em mão.' : 'não tem telemóvel, por isso imprime-o e entrega-o em mão.');
+  GmailApp.sendEmail(sim ? sim.para : P.getProperty('EMAIL_DIRECAO'), (sim ? '[simulação] ' : '') + titulo + ': ' + s.nome,
+    antes + '\n\nSócio: ' + n3(s.numero) + ', ' + s.nome + '\nAssunto: ' + m.assunto + (wa ? '\nWhatsApp, já com a mensagem escrita (depois junta o PDF): ' + wa : '') +
+    '\n\nO texto que o sócio receberia por email:\n\n' + m.texto,
+    { name: NOME, attachments: [m.anexo], htmlBody: emailDirecao({
+      titulo, antes: [antes],
+      campos: [['Sócio', n3(s.numero) + ', ' + escHtml(s.nome)], ['Assunto', escHtml(m.assunto)],
+               ['Telemóvel', wa ? '<a href="' + wa + '" style="color:#476949;font-weight:600">Enviar WhatsApp</a> e junta o PDF' : 'sem telemóvel']],
+      mensagem: m.texto }) });
 }
 
 /** Unpaid years from QUOTA_COBRAR_DESDE to ano, leaving out the years the joia covers. */
