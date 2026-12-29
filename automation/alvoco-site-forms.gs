@@ -21,7 +21,7 @@ const NOME = 'Associação Alvôco a Recordar';
 // Name of the member number column in Notion. If it is renamed in Notion, change it here too.
 const COL_NUMERO = 'N.º sócio';
 // Images for the welcome email, in the public repository, served by jsDelivr at a fixed commit (email clients do not show SVG)
-const IMG = 'https://cdn.jsdelivr.net/gh/emanuelbento/alvoco-a-recordar@cc64412d26cc75ea11a5009bd25b3c770ee6e7b0/site/';
+const IMG = 'https://cdn.jsdelivr.net/gh/emanuelbento/alvoco-a-recordar@d260504e0ba9df054247fb063dfa9d1bcc8d1c25/site/';
 const PAGAMENTOS = { 'MB WAY': 'MB WAY', 'Transferência bancária': 'Transferência bancária', 'Em mão, em Alvoco': 'Em mão', 'Em mão': 'Em mão' };
 const ASSUNTOS = ['Dúvida', 'Caminhada Noturna', 'Sócios e quotas', 'Partilhar uma memória'];
 
@@ -122,12 +122,17 @@ function cartao(completo, numero) {
   const small = 'font-size:11px;line-height:1.3;color:#c9d2c4;white-space:nowrap';
   // Gmail's dark mode inverts the text but not the card photo: the two blend layers turn the text back (see documentoEmail)
   const claro = html => '<div class="gm-screen"><div class="gm-diff">' + html + '</div></div>';
+  // the number in Exo, like the site: one image per digit (email clients do not load web fonts). Each alt is its digit, so it still reads with images off
+  const n3 = String(numero).padStart(3, '0');
+  const algarismos = n3.split('').map(d => '<img src="' + IMG + 'email-num/' + d + '.png" width="32" height="38" alt="' + d + '" class="c-dig" ' +
+    'style="display:inline-block;width:auto;height:38px;border:0;vertical-align:bottom;font:800 28px/38px Arial,sans-serif;color:#f6f8f3">').join('');
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="' + IMG + 'email-card.jpg" bgcolor="#1b2a1f" class="cartao" ' +
     'style="max-width:464px;border-collapse:separate;border-radius:16px;background:#1b2a1f url(' + IMG + 'email-card.jpg) center / cover no-repeat;color:#f6f8f3;margin:0 0 32px">' +
-    '<tr><td valign="top" class="c-a" style="padding:18px 0 0 20px"><img src="' + IMG + 'email-logo-white.png" width="80" alt="' + NOME + '" class="c-logo" style="display:block;width:80px;height:auto;border:0"></td>' +
+    '<tr><td valign="top" class="c-a" style="padding:18px 0 0 20px"><img src="' + IMG + 'email-logo-white.png" width="80" alt="Alvôco a Recordar" class="c-logo" style="display:block;width:80px;height:auto;border:0;font:11px/1.3 Arial,sans-serif;color:#c9d2c4"></td>' +
     '<td valign="top" align="right" class="cartao-txt c-b" style="padding:18px 20px 0 0;' + small + '">' + claro('Cartão de sócio') + '</td></tr>' +
-    '<tr><td valign="bottom" class="c-c" style="padding:32px 0 0 20px">' + claro('<div class="cartao-txt" style="' + small + ';margin:0 0 4px">Sócio n.º</div>' +
-    '<div class="cartao-txt cartao-num" style="' + exo + ';font-size:48px;line-height:.9;letter-spacing:-1px;color:#f6f8f3">' + String(numero).padStart(3, '0') + '</div>') + '</td>' +
+    '<tr><td valign="bottom" class="c-c" style="padding:32px 0 0 20px">' + claro('<div class="cartao-txt" style="' + small + ';margin:0 0 6px">Sócio n.º</div>') +
+    // outside the blend layers: Gmail does not invert images, so the digits must not be turned back
+    '<div class="cartao-num" role="img" aria-label="' + n3 + '" style="font-size:0;line-height:0;white-space:nowrap">' + algarismos + '</div></td>' +
     '<td valign="bottom" align="right" class="cartao-txt c-d" style="padding:32px 20px 2px 0;' + small + '">' + claro('Alvoco das Várzeas') + '</td></tr>' +
     '<tr><td colspan="2" class="cartao-txt cartao-nome c-e" style="padding:22px 20px 20px;' + exo + ';font-size:15px;line-height:1.15;letter-spacing:.2px;text-transform:uppercase;color:#f6f8f3">' + claro(esc(completo)) + '</td></tr></table>';
 }
@@ -166,10 +171,10 @@ function documentoEmail(conteudo) {
     ':root{color-scheme:light dark;supported-color-schemes:light dark}' +
     // card: the base fits a phone; desktop gets more air, very narrow phones a little less
     '@media (min-width:541px){.c-a{padding:24px 0 0 26px!important}.c-b{padding:24px 26px 0 0!important}.c-logo{width:96px!important}' +
-    '.c-c{padding:56px 0 0 26px!important}.c-d{padding:56px 26px 2px 0!important}.c-e{padding:40px 26px 26px!important}.cartao-num{font-size:58px!important}.cartao-nome{font-size:17px!important}}' +
+    '.c-c{padding:56px 0 0 26px!important}.c-d{padding:56px 26px 2px 0!important}.c-e{padding:40px 26px 26px!important}.c-dig{height:44px!important}.cartao-nome{font-size:17px!important}}' +
     '@media (max-width:540px){.fundo{padding:0!important}.folha{padding:24px 16px!important}}' +
-    '@media (min-width:400px) and (max-width:540px){.c-c,.c-d{padding-top:50px!important}.c-e{padding-top:34px!important}.cartao-num{font-size:52px!important}}' +
-    '@media (max-width:359px){.c-c,.c-d{padding-top:20px!important}.c-e{padding-top:16px!important}.cartao-num{font-size:42px!important}.cartao-nome{font-size:14px!important}}' +
+    '@media (min-width:400px) and (max-width:540px){.c-c,.c-d{padding-top:50px!important}.c-e{padding-top:34px!important}.c-dig{height:40px!important}}' +
+    '@media (max-width:359px){.c-c,.c-d{padding-top:20px!important}.c-e{padding-top:16px!important}.c-dig{height:32px!important}.cartao-nome{font-size:14px!important}}' +
     '@media (prefers-color-scheme:dark){' + escuro + '}' + escuroOutlook +
     'u + .body .gm-screen{background:#000;mix-blend-mode:screen}u + .body .gm-diff{background:#000;mix-blend-mode:difference}' +
     '</style></head><body class="body" style="margin:0;padding:0">' + conteudo + '</body></html>';
