@@ -75,11 +75,11 @@ function socio(d) {
   try {
     const m = boasVindas(proprio, numero, completo);
     GmailApp.sendEmail(email, m.assunto, m.texto, { name: NOME, htmlBody: m.html });
-    GmailApp.sendEmail(P.getProperty('EMAIL_DIRECAO'), 'Novo sócio n.º ' + String(numero).padStart(3, '0') + ': ' + completo,
+    GmailApp.sendEmail(P.getProperty('EMAIL_DIRECAO'), 'Nova inscrição n.º ' + String(numero).padStart(3, '0') + ': ' + completo,
       completo + ' inscreveu-se no site e ficou com o n.º ' + numero + '.\n\nEmail: ' + email + '\nLocalidade: ' + clean(d.localidade) + '\nPagamento preferido: ' + clean(d.pagamento) +
       '\n\nRegisto no Notion: ' + page.url + '\n\nQuando a joia entrar, marca o visto em Joia no Notion. O recibo e o email de boas-vindas saem sozinhos.',
       { name: NOME, replyTo: email, htmlBody: emailDirecao({
-        titulo: 'Novo pedido de sócio, n.º ' + String(numero).padStart(3, '0'),
+        titulo: 'Nova inscrição n.º ' + String(numero).padStart(3, '0'),
         antes: [escHtml(completo) + ' inscreveu-se no site.'],
         campos: [['Email', escHtml(email)], ['Localidade', escHtml(clean(d.localidade)) || '&nbsp;'], ['Pagamento', escHtml(clean(d.pagamento)) || '&nbsp;']],
         depois: ['Quando a joia entrar, marca o visto em <b>Joia</b> no Notion. O recibo e o email de boas-vindas saem sozinhos.'],
@@ -202,7 +202,7 @@ function boasVindas(proprio, numero, completo) {
 /** Sends you samples of the board emails. Nothing is saved. */
 function testarEmailsDirecao() {
   const para = Session.getActiveUser().getEmail();
-  GmailApp.sendEmail(para, '[teste] Novo sócio n.º 045: Teste Site', 'Exemplo.', { name: NOME, htmlBody: emailDirecao({ titulo: 'Novo pedido de sócio, n.º 045',
+  GmailApp.sendEmail(para, '[teste] Nova inscrição n.º 045: Teste Site', 'Exemplo.', { name: NOME, htmlBody: emailDirecao({ titulo: 'Nova inscrição n.º 045',
     antes: ['Teste Site inscreveu-se no site.'], campos: [['Email', 'teste@exemplo.pt'], ['Localidade', 'Alvoco das Várzeas'], ['Pagamento', 'MB WAY']],
     depois: ['Quando a joia entrar, marca o visto em <b>Joia</b> no Notion. O recibo e o email de boas-vindas saem sozinhos.'], botao: { texto: 'Abrir no Notion', url: 'https://www.notion.so' } }) });
   GmailApp.sendEmail(para, '[teste] Mensagem do site: Dúvida, de Teste Site', 'Exemplo.', { name: NOME, htmlBody: emailDirecao({ titulo: 'Mensagem do site: Dúvida',
